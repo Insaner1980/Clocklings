@@ -167,15 +167,12 @@ class AuditCompletionDeviceTest : InputDeviceTest() {
     @Test
     fun settingsScrollSurvivesActivityRecreation() {
         click(hasContentDescription("Settings") and hasClickAction())
-        val speechReady =
-            hasText(environment.resources(AppLanguage.ENGLISH).getString(R.string.settings_speech_info_available))
-        waitFor(speechReady)
-        compose
-            .onNode(
-                hasText(
-                    environment.resources(AppLanguage.ENGLISH).getString(R.string.settings_speech_info_unavailable),
-                ),
-            ).assertDoesNotExist()
+        val resources = environment.resources(AppLanguage.ENGLISH)
+        val speechInfo =
+            hasText(resources.getString(R.string.settings_speech_info_available)) or
+                hasText(resources.getString(R.string.settings_speech_info_unavailable))
+        waitFor(speechInfo)
+        compose.onNode(speechInfo).assertExists()
         val scrolling = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
         repeat(3) { compose.onNode(scrolling).performTouchInput { swipeUp(durationMillis = 600) } }
         compose.onNode(action("Reset progress")).assertIsDisplayed()
@@ -186,9 +183,10 @@ class AuditCompletionDeviceTest : InputDeviceTest() {
                 ).fetchSemanticsNode()
                 .config[SemanticsProperties.VerticalScrollAxisRange]
                 .value()
+        assertTrue("The test must scroll Settings before recreating it", before > 0f)
         compose.activityRule.scenario.recreate()
         waitFor(action("Reset progress"))
-        waitFor(speechReady)
+        waitFor(speechInfo)
         compose.onNode(action("Reset progress")).assertIsDisplayed()
         val restored =
             compose

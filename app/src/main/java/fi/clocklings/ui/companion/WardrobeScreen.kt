@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -100,7 +99,7 @@ fun WardrobeScreen(
 ) {
     val app = LocalAppViewModel.current
     val access = app.observeAccessPolicy()
-    val nameEditor = key(kind) { rememberTextFieldState(progress.nameFor(kind)) }
+    val nameEditor = key(kind) { rememberNameEditor(progress.nameFor(kind)) }
     val name = nameEditor.text.toString()
     val nameRetry = rememberNameSave(kind, nameEditor)
     val colorSave = remember(app, kind) { RetryableSave() }

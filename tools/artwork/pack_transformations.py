@@ -60,8 +60,9 @@ def pieces(kind, item, directory):
         for region in regions:
             base.paste(closed,mask=region)
     masks = [load(f"-pigments{i}") for i in range(len(pigment_passes(kind)))]
-    has_native = masks[1].getchannel("B").getextrema()[1] > 2
-    bodies = paints(kind,base,masks,lambda dye: load("-native-"+dye))
+    has_native = "native" in pigment_passes(kind)[1] and masks[1].getchannel("B").getextrema()[1] > 2
+    bodies = paints(kind,base,masks,lambda dye: load("-native-"+dye),
+                    keep_original_body=item == "car-model-fire-engine")
     finish = mask.getchannel("R")
     if finish.getbbox():
         bodies["original"] = Image.composite(base,bodies["original"],finish)

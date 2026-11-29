@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pet_sculpt import *
 from transformation_studio import save_render
+import native_puppy
 
 NAVY="253450"
 
@@ -42,59 +43,15 @@ def wardrobe_dog(outfit, camera, mouth, scale, tilt):
                 obj["blink_part"] = True
                 obj["base_eye"] = True
             obj.matrix_world = pose @ obj.matrix_world
-        elif obj.name == "Dog body" and outfit in (rescue, post):
-            # A temporary source for the native chest paint, removed after fitting.
-            obj.hide_render = True
         else:
             bpy.data.objects.remove(obj, do_unlink=True)
     # Opening dog.blend replaces the window context in a live Blender MCP session.
     with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):
         outfit(fur, pose)
-
-
-def fit_chest(torso, pose):
-    """Transfer the base chest's paint coordinates to the exposed, posed rib cage."""
-    from mathutils.bvhtree import BVHTree
-    from mathutils.geometry import barycentric_transform
-    from render_dog_layers import point as base_point
-
-    source = bpy.context.scene.objects["Dog body"]
-    data = source.data
-    data.calc_loop_triangles()
-    triangles = data.loop_triangles
-    tree = BVHTree.FromPolygons([v.co for v in data.vertices],
-                                [tri.vertices[:] for tri in triangles], all_triangles=True)
-    # Border of the bib on the original 240 x 300 wardrobe grid, including its tapered tip.
-    outline = [(116,172),(126,174),(135,181),(141,191),(143,201),(141,211),
-               (135,228),(130,246),(125,258),(120,264),(115,257),(111,244),
-               (107,229),(100,211),(98,201),(98,190),(102,180),(109,174)]
-    inverse = pose.inverted()
-    border = []
-    for x,y in outline:
-        v = pose @ Vector(base_point(x,y,0))
-        border.append((626+v.x*UNIT,1110-v.z*UNIT))
-    marking = patch("Native puppy chest marking",torso,border,source.active_material,0,.90)
-    use_wardrobe_paint(marking)
-    native_uv = data.uv_layers.active.data
-    uvs = []
-    for vertex in marking.data.vertices:
-        local = inverse @ vertex.co
-        # The dark tip on the seated dog is the shadow between its front paws.
-        # Keep the same outline but sample lit cream where the posed chest is exposed.
-        y = 280 - 50 * local.z
-        if y > 205:
-            lit_y = 205 + 12 * (1 - math.exp(-(y - 205) / 12))
-            local.z = (280 - lit_y) / 50
-        local.y = -10
-        hit, _, index, _ = tree.ray_cast(local, Vector((0,1,0)))
-        tri = triangles[index]
-        corners = [data.vertices[i].co for i in tri.vertices]
-        coords = [native_uv[i].uv.to_3d() for i in tri.loops]
-        uvs.append(barycentric_transform(hit,*corners,*coords).xy)
-    layer = marking.data.uv_layers.new(name="Studio paint")
-    for loop in marking.data.loops:
-        layer.data[loop.index].uv = uvs[loop.vertex_index]
-    bpy.data.objects.remove(source,do_unlink=True)
+        if outfit is not branch:
+            for obj in scene.objects:
+                if obj.type=="MESH" and obj.active_material==fur:
+                    native_puppy.fur(obj)
 
 
 def leg(name,outline,d,front,fur,creases):
@@ -114,7 +71,8 @@ def leg(name,outline,d,front,fur,creases):
             grooves=sum(math.exp(-((u-at)/.09)**2) for at in (-.37,.34))
             toe=max(0,min(1,(t-.72)*4.3))*max(0,-v)
             depth=max(.2,min(front*1.09,w*.97))*(1-.090*grooves*toe)
-            vs.append(point(x+w*u,y-.9*grooves*toe,d+depth*v-15*t))
+            edge=y-.9*grooves*toe
+            vs.append(point(x+w*u,edge,d+depth*v-15*t))
     for i in range(rings):
         for j in range(segments):
             faces.append((i*segments+j,i*segments+(j+1)%segments,(i+1)*segments+(j+1)%segments,(i+1)*segments+j))
@@ -234,7 +192,7 @@ def float_ring(x,y,rx,ry,thick):
     ob.data.flip_normals()
 
 
-def rescue(fur, pose):
+def rescue(fur, _pose):
     from reference_finish import fuse
     tail_part=tail("Tail growing from right hip",[(918,957,65,12,13),(977,951,64,57,51),
          (1040,911,59,60,55),(1083,856,58,57,49),(1100,795,54,48,41),
@@ -242,12 +200,12 @@ def rescue(fur, pose):
          (1049,671,45,4,4)],fur)
     body=posed_torso([(625,474),(776,482),(824,559),(925,632),(1005,726),(1047,859),(1025,967),
         (975,1034),(884,1061),(737,1050),(646,1028),(606,964),(597,849),(561,750),(550,642),(580,543)],fur)
-    fit_chest(body,pose)
+    native_puppy.chest(body,(652,561),(654,1025),164)
     hip=cushion("Seated hip",oval(997,926,99,134,-8),41,91,77,fur)
     tagged(fuse([hip.name,tail_part.name],"Right hip and continuous wagging tail",voxel=.015))
     tagged(cushion("Far tucked thigh",oval(645,931,57,92),53,62,53,fur))
-    puppy_paw("Far grounded hind paw",(620,1014,-9),72,42,45,-3,fur)
-    puppy_paw("Near grounded hind paw",(952,1034,-35),89,43,51,-3,fur)
+    native_puppy.limb("Far grounded hind paw",[(636,904,6,38,40)],(620,1062,-15),3.33,hind=True)
+    native_puppy.limb("Near grounded hind paw",[(956,910,12,46,46)],(952,1080,-46),3.9,hind=True)
     # The belly strap wraps under the rib cage behind the near foreleg.
     cushion("Navy strap under the belly",[(866,823),(924,846),(920,900),(887,956),(838,989),
         (781,1000),(753,988),(757,962),(804,947),(835,906)],-52,22,18,NAVY)
@@ -269,9 +227,9 @@ def rescue(fur, pose):
     line("Rolled jacket shoulder edge",[(809,593,-7),(865,607,-19),(932,627,-21),(987,662,-12)],
          13,"E76F30",[.6,1,1,.6])
     float_ring(306,886,221,224,58)
-    puppy_paw("Near supporting foreleg and paw",(708,1042,-144),77,45,52,2,fur,
+    native_puppy.limb("Near supporting foreleg and paw",
         [(775,723,-58,24,29),(774,752,-75,52,53),(765,811,-95,58,57),
-         (749,881,-106,55,52),(729,960,-115,52,50),(715,1025,-130,53,48)])
+         (749,881,-106,55,52),(729,960,-115,52,50),(715,1025,-130,53,48)],(708,1097,-144),3.48)
     # This lip stands in front of the shoulder and returns behind the arm under load.
     line("Rolled armhole binding",[(694,792,-116),(705,758,-128),(728,730,-127),
          (759,715,-123),(790,718,-116),(814,735,-105),(832,768,-94),(833,801,-81),
@@ -301,74 +259,41 @@ def hat_badge(center,w,h,tilt):
     return envelope
 
 
-def planted_postal_leg(name, joints, paw, fur):
+def planted_postal_leg(name, joints, paw, *, hind=False):
     # The soles share one projected ground plane. The far paws appear a little higher.
-    x,d,width,height,depth=paw
+    x,d,width,height=paw
     floor=1059-(d+132)*.26
-    ankle_x,_,ankle_d,ankle_w,ankle_depth=joints[-1]
-    rows=joints+[
-        (ankle_x,floor-height*1.25,ankle_d,ankle_w,ankle_depth),
-        (x+2,floor-height*.77,d+5,width*.84,depth*.83),
-        (x,floor-height*.46,d,width,depth),
-        (x,floor-height*.20,d-2,width*.97,depth*.96),
-        (x,floor-3,d,width*.81,depth*.8),(x,floor,d,width*.64,depth*.59)]
-    centers=smooth([r[:3] for r in rows],5,False)
-    sizes=smooth([r[3:] for r in rows],5,False)
-    vertices=[];faces=[];segments=72
-    for center,size in zip(centers,sizes):
-        cx,cy,cd=center
-        toe=max(0,min(1,(cy-floor+height*.98)/(height*.65)))
-        for k in range(segments):
-            a=TAU*k/segments
-            u,v=math.cos(a),math.sin(a)
-            clefts=sum(math.exp(-((u-gap)/.092)**2) for gap in (-.53,0,.53))
-            front=max(0,-v)
-            vertices.append(point(cx+size.x*u,cy-toe*(4*clefts+3*abs(u)**3)*front,
-                cd+size.y*v+depth*.28*toe*clefts*front))
-    for row in range(len(centers)-1):
-        for k in range(segments):
-            a=row*segments+k;b=row*segments+(k+1)%segments
-            faces.append((a,b,b+segments,a+segments))
-    faces.extend((tuple(reversed(range(segments))),tuple(range(len(vertices)-segments,len(vertices)))))
-    obj=tagged(mesh(name,vertices,faces,fur,True))
-    if obj.data.polygons[segments*8+segments*3//4].normal.y>0:obj.data.flip_normals()
+    scale=width/(15.5 if hind else 21.9)
+    native_puppy.limb(name,joints,(x,floor,d),scale,hind=hind)
     from reference_finish import ground_contact
     footprint=[point(x+a*width*1.38,floor-1+b*height*.15,450)
                for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)]]
     ground_contact(name+" contact",footprint,.24,"Soft paw shadow")
-    return obj
 
 
-def post(fur, pose):
+def post(fur, _pose):
     tail("Raised postal puppy tail",[(809,815,103,2,2),(864,775,93,51,42),(919,717,82,48,42),
         (950,659,74,35,33),(941,611,69,31,29),(925,586,70,19,17),(914,576,74,4,4)],fur)
     body=posed_torso([(477,576),(646,547),(731,614),(811,669),(881,701),(905,773),(865,847),
         (790,869),(748,865),(700,881),(632,908),(561,917),(489,894),
         (432,853),(407,796),(401,737),(420,660)],fur)
-    fit_chest(body,pose)
+    native_puppy.chest(body,(491,615),(514,907),145)
     # Front legs descend from the rib cage. Each rear leg folds through a forward
     # stifle and a rearward hock before the shorter pastern reaches the ground.
-    limbs=[
-        planted_postal_leg("Far foreleg under chest",[
-            (461,643,20,27,34),(440,719,10,45,45),(429,804,14,46,44),
-            (432,875,36,37,35),(437,927,45,32,30)],(424,46,49,49,49),fur),
-        planted_postal_leg("Near foreleg under shoulder",[
-            (563,684,-13,30,37),(568,756,-48,52,51),(568,827,-76,51,47),
-            (561,889,-97,43,40),(556,953,-111,37,34)],(542,-132,59,57,57),fur),
-        planted_postal_leg("Far rear stifle hock and paw",[
-            (758,733,111,32,40),(751,796,141,54,56),(713,853,153,46,49),
-            (729,884,157,36,36),(750,912,154,30,29),(746,926,145,28,27)],
-            (727,132,43,43,45),fur),
-        planted_postal_leg("Near rear stifle hock and paw",[
-            (818,734,16,35,42),(813,802,2,62,60),(781,857,-9,53,53),
-            (797,889,-9,43,41),(828,932,-7,35,34),(824,957,-17,30,29)],
-            (803,-42,52,49,50),fur)]
-    from reference_finish import fuse
-    standing=tagged(fuse([body.name,*[leg.name for leg in limbs]],"Standing postal puppy on four paws",.013))
-    fur_surface=standing.data.materials[0].copy()
-    fur_surface.name="Postal puppy short body fur"
-    standing.data.materials[0]=fur_surface
-    next(n for n in fur_surface.node_tree.nodes if n.type=="BSDF_PRINCIPLED").inputs["Roughness"].default_value=.69
+    planted_postal_leg("Far foreleg under chest",[
+        (461,643,20,27,34),(440,719,10,45,45),(429,804,14,51,47),
+        (432,875,36,43,40),(437,908,45,40,37)],(424,46,61,69))
+    planted_postal_leg("Near foreleg under shoulder",[
+        (563,684,-13,30,37),(568,756,-48,52,51),(568,827,-76,58,52),
+        (561,889,-97,52,47),(556,945,-111,47,43)],(542,-132,69,77))
+    planted_postal_leg("Far rear stifle hock and paw",[
+        (758,733,111,32,40),(751,796,141,54,56),(713,853,153,46,49),
+        (729,884,157,36,36),(750,900,154,37,35),(746,911,145,35,33)],
+        (727,132,51,58),hind=True)
+    planted_postal_leg("Near rear stifle hock and paw",[
+        (818,734,16,35,42),(813,802,2,62,60),(781,857,-9,53,53),
+        (797,889,-9,43,41),(828,927,-7,42,39),(824,945,-17,38,36)],
+        (803,-42,58,63),hind=True)
     line("Adjustable honey leather strap",[(464,598,-63),(471,648,-93),(515,706,-122),(577,756,-135),
          (677,790,-142),(777,849,-147),(833,872,-159)],20,"D49839",[.55,1,1,1,1,1,.75])
     cushion("Blue post satchel body",[(815,739),(903,718),(976,737),(1004,789),(1024,898),
@@ -434,12 +359,12 @@ def raincoat(fur, _pose):
         (115,1086)],70,18,8,"A5785E")
     tail("Tail rising from the right hip",[(841,906,79,2,2),(906,859,74,50,49),(955,793,68,57,54),
          (979,731,56,42,40),(970,678,51,32,28),(948,629,45,25,24),(938,616,46,15,14),(930,610,48,3,3)],fur)
-    posed_torso([(527,479),(696,466),(827,550),(908,679),(960,831),(939,939),
+    torso=posed_torso([(527,479),(696,466),(827,550),(908,679),(960,831),(939,939),
         (854,984),(706,976),(558,977),(463,944),(431,853),(438,730),(462,581)],fur)
+    native_puppy.fur(torso)
     for x in (555,895):
-        leg("Bent hind leg and grounded paw",[(x-80,841),(x-53,785),(x+25,786),(x+77,839),(x+68,904),
-            (x+84,943),(x+82,973),(x+61,992),(x+12,1002),(x-34,1002),(x-72,993),
-            (x-77,967),(x-69,935),(x-82,903)],33,68,fur,[(x-25,935,-8,48),(x+20,934,2,53)])
+        native_puppy.limb("Bent hind leg and grounded paw",[(x,802,38,65,63),(x,864,36,62,64)],
+                          (x,1002,-14),3.65,hind=True)
     coat=cushion("Flared tailored raincoat body",[(560,507),(743,494),(819,533),(864,593),(906,670),
         (965,754),(998,830),(1003,855),(982,877),(921,886),(862,877),(807,875),
         (744,891),(666,902),(611,900),(525,875),(447,858),(404,877),(400,844),
@@ -460,21 +385,24 @@ def raincoat(fur, _pose):
     cuff=cushion("Rolled right sleeve cuff",[(735,795),(763,766),(818,757),(872,766),(896,789),
         (901,816),(877,839),(812,847),(763,841),(734,826)],-144,30,24,highlight)
     patch("Right cuff interior",cuff,oval(815,821,65,19),"1C7780",1,1)
-    leg("Foreleg inside the worn wellington",[(764,814),(796,800),(842,807),(868,819),(865,873),
-        (850,917),(811,930),(769,902)],-162,38,fur,[])
+    # The wrist emerges from the cuff center, then recedes into the opening of the boot.
+    foreleg=native_puppy.limb("Foreleg inside the worn wellington",[(818,752,-89,30,31),
+        (817,792,-95,45,42)],(817,943,-116),2.75)
+    for vertex in foreleg.data.vertices:
+        y=1110-vertex.co.z*UNIT
+        emerge=max(0,min(1,(y-798)/22))
+        recede=max(0,min(1,(890-y)/48))
+        vertex.co.y-=46/UNIT*(emerge**2*(3-2*emerge))*(recede**2*(3-2*recede))
+    foreleg.data.update()
     left=cushion("Bent sleeve holding the raised paw",[(500,565),(553,575),(585,610),(594,659),
         (562,714),(510,750),(458,754),(416,737),(392,707),(398,661),(426,608)],
         -114,66,58,teal)
     cuff=cushion("Raised sleeve cuff",oval(511,667,75,72,-30),-156,22,16,highlight)
     patch("Raised sleeve lining",cuff,oval(510,661,58,59,-30),"22828A",1.5,1)
-    paw=leg("Bare paw lifted out of the sleeve",[(449,673),(444,636),(454,582),(475,543),
-        (499,529),(515,533),(532,528),(550,537),(553,547),(571,548),(584,565),
-        (585,582),(593,594),(583,616),(567,632),(551,656),(536,687),(508,711),(479,708)],
-         -175,61,fur,[(519,541,-27,35),(550,551,-26,37),(575,573,-23,34)])
-    for x,y,rx,ry in [(486,566,14,21),(517,546,14,20),(549,550,13,18)]:
-        bump=ellipsoid("Bent knuckle on lifted paw",x,y,depth_at(paw,x,y,-194)+4,rx,ry,9,fur,-28)
-        tagged(bump)
-    for x,y in [(559,603),(567,595),(550,613),(556,620),(575,588)]:
+    # Seen from above the wrist, the lifted paw shows the same three rounded toes as the base puppy.
+    paw=native_puppy.limb("Bare paw lifted out of the sleeve",[(511,348,-138,12,12),(522,369,-181,37,39),(536,399,-192,47,49)],
+                          (542,538,-197),3.0,lift=math.radians(-161))
+    for x,y in [(562,606),(568,597),(554,616),(562,620),(573,590)]:
         patch("Mud speck on the raised paw",paw,oval(x,y,4,3),"AD784F",.5,1)
     for y in (663,757):
         d=depth_at(coat,676,y,-128)-10
@@ -483,7 +411,7 @@ def raincoat(fur, _pose):
     for t,x,y,r in [(coat,544,810,12),(right,821,662,13),(right,857,718,8),(left,414,691,9)]:
         patch("Raised drop of rain",t,[(x,y-r*1.7),(x+r*.64,y-r*.20),(x+r,y+r*.50),
               (x+r*.35,y+r),(x-r*.63,y+r*.89),(x-r*.95,y+r*.30)],"ADE8EF",5,2)
-    welly("Worn yellow rubber boot",803,1037,-164,89,True)
+    welly("Worn yellow rubber boot",828,1037,-164,89,True)
     welly("Loose muddy yellow wellington",247,1051,-91,99)
 
 

@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -107,7 +108,8 @@ class AdaptiveWindowDeviceTest : InputDeviceTest() {
         assertArrangement()
         capture("wardrobe")
         compose.onNode(hasSetTextAction()).scrollToIfScrollable().performTextReplacement("Resize draft ")
-        repeat(4) { if (compose.onAllNodes(hasText("Clocklings")).fetchSemanticsNodes().isEmpty()) back() }
+        open("Back")
+        open("Back")
         open("Settings")
         capture("settings")
         open("English")
@@ -224,6 +226,8 @@ class AdaptiveWindowDeviceTest : InputDeviceTest() {
             val choices = hasText("o'clock", substring = true) and hasClickAction()
             if (compose.onAllNodes(choices).fetchSemanticsNodes().isNotEmpty()) {
                 compose.onAllNodes(choices)[0].scrollToIfScrollable().performClick()
+                // A correct answer briefly disables all options and then advances automatically.
+                waitFor(hasTestTag("game_task_1") or (choices and isEnabled()))
             }
             val practice = taskContent()
             resizeWindowDp(320, 800)
@@ -316,6 +320,7 @@ class AdaptiveWindowDeviceTest : InputDeviceTest() {
         val field = compose.onNode(hasSetTextAction()).scrollToIfScrollable()
         field.performTextReplacement("Resize draft ")
         field.performTextInputSelection(TextRange(1, 5))
+        assertEquals(TextRange(1, 5), field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange])
         compose.activityRule.scenario.recreate()
         waitFor(hasSetTextAction())
         val restored = compose.onNode(hasSetTextAction()).fetchSemanticsNode().config

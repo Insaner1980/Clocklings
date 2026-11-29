@@ -129,7 +129,16 @@ def pigment_pass(path, output, channels):
             if not original:
                 continue
             role = pigment(kind,obj,original)
+            if "joint" in channels and original.name == "Deep teal articulation" and obj.name.startswith((
+                "Shoulder ball", "Shoulder socket", "Wrist coupling", "Dark pressure coupling",
+                "Ankle ring", "Articulated sampling joint", "Chassis suspension pivot",
+            )):
+                role = "joint"
             mask = ids.get(role,black)
+            if obj.type == "MESH" and obj.data.attributes.get("Cheek edge"):
+                from robot_face import soften_cheeks
+                mask = mask.copy()
+                soften_cheeks(mask)
             if kind=="unicorn" and obj.name == "Young unicorn face":
                 mask = foal_face_mask(obj,channels)
             elif blend := inlay(obj,kind,role):
@@ -154,6 +163,8 @@ def pigment_pass(path, output, channels):
     scene.view_settings.look = "None"
     scene.view_settings.exposure = 0
     scene.view_settings.gamma = 1
+    if "joint" in channels or "spot" in channels:
+        scene.render.dither_intensity = 0  # Zero coverage must leave the surrounding paint untouched.
     scene.cycles.samples = 6
     scene.cycles.use_denoising = False
     render(scene,output)
@@ -162,6 +173,20 @@ def pigment_pass(path, output, channels):
 def native_paints(path, directory):
     bpy.ops.wm.open_mainfile(filepath=str(path))
     scene = bpy.context.scene
+    if material := bpy.data.materials.get("Base dinosaur spot finish"):
+        from dinosaur_spots import spot_atlas
+        palette, atlas, shades = "Base dinosaur palette", spot_atlas, ("blue","orange","purple")
+    elif material := bpy.data.materials.get("Base robot face finish"):
+        from robot_face import face_atlas
+        palette, atlas, shades = "Base robot palette", face_atlas, ("blue","green","purple")
+    if material:
+        for obj in scene.objects:
+            if obj.get("blink_part"):
+                obj.hide_render = True
+        for shade in shades:
+            material.node_tree.nodes[palette].image = atlas(shade)
+            render(scene,directory / f"{path.stem}-native-{shade}.png")
+        return
     native_body = any(m.get("coat_mask_image") for m in bpy.data.materials)
     if not native_body and not (path.stem.startswith("car-") and any(obj.get("base_eye") for obj in scene.objects)):
         return
@@ -170,12 +195,19 @@ def native_paints(path, directory):
     for shade,color in spec["colors"].items():
         if color:
             dye(color,spec.get("tones",{}).get(shade,(1,1,1)))
+            kitten = bpy.data.materials.get("Wardrobe kitten fur")
+            if kitten:
+                from native_kitten import set_dye
+                set_dye(shade)
+            if puppy := bpy.data.materials.get("Original puppy body finish"):
+                from native_puppy import atlas
+                puppy.node_tree.nodes["Puppy body atlas"].image = atlas(shade)
             for obj in visible:
                 obj.hide_render = bool(obj.get("blink_part"))
             if native_body:
                 render(scene,directory / f"{path.stem}-native-{shade}.png")
             for obj in visible:
-                obj.hide_render = not obj.get("blink_part")
+                obj.hide_render = not kitten and not obj.get("blink_part")
             render(scene,directory / f"{path.stem}-eyes-{shade}.png")
 
 
@@ -211,7 +243,7 @@ def layers(path):
             identifier = replacement
             if slot.material and slot.material.use_nodes:
                 nodes = slot.material.node_tree.nodes
-                if not slot.material.get("wardrobe_cutout") and any(n.type == "BSDF_TRANSPARENT" for n in nodes):
+                if not obj.get("robot_face") and not slot.material.get("wardrobe_cutout") and any(n.type == "BSDF_TRANSPARENT" for n in nodes):
                     identifier = clear
                 if outline := slot.material.get("wardrobe_cutout"):
                     identifier = identifier.copy()
