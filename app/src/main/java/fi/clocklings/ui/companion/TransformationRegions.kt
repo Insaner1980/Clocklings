@@ -118,31 +118,31 @@ internal val transformationArt =
             ModelFrame(
                 R.drawable.cat_transformations_rendered,
                 ModelSprite(0, 0, 368, 422, 40, 13),
-                listOf(ModelSprite(730, 424, 48, 50, 173, 151), ModelSprite(780, 424, 46, 47, 253, 162)),
+                listOf(ModelSprite(899, 424, 50, 57, 172, 141), ModelSprite(741, 424, 50, 58, 251, 147)),
             ),
         "cat-head-sailor-hat" to
             ModelFrame(
                 R.drawable.cat_transformations_rendered,
                 ModelSprite(370, 0, 419, 422, 14, 13),
-                listOf(ModelSprite(870, 424, 38, 44, 263, 122), ModelSprite(828, 424, 40, 45, 183, 128)),
+                listOf(ModelSprite(793, 424, 51, 58, 257, 116), ModelSprite(846, 424, 51, 58, 178, 121)),
             ),
         "cat-model-boots" to
             ModelFrame(
                 R.drawable.cat_transformations_rendered,
                 ModelSprite(0, 424, 300, 422, 74, 13),
-                listOf(ModelSprite(910, 424, 31, 36, 237, 135), ModelSprite(943, 424, 41, 36, 163, 141)),
+                listOf(ModelSprite(951, 424, 44, 50, 227, 130), ModelSprite(0, 848, 44, 50, 159, 137)),
             ),
         "cat-model-detective" to
             ModelFrame(
                 R.drawable.cat_transformations_rendered,
-                ModelSprite(302, 424, 300, 422, 74, 13),
-                listOf(ModelSprite(604, 424, 73, 76, 127, 131), ModelSprite(679, 424, 49, 55, 242, 142)),
+                ModelSprite(302, 424, 297, 422, 75, 13),
+                listOf(ModelSprite(601, 424, 78, 90, 120, 123), ModelSprite(681, 424, 58, 69, 236, 135)),
             ),
         "dinosaur-extra-skateboard" to
             ModelFrame(
                 R.drawable.dinosaur_transformations_rendered,
                 ModelSprite(0, 0, 370, 422, 39, 13),
-                listOf(ModelSprite(71, 848, 26, 39, 330, 81), ModelSprite(956, 424, 36, 46, 275, 93)),
+                listOf(ModelSprite(67, 848, 26, 39, 330, 81), ModelSprite(0, 848, 36, 46, 275, 93)),
             ),
         "dinosaur-model-egg" to
             ModelFrame(
@@ -154,13 +154,13 @@ internal val transformationArt =
             ModelFrame(
                 R.drawable.dinosaur_transformations_rendered,
                 ModelSprite(0, 424, 405, 422, 21, 13),
-                listOf(ModelSprite(915, 424, 39, 48, 190, 91), ModelSprite(42, 848, 27, 41, 250, 109)),
+                listOf(ModelSprite(915, 424, 39, 48, 190, 91), ModelSprite(38, 848, 27, 41, 250, 109)),
             ),
         "dinosaur-model-stegosaurus" to
             ModelFrame(
                 R.drawable.dinosaur_transformations_rendered,
-                ModelSprite(407, 424, 422, 240, 13, 195),
-                listOf(ModelSprite(99, 848, 25, 39, 372, 281), ModelSprite(0, 848, 40, 46, 310, 292)),
+                ModelSprite(407, 424, 422, 238, 13, 197),
+                listOf(ModelSprite(95, 848, 25, 39, 372, 283), ModelSprite(956, 424, 40, 47, 310, 293)),
             ),
         "dog-extra-raincoat" to
             ModelFrame(

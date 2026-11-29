@@ -108,7 +108,7 @@ def paint_eyes(kind, image, eye_mask):
     return result
 
 
-def paints(kind, image, ownership, native_images):
+def paints(kind, image, ownership, native_images, *, keep_original_body=False):
     rgba = np.asarray(image).copy()
     rgb = rgba[:, :, :3].astype(np.float32)
     masks = surfaces(kind, ownership)
@@ -119,10 +119,13 @@ def paints(kind, image, ownership, native_images):
         if not visible.any() or weight[visible].max() < 0.01:
             continue
         core = (weight >= 0.99 * weight[visible].max()) & visible
+        if role == "detail" and "joint" in masks:
+            # Keep the original trim lighting reference, and paint joints from their own swatch.
+            weight = np.maximum(0, weight - masks["joint"])
         area = weight > 0.001
         ink = rgb[area]
         amount = weight[area, None]
-        if role == "native":
+        if role in {"native", "face", "spot"}:
             for dye, variant in output.items():
                 if dye != "original":
                     dyed = np.asarray(native_images(dye).convert("RGB"))[area].astype(np.float32)
@@ -131,6 +134,8 @@ def paints(kind, image, ownership, native_images):
         center, curves = ramp(kind, role)
         shade = np.clip(np.rint(light[area] - np.median(light[core]) + center), 0, 255).astype(int)
         for dye, curve in curves.items():
+            if keep_original_body and role == "body" and dye == "original":
+                continue
             output[dye][area] += amount * (curve[shade] - ink)
     result = {}
     for dye, color in output.items():

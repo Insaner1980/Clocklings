@@ -67,12 +67,13 @@ class NameEditingDeviceTest : InputDeviceTest() {
             controlKey(KeyEvent.KEYCODE_V)
             waitForNameField("CutCopy")
             key(KeyEvent.KEYCODE_BACK)
+            compose.waitUntil(5_000) { !imeVisible() }
             runBlocking {
                 withTimeout(5_000) {
                     environment.repository.progress.first { it.nameFor(CompanionKind.HUMAN) == "CutCopy" }
                 }
             }
-            key(KeyEvent.KEYCODE_BACK)
+            click(action("Back"))
             waitFor(hasText("Clocklings"))
             click(hasContentDescription("My Companion", substring = true) and hasClickAction())
             click(action("Choose an outfit"))

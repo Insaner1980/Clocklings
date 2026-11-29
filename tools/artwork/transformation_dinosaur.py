@@ -8,6 +8,7 @@ from mathutils import Matrix
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from fantasy_sculpt import *
 from fossil_scout import fossil, sculpt_mass
+from dinosaur_spots import markings
 from dinosaur_pigments import SKIN, SPOT, PLATE, BELLY, CLAW, CHEEK
 from reference_finish import ground_contact
 
@@ -219,12 +220,13 @@ def egg():
                  (365,249),(379,271),(397,303),(414,347),(386,389),(266,392)],4,36,SKIN,(314,308),coat=True)
     pillow("Soft yellow belly",[(310,345),(311,305),(328,278),(350,270),(372,277),(388,301),
               (395,340),(386,374),(335,378)],-18,21,BELLY,(353,323))
-    for x,y,rx,ry,a in [(278,273,5,9,.72),(258,297,6,13,.44),(245,330,5,12,.20)]:
-        spot("Hatchling flank markings",body,x,y,rx,ry,a)
+    markings(body,233.57,[("upper flank",278,272,.56),("lower flank",258,301,.38),
+                          ("upper flank",246,337,.20)])
     tail=limb("Tail escaping the broken egg",[(235,413,29),(190,431,33),(146,434,28),(113,421,23),
               (92,397,17),(86,377,8),(85,361,.55)],-34,.77,SKIN,True)
     ridge_list([(106,383,30,12,-19,.18),(138,404,29,14,-19,.30),(168,409,21,12,-20,.18)])
-    for x,y,r in [(111,405,7),(138,420,10),(170,422,7)]:spot("Hatchling tail spot",tail,x,y,r,r*.86)
+    markings(tail,233.57,[("tail tip",111,406,1.2),("tail root",138,422,.83),
+                          ("tail tip",170,423,1.2)])
     egg_surface("Hollow broken eggshell")
     near_clefts=[(308,335,.29),(327,333,.16)]
     far_clefts=[(401,332,-.19),(416,334,-.19)]
@@ -296,27 +298,21 @@ def stego():
     # Green upper flank rolls into the soft cream underside on one continuous sculpt.
     trunk=mark_skin(fuse([tail.name,trunk.name],"Continuous body and tail of the stegosaurus",.016))
     joined=[trunk.name]
-    far_hind = sculpt_mass("Far hind leg with bent hock and planted foot", [
-        (195,326),(215,339),(212,356),(198,372),(183,388),(168,406),
-        (169,412),(181,414),(187,419),(187,424),(179,427),(156,428),
-        (147,425),(145,419),(148,407),(155,389),(164,374),(168,360),(175,340)],
-        lambda x,y: 27, [(192,347,36,36,28),(171,381,24,35,20),(164,417,25,15,18)], 6)
-    for x,y,rx,ry in [(163,423,6.8,5.4),(175,422,6,5.1),(184,420,4.8,4.5)]:
-        ell("Ivory rounded claw",x,y,surface(far_hind,x,y)-1,rx,ry,rx*.82,CLAW)
-    for knots,d,cs in [
-        ([(391,338,13),(402,364,21),(412,391,20),(426,413,24)],16,[(433,421,0,8,8),(447,420,0,7,8)]),
-        ([(239,285,.4),(245,306,27),(240,329,40),(232,360,36),(217,391,26),(220,416,31)],-20,
-         [(224,426,-43,9,9),(244,425,-41,9,9),(255,423,-36,6,8)]),
-        ([(347,319,.4),(350,337,24),(346,360,29),(337,390,24),(343,417,27)],-21,
-         [(347,427,-43,9,8),(363,426,-38,8,8),(372,425,-32,5,7)])]:
-        x,y,r=knots[-1]
-        leg=padded_leg("Rounded weight-bearing leg",knots,d,(x+2,y+2,r*1.12,15,r*.85))
-        if d<0: joined.append(leg.name)
-        toes(cs)
+    # All four planted feet share the same leg profile, sole and claws.
+    for name,x,y,d,lean in [("Far hind",149,411,23,1),("Near hind",224,418,-20,1),
+                            ("Near fore",342,418,-20,-1),("Far fore",424,411,23,-1)]:
+        knots=[(x+lean*offset,y+height,radius) for offset,height,radius in
+               [(35,-107,1),(33,-87,26),(25,-66,32),(15,-45,29),(5,-24,25),(0,-6,25)]]
+        leg=padded_leg(name+" stegosaurus leg",knots,d,(x,y,32,15,25))
+        for dx,dy,rx,ry in [(-5,8,8,7),(10,8,8,7),(23,5,6,6)]:
+            cx,cy=x+dx,y+dy
+            ell("Ivory rounded claw",cx,cy,surface(leg,cx,cy)-1,rx,ry,rx*.82,CLAW)
+        if d<0:
+            joined.append(leg.name)
     trunk=mark_skin(fuse(joined,"Stegosaurus flank flowing into hips and shoulders",.014))
     belly_skin(trunk,lambda x,y,d:softstep(340,355,y)*softstep(393,364,y)*softstep(-30,-16,d))
-    for x,y,rx,ry,a in [(234,259,15,8,-.51),(263,264,16,9,-.26),(224,287,15,9,-.53),
-                         (194,297,13,7,-.76)]:spot("Dark green flank oval",trunk,x,y,rx,ry,a)
+    markings(trunk,194.47,[("upper flank",234,260,.86),("lower flank",267,266,1.05),
+                           ("lower flank",226,291,.87),("upper flank",195,301,.69)])
     for a,b,r in [((86,329,9),(55,313,15),6),((97,321,13),(78,302,16),7),
                   ((84,343,-8),(58,360,-18),6),((105,343,-8),(88,368,-19),7)]:
         cylinder("Cream tail spike",a,b,r,CLAW,1.4)
@@ -434,8 +430,8 @@ def skateboard():
                      (101,295,18),(81,279,13),(69,273,2)],9,.82,SKIN,True)
     body=mark_skin(fuse([trunk.name,tail.name],"Flowing dinosaur back and long tail",.014))
     belly_skin(body,lambda x,y,d:softstep(0,13,y-(392-.48*(x-160)))*softstep(137,193,x))
-    for x,y,rx,ry,a in [(154,305,12,8,-.18),(198,305,15,10,-.36),(235,292,13,9,-.55),(267,269,9,6,-.7)]:
-        spot("Dinosaur flank spot",body,x,y,rx,ry,a)
+    markings(body,182.37,[("tail tip",154,305,1.23),("tail root",198,305,1.02),
+                          ("lower flank",235,296,.79),("upper flank",267,272,.68)])
     pushing = push_leg()
     ell("Soft flexed thigh",320,353,-13,44,31,28,SKIN,True)
     riding = padded_leg("Bent board leg",[(330,352,6),(342,355,16),(356,361,25),(356,387,23),

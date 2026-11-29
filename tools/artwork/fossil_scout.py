@@ -13,7 +13,8 @@ from fantasy_sculpt import (
 )
 from reference_finish import ground_contact
 
-from dinosaur_pigments import SKIN, SPOT, PLATE, BELLY, CLAW, CHEEK
+from dinosaur_spots import markings
+from dinosaur_pigments import SKIN, PLATE, BELLY, CLAW, CHEEK
 
 
 def closed_loft(name, sections, material, cap=True):
@@ -225,20 +226,7 @@ def body_and_feet():
         (223,449),(237,453),(248,461),(251,477),(245,483),(225,487),(197,487),
         (176,482),(168,475),(168,463),(173,436),(179,415)],(198,444),7,33)
     main=mark_skin(fuse([trunk.name,tail.name,haunch.name,grounded.name],"Balanced torso tail and planted leg",.011))
-    points=np.array([v.co[:] for v in main.data.vertices]);x=300+points[:,0]*100;y=600-points[:,2]*100
-    coverage=np.zeros(len(points))
-    for cx,cy,rx,ry,angle in [(112.8,412.4,7.3,13.8,.61),(85.7,430.8,6.2,8.3,.82)]:
-        ca,sa=math.cos(angle),math.sin(angle)
-        u=(x-cx)*ca+(y-cy)*sa;v=-(x-cx)*sa+(y-cy)*ca
-        coverage=np.maximum(coverage,np.clip((1.06-np.hypot(u/rx,v/ry))/.13,0,1))
-    coverage=coverage[:,None]
-    colors=(1-coverage)*np.array(rgba(SKIN))+coverage*np.array(rgba(SPOT))
-    attr=main.data.color_attributes.new(name="Tail scales",type="FLOAT_COLOR",domain="POINT")
-    attr.data.foreach_set("color",colors.astype(np.float32).reshape(-1))
-    material=main.data.materials[0].copy();main.data.materials[0]=material
-    tree=material.node_tree
-    node=tree.nodes.new("ShaderNodeVertexColor");node.layer_name=attr.name
-    tree.links.new(node.outputs[0],next(n for n in tree.nodes if n.type=="BSDF_PRINCIPLED").inputs["Base Color"])
+    markings(main,197.15,[("tail root",117,421,.61),("tail tip",86,435,.82)])
     def fold(x,y):
         return sum(math.exp(-((y-c+.008*(x-237)**2)/1.0)**2) for c in (290,327))
     pillow("Warm cream belly",[(208,311),(213,287),(223,264),(237,253),(250,253),

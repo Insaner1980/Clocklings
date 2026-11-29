@@ -13,9 +13,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -171,16 +175,10 @@ class SaveFailureUiTest {
             bitmap.recycle()
         }
         assertReadableText(layouts, error)
-        if (screen.intValue == 1) {
-            val previous = context.getString(R.string.lesson_prev)
-            val navigationLayouts = mutableListOf<TextLayoutResult>()
-            compose
-                .onNodeWithText(previous)
-                .assertIsDisplayed()
-                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(navigationLayouts) }
-            assertReadableText(navigationLayouts, previous)
-        }
         val label = context.getString(R.string.settings_retry)
+        if (screen.intValue == 1) {
+            assertPreviousAction(context.getString(R.string.lesson_prev), label)
+        }
         val before = retries
         compose
             .onNodeWithText(label)
@@ -188,6 +186,28 @@ class SaveFailureUiTest {
             .assertIsDisplayed()
             .performClick()
         compose.runOnIdle { assertEquals(before + 1, retries) }
+    }
+
+    private fun assertPreviousAction(
+        label: String,
+        retryLabel: String,
+    ) {
+        if (compose.onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) {
+            val retry = compose.onNodeWithText(retryLabel).fetchSemanticsNode().boundsInRoot
+            val inActionRow =
+                SemanticsMatcher("in the retry button row") { it.boundsInRoot.center.y in retry.top..retry.bottom }
+            compose.onNode(hasContentDescription(label) and inActionRow).assertIsDisplayed().assertHasClickAction()
+            return
+        }
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose
+            .onNodeWithText(label)
+            .scrollToIfScrollable()
+            .assertIsDisplayed()
+            .assertHasClickAction()
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue("Previous action text has a layout", layouts.isNotEmpty())
+        assertReadableText(layouts, label)
     }
 
     private fun assertReadableText(

@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.delete
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,9 +44,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import fi.clocklings.R
 import fi.clocklings.domain.CompanionKind
 import fi.clocklings.ui.LocalAppViewModel
@@ -56,6 +60,23 @@ import fi.clocklings.ui.theme.SkColors
 import fi.clocklings.ui.theme.SkDimens
 import fi.clocklings.ui.theme.SkShapes
 import fi.clocklings.ui.theme.SkType
+
+@Composable
+internal fun rememberNameEditor(name: String): TextFieldState {
+    val editor = rememberTextFieldState(name)
+    var pausedSelection by rememberSaveable { mutableStateOf<IntArray?>(null) }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        // The field can collapse its selection on focus loss before Compose saves the draft.
+        pausedSelection = intArrayOf(editor.selection.start, editor.selection.end)
+    }
+    LaunchedEffect(editor) {
+        pausedSelection?.let { (start, end) ->
+            editor.edit { selection = TextRange(start.coerceIn(0, length), end.coerceIn(0, length)) }
+            pausedSelection = null
+        }
+    }
+    return editor
+}
 
 /** Name field: saved while typing, at most 16 characters. Each companion keeps its own name. */
 @Composable

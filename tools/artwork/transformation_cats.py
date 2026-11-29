@@ -6,31 +6,56 @@ from pet_sculpt import *
 from transformation_dogs import leg,puppy_paw
 from transformation_studio import rod,save_render
 from reference_finish import fuse
+import native_kitten
+
+
+def paint_tail_tip(tail,kind):
+    # Wrap the base kitten's cream marking around the bend, including the back.
+    tail.name=f"Cream-colored fur at {kind} tail tip"
+    boundary={
+        "detective":lambda x:784-.10*(x-890)-.003*(x-890)**2,
+        "boots":lambda x:683+.11*(x-865)-.002*(x-865)**2,
+        "sailor":lambda x:615+.47*(x-294),
+        "yarn":lambda x:767+.15*(x-960)-.002*(x-960)**2,
+    }[kind]
+    coverage=tail.data.attributes.new("Inlay coverage","FLOAT","POINT")
+    weights=[]
+    for vertex in tail.data.vertices:
+        x=vertex.co.x*UNIT+626
+        y=1110-vertex.co.z*UNIT
+        weights.append(max(0,min(1,(boundary(x)-y)/10+.5)))
+    coverage.data.foreach_set("value",weights)
+    # The yarn kitten already has its cream tip in the original coat swatch.
+    if kind=="yarn":
+        return
+    material=tail.active_material.copy()
+    tail.data.materials[0]=material
+    tree=material.node_tree
+    shader=next(node for node in tree.nodes if node.type=="BSDF_PRINCIPLED")
+    blend=tree.nodes.new("ShaderNodeMixRGB")
+    blend.inputs[1].default_value=shader.inputs["Base Color"].default_value
+    blend.inputs[2].default_value=rgba("FFE5B7")
+    attribute=tree.nodes.new("ShaderNodeAttribute")
+    attribute.attribute_name=coverage.name
+    tree.links.new(attribute.outputs["Fac"],blend.inputs[0])
+    tree.links.new(blend.outputs[0],shader.inputs["Base Color"])
 
 
 def kitten_tail(kind,fur):
     shapes={
-      "sailor":([(391,750),(365,715),(339,679),(332,649),(340,630),(363,620),(387,605),(397,585),(394,557),(380,540),(353,527),(314,525),(282,540),(254,569),(236,605),(230,651),(235,698),(255,740),(306,761)],
-                 [(248,586),(272,549),(308,529),(348,526),(376,537),(396,565),(391,594),(367,617),(340,631),(317,625),(293,608),(271,603)]),
-      "detective":([(772,1069),(841,1051),(907,1008),(945,952),(973,875),(966,803),(946,754),(954,733),(988,724),(1016,703),(1030,677),(1025,651),(1009,633),(980,623),(944,627),(901,650),(867,683),(844,729),(833,783),(849,844),(849,897),(835,956),(790,1008)],
-                    [(837,776),(843,736),(867,687),(909,649),(950,626),(990,626),(1016,641),(1031,668),(1022,698),(994,720),(964,731),(946,748),(945,769),(916,789),(878,795)]),
-      "yarn":([(836,999),(888,1001),(916,995),(946,980),(971,960),(987,940),
+      "sailor":[(391,750),(365,715),(339,679),(332,649),(340,630),(363,620),(387,605),(397,585),(394,557),(380,540),(353,527),(314,525),(282,540),(254,569),(236,605),(230,651),(235,698),(255,740),(306,761)],
+      "detective":[(772,1069),(841,1051),(907,1008),(945,952),(973,875),(966,803),(946,754),(954,733),(988,724),(1016,703),(1030,677),(1025,651),(1009,633),(980,623),(944,627),(901,650),(867,683),(844,729),(833,783),(849,844),(849,897),(835,956),(790,1008)],
+      "yarn":[(836,999),(888,1001),(916,995),(946,980),(971,960),(987,940),
                (999,920),(1007,900),(1013,875),(1015,849),(1013,819),(1009,791),
                (1009,771),(1013,758),(1021,748),(1035,740),(1054,730),(1065,717),
                (1072,698),(1071,681),(1065,668),(1055,656),(1040,647),(1018,642),
                (997,644),(975,650),(955,661),(938,677),(923,701),(914,726),
                (910,748),(909,773),(912,800),(916,827),(916,850),(913,864),
                (908,878),(899,893),(880,920),(853,946),(833,974)],
-              [(910,747),(914,726),(923,701),(938,677),(955,661),(975,650),
-               (997,644),(1018,642),(1040,647),(1055,656),(1065,668),(1071,681),
-               (1072,698),(1065,717),(1054,730),(1035,740),(1021,748),(1013,758),
-               (1009,769),(980,771),(949,765),(926,757)]),
-      "boots":([(759,981),(821,952),(871,915),(903,857),(917,797),(917,733),(905,683),(909,661),(930,650),(955,641),(972,618),(971,594),(957,572),(929,558),(900,554),(865,559),(840,577),(820,605),(807,639),(801,680),(812,732),(823,788),(818,849),(797,918)],
-               [(803,669),(808,633),(826,600),(851,573),(886,556),(919,554),(948,565),(968,590),(973,613),(959,638),(927,652),(910,665),(905,684),(868,688),(837,680)])}
-    shape,tip=shapes[kind]
-    ob=tagged(sliced("Continuous curled kitten tail",shape,72,55,56,fur))
-    tip_fur=patch("Cream-colored fur at tail tip",ob,tip,CREAM,1,.8,fade=FUR["cat"])
-    return ob,tip_fur
+      "boots":[(759,981),(821,952),(871,915),(903,857),(917,797),(917,733),(905,683),(909,661),(930,650),(955,641),(972,618),(971,594),(957,572),(929,558),(900,554),(865,559),(840,577),(820,605),(807,639),(801,680),(812,732),(823,788),(818,849),(797,918)]}
+    tail=tagged(sliced("Continuous curled kitten tail",shapes[kind],72,55,56,fur))
+    paint_tail_tip(tail,kind)
+    return tail
 
 
 def blend_limbs(bib_outline=None):
@@ -51,64 +76,6 @@ def blend_limbs(bib_outline=None):
     patch("Cream bib following the reposed chest",fused,[(cx,cy-ch),(cx+cw*.78,cy-ch*.68),(cx+cw,cy-ch*.14),
         (cx+cw*.65,cy+ch*.69),(cx,cy+ch),(cx-cw*.60,cy+ch*.71),(cx-cw,cy-ch*.13),(cx-cw*.78,cy-ch*.67)],
         CREAM,2,3.4,fade=FUR["cat"])
-
-
-def kitten_head(fur,kind):
-    if kind=="sailor":
-        outline=[(641,250),(741,258),(819,308),(861,391),(881,463),(868,517),(823,563),(749,590),
-                 (659,600),(561,587),(486,557),(446,504),(440,445),(460,363),(518,297)]
-        ears=[[(456,367),(441,283),(449,226),(466,209),(510,224),(577,271),(551,318)],
-              [(731,263),(780,211),(821,186),(840,199),(849,252),(836,343),(791,326)]]
-        eyes=[(583,442,40,45,5,3),(767,427,38,44,-5,1)]
-        brows=[[(551,361),(573,347),(596,352)],[(741,340),(761,333),(784,344)]]
-        muzzle=(677,521,119,66);nose=(688,486,24,17);smile=(685,519,51,28)
-        stripes=[(598,274,635,346),(637,260,676,345),(686,252,714,338)]
-        whisk=[[(550,509),(500,498),(438,501)],[(551,526),(499,532),(455,545)],
-               [(808,493),(856,476),(902,470)],[(809,511),(853,507),(897,514)]]
-    elif kind=="detective":
-        outline=[(596,194),(720,216),(813,280),(865,357),(901,453),(903,520),(865,596),
-                 (788,646),(670,674),(575,679),(451,663),(363,629),(305,569),(285,494),(292,418),(343,309),(458,233)]
-        ears=[[(326,334),(306,224),(315,131),(336,102),(385,111),(462,159),(477,206),(430,299)],
-              [(724,217),(787,151),(862,113),(900,113),(918,143),(925,236),(892,329),(855,365)]]
-        eyes=[(488,454,86,89,19,4),(754,456,55,63,-12,4)]
-        brows=[[(451,287),(486,275),(519,282)],[(732,334),(760,320),(796,338)]]
-        muzzle=(637,580,152,89);nose=(639,540,33,23);smile=(639,584,68,27)
-        stripes=[(538,238,589,325),(600,224,651,327),(670,232,703,325)]
-        whisk=[[(406,528),(331,515),(258,520)],[(404,555),(341,556),(262,578)],
-               [(811,541),(873,522),(936,526)],[(812,568),(870,571),(927,591)]]
-    elif kind=="yarn":
-        outline=[(601,218),(735,239),(811,298),(850,385),(851,493),(815,562),(743,614),(638,640),
-                 (525,629),(443,600),(386,549),(365,478),(374,374),(414,291),(500,239)]
-        ears=[[(351,231),(341,142),(354,97),(373,87),(424,105),(486,142),(510,203),(441,255)],
-              [(761,150),(822,111),(877,89),(901,103),(916,157),(904,232),(837,258)]]
-        eyes=[(519,466,55,57,15,28),(727,490,52,52,-15,23)]
-        brows=[[(488,358),(518,343),(551,356)],[(718,376),(744,366),(776,381)]]
-        muzzle=(616,571,123,58);nose=(618,551,26,18);smile=(616,583,56,29)
-        stripes=[(554,223,590,340),(607,220,640,344),(669,228,691,346)]
-        whisk=[[(470,522),(416,491),(360,481)],[(469,543),(410,530),(362,533)],
-               [(759,557),(808,539),(865,536)],[(760,577),(805,575),(851,587)]]
-    else:
-        outline=[(544,246),(661,252),(734,276),(787,339),(820,416),(827,485),(797,546),
-                 (732,584),(652,606),(559,610),(475,597),(410,562),(374,508),(369,447),(407,354),(460,286)]
-        ears=[[(398,309),(384,226),(392,171),(407,155),(449,167),(513,213),(528,252),(470,302)],
-              [(677,295),(730,258),(788,241),(816,247),(829,268),(823,310),(794,381),(755,365)]]
-        eyes=[(538,424,46,41,8,0),(726,406,34,40,-5,1)]
-        brows=[[(490,359),(514,342),(546,344)],[(696,329),(718,322),(743,337)]]
-        muzzle=(642,511,117,75);nose=(656,455,23,16);smile=(658,486,53,27)
-        stripes=[(535,269,595,340),(589,253,631,337),(638,253,668,333)]
-        whisk=[[(517,494),(459,488),(383,503)],[(518,513),(452,525),(398,552)],
-               [(765,470),(810,455),(852,454)],[(769,488),(818,487),(857,498)]]
-    for outline_ear in ears:
-        ear=tagged(cushion("Rounded triangular kitten ear",outline_ear,27,45,37,fur))
-        cx=sum(x for x,y in outline_ear)/len(outline_ear);cy=sum(y for x,y in outline_ear)/len(outline_ear)
-        patch("Blush inner ear",ear,[(cx+(x-cx)*.69,cy+(y-cy)*.67) for x,y in outline_ear],"F59695",2,.9)
-    head,_=face("cat",fur,outline,[],eyes,brows,muzzle,nose,smile)
-    for x,y,ex,ey in stripes:
-        patch("Tapered cinnamon tabby marking",head,[(x,y),(x+34,y-7),(ex+8,ey-28),
-               (ex,ey),(ex-8,ey-2),(x+2,y+24)],"AC652F",.75,1.4,mark=True)
-    for pts in whisk:
-        line("Dark tapered whisker",[(x,y,depth_at(head,x,y,-100)-24 if i==0 else -158+i*6)
-             for i,(x,y) in enumerate(pts)],3.2,"633923",[1.1,1,.58])
 
 
 def detective_foreleg(fur):
@@ -220,12 +187,11 @@ def panel(name,points,color,thick=8,bevel=3):
 
 
 def sailor():
-    fur=start("cat",630,624,1070)
+    fur=native_kitten.start_pose("sailor",630,624,1070)
     kitten_tail("sailor",fur)
     body=tagged(cushion("Captain standing inside the boat",[(568,558),(739,553),(784,603),(827,709),
         (830,792),(476,792),(466,747),(502,649)],32,105,105,fur))
     patch("Kitten captain's cream bib",body,oval(687,683,67,81),CREAM,2)
-    kitten_head(fur,"sailor")
     for name,pts,clr in [
         ("Stern wall",[(161,743,-84),(389,678,99),(390,921,125),(186,1046,-78)],"B58152"),
         ("Rear hull",[(389,678,99),(1109,694,108),(906,1003,125),(390,921,125)],"B6814C"),
@@ -272,12 +238,12 @@ def sailor():
         def edge(q,down):
             return (a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q+down,a[2]+(b[2]-a[2])*q-1)
         line("Fold of corrugated cardboard",[edge(t,8),edge(t+.019,1.5),edge(t+.04,8)],1.5,"946941")
-
+    native_kitten.coat()
 
 
 def detective():
-    fur=start("cat",630,601,1165)
-    seated_body(fur,"detective");kitten_head(fur,"detective")
+    fur=native_kitten.start_pose("detective",630,601,1165)
+    seated_body(fur,"detective")
     cap=cushion("Teal and cream tailored deerstalker",[(387,269),(417,222),(450,172),(514,117),
         (581,91),(642,88),(711,104),(764,139),(795,193),(813,244),(827,285),(816,297),
         (737,278),(659,255),(588,250),(517,255),(434,277),(399,280)],-49,108,85,"31818A")
@@ -310,13 +276,14 @@ def detective():
     line("Walnut magnifier handle",[(420,583,-222),(392,649,-223),(349,752,-223),(316,826,-224)],26,"92552F",[.52,1,1.05,.85])
     line("Brass handle ferrule",[(415,589,-225),(404,625,-225)],27,"CC9035")
     palm=leg("Curled toes around the wooden handle",[(284,678),(316,649),(354,638),(387,642),(416,660),
-        (426,688),(419,710),(409,728),(407,749),(389,765),(379,780),(359,788),(321,786),
-        (294,777),(270,781),(265,754),(266,716)],-237,44,fur,[(377,678,29,24),(363,718,36,24)])
+        (426,688),(419,710),(409,728),(407,749),(389,765),(379,780),(359,788),(332,790),
+        (308,787),(287,777),(273,761),(266,741),(266,716)],-237,44,fur,[(377,678,29,24),(363,718,36,24)])
     palm.name="Raised foreleg paw holding the handle"
     body=blend_limbs(bib_outline=[(583,698),(622,701),(657,719),(678,759),(680,795),
         (666,834),(645,884),(622,950),(604,1018),(589,1060),(571,1024),(548,966),
         (523,893),(509,824),(511,772),(527,731),(551,708)])
     finish_detective_paw(body)
+    native_kitten.coat()
 
 
 # Each row gives the height and outside edges of one closed limb on the design sheet.
@@ -341,7 +308,7 @@ YARN_LEGS = (
 )
 
 
-def yarn_limbs(fur, tail, tail_tip, far_thigh):
+def yarn_limbs(fur, tail, far_thigh):
     import numpy as np
     swatch_path = Path(__file__).resolve().parents[2] / "art/models/transformations/yarn-paw-pigments.png"
     swatch = bpy.data.images.load(str(swatch_path), check_existing=False)
@@ -376,9 +343,7 @@ def yarn_limbs(fur, tail, tail_tip, far_thigh):
         layer.data.foreach_set("color",values)
 
     # Two more swatches follow the tail and the far haunch in design coordinates.
-    # The tip retains its separate cream ID for the wardrobe dyes.
     for obj,index,bounds in ((tail,4,(828,642,1074,1002)),
-                             (tail_tip,4,(828,642,1074,1002)),
                              (far_thigh,5,(373,802,543,1009))):
         vertices = np.empty(len(obj.data.vertices)*3,dtype=np.float32)
         obj.data.vertices.foreach_get("co",vertices)
@@ -446,7 +411,7 @@ def yarn_limbs(fur, tail, tail_tip, far_thigh):
 
 
 def seated_yarn_kitten(fur):
-    tail,tail_tip=kitten_tail("yarn",fur)
+    tail=kitten_tail("yarn",fur)
     torso = tagged(cushion("Kitten seated torso",
         [(463,754),(555,683),(710,686),(807,758),(828,854),(814,963),(762,1012),
          (704,1027),(622,1027),(542,1017),(482,965),(502,867),(504,809)],34,110,103,fur))
@@ -505,7 +470,7 @@ def seated_yarn_kitten(fur):
          (509,981),(536,947),(541,901),(531,859),(502,823),(477,807)],
         58,66,72,fur,center=(459,903)))
     tagged(cushion("Folded back thigh",oval(822,903,86,112),58,66,72,fur))
-    yarn_limbs(fur,tail,tail_tip,far_thigh)
+    yarn_limbs(fur,tail,far_thigh)
 
 
 def wool_strand(name, path, radius, wool):
@@ -743,16 +708,13 @@ def wound_ball(wool):
 
 
 def yarn():
-    fur=start("cat",610,588,1170)
+    fur=native_kitten.start_pose("yarn",610,588,1170)
     with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):
         dress_yarn_kitten(fur)
 
 
 def dress_yarn_kitten(fur):
     seated_yarn_kitten(fur)
-    kitten_head(fur,"yarn")
-    nose=bpy.context.scene.objects["Soft triangular nose"]
-    nose.data.materials[0]=paint("EA6857",.50)
     colors=["D9781C","F9AA27","B85D20","E98723"]
     wool=spun_wool(gold=True)
     mane=[spun_wool("C14E0C","FD9431"), wool, spun_wool("A83E13","E7792C")]
@@ -821,6 +783,7 @@ def dress_yarn_kitten(fur):
     for x,y,width,alpha in [(638,1034,304,.45),(238,1110,137,.39),(553,1059,97,.28),(746,1076,104,.34)]:
         footprint=[point(x+u*width,y+v*12,420) for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]]
         ground_contact("Wool and paw floor contact",footprint,alpha,"Kitten contact shade")
+    native_kitten.coat()
 
 
 def cavalier_boot(name,x,y,mirror):
@@ -866,16 +829,28 @@ def cavalier_boot(name,x,y,mirror):
         (x+26,y-139),(x+74,y-118),(x+94,y-89)],1.7,"834A33",[.15,.85,1,.85,.6,.15],1)
 
 
+def fit_cavalier_hat():
+    # Tuck the far ear under the crown. The lowered rim passes in front of both.
+    ear = bpy.context.scene.objects["Cat ears"]
+    for vertex in ear.data.vertices:
+        if vertex.co.x < 0:
+            vertex.co.x += .56
+            vertex.co.z -= .32
+            vertex.co.y += 1.80
+    ear.data.update()
+    cushion("Soft plum hat crown", [(349,363),(374,282),(428,218),(494,173),(561,151),
+        (622,149),(677,166),(708,203),(650,256),(553,290),(468,330),(389,378)],
+        -72,30,30,"893658")
+
+
 def boots():
-    fur=start("cat",640,604,1220)
+    fur=native_kitten.start_pose("boots",640,604,1220)
     seated_body(fur,"boots")
     brim=cushion("Broad upturned felt brim behind kitten",[(246,456),(288,394),(394,293),
         (485,223),(603,169),(720,179),(809,193),(854,230),(876,295),(878,351),
         (852,417),(804,473),(695,530),(560,596),(453,612),(349,591),(276,541),(249,506)],
         73,36,39,"792E52",center=(556,393))
-    cushion("Soft plum hat crown",[(356,351),(374,282),(428,218),(494,173),(561,151),
-        (622,149),(677,166),(702,200),(642,233),(540,278),(443,319)],38,67,65,"893658")
-    kitten_head(fur,"boots")
+    fit_cavalier_hat()
     rolled=sliced("Sweeping bound felt edge",[(246,473),(250,437),(282,399),(355,352),
         (432,310),(546,259),(645,218),(730,189),(793,189),(832,202),(855,229),(874,279),
         (861,266),(827,248),(784,242),(731,258),(687,280),(633,279),(566,294),
@@ -902,6 +877,8 @@ def boots():
     fur_surface.name="Booted kitten short matte fur"
     body.data.materials[0]=fur_surface
     grain(fur_surface,205,.004,.8)
+
+    native_kitten.coat()
 
 
 CATS={"cat-head-sailor-hat":sailor,"cat-extra-yarn":yarn,"cat-model-detective":detective,"cat-model-boots":boots}

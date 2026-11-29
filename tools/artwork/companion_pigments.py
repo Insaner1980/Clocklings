@@ -19,6 +19,10 @@ EYE_SAMPLES = {
 
 
 def pigment_passes(kind):
+    if kind == "dinosaur":
+        return PASSES[0], ("blush", "mark", "spot")
+    if kind == "robot":
+        return PASSES[0], ("blush", "joint", "face")
     return (*PASSES, MANE) if kind == "unicorn" else PASSES
 
 
@@ -63,6 +67,7 @@ SAMPLES = {
     "robot": {
         "body": (299, 481, 372, 545),
         "detail": (301, 421, 354, 438),
+        "joint": (649, 354, 690, 380),  # Dark shoulder ball, including its rounded highlight.
         "cream": (168, 112, 250, 190),
     },
     "doll": {
@@ -81,6 +86,8 @@ def pigment(kind, obj, material):
     if kind == "dragon":
         return None
     if kind == "dinosaur":
+        if material.name == "Base dinosaur spot finish":
+            return "spot"
         if name.startswith(("rounded dorsal plate", "rounded forest-green back plate")):
             return "detail"
         if name.startswith(
@@ -151,6 +158,8 @@ def pigment(kind, obj, material):
             return "detail"
         return None
     elif kind == "robot":
+        if obj.get("robot_face"):
+            return "face"
         # A bottle, rover chassis and cockpit can use the same enamel as the robot.
         if name.startswith(
             (

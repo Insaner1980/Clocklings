@@ -81,7 +81,6 @@ import fi.clocklings.ui.settings.LanguageScreen
 import fi.clocklings.ui.settings.SettingsScreen
 import fi.clocklings.ui.theme.ClocklingsTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
@@ -90,7 +89,7 @@ class ScreenshotReviewGalleryTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun fiveMinuteLessonMovesAndReplayRestartsAtThree() {
+    fun fiveMinuteLessonMovesAndReplayShowsTheSettledClock() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val services = (context.applicationContext as ClocklingsApplication).container
         lateinit var lesson: LessonViewModel
@@ -107,12 +106,14 @@ class ScreenshotReviewGalleryTest {
         capture("live-five-minute-first-number")
         compose.runOnIdle {
             lesson.replay()
-            assertEquals(180, lesson.state.value.clock.time)
-            assertNull(lesson.state.value.caption)
+            val settled = lesson.state.value
+            val page = settled.lesson.pages[0]
+            assertEquals(240, settled.clock.time)
+            assertEquals(0, settled.clock.ms)
+            assertEquals(page.text, settled.visibleParagraphs)
+            assertEquals(Text.Res(R.string.say_number_minutes, listOf(12, 60)), settled.caption)
         }
         capture("live-five-minute-replay")
-        compose.waitUntil(5000) { lesson.state.value.caption == Text.Res(R.string.say_number_minutes, listOf(2, 10)) }
-        assertEquals(190, lesson.state.value.clock.time)
     }
 
     @Test
