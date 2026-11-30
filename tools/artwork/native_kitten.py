@@ -130,8 +130,14 @@ def atlas(shade):
     return bpy.data.images.load(str(path), check_existing=True)
 
 
-def coat_material(tip):
+FOREPAW_FUR = "Forepaw fur"
+FOREPAW_COAT = "Wardrobe kitten fur with toe clefts"
+
+
+def coat_material(tip, forepaw):
     name = "Wardrobe kitten tail" if tip else "Wardrobe kitten fur"
+    if forepaw:
+        name = FOREPAW_COAT
     if mat := bpy.data.materials.get(name):
         return mat
     mat = bpy.data.materials.new(name)
@@ -168,10 +174,25 @@ def coat_material(tip):
     tree.links.new(color, contact.inputs[1])
     tree.links.new(ao.outputs["Color"], contact.inputs[2])
     color = contact.outputs[0]
+    if forepaw:
+        finish = tree.nodes.new("ShaderNodeVertexColor")
+        finish.layer_name = FOREPAW_FUR
+        shadow = tree.nodes.new("ShaderNodeMixRGB")
+        shadow.blend_type = "MULTIPLY"
+        shadow.inputs[0].default_value = 1
+        tree.links.new(color, shadow.inputs[1])
+        tree.links.new(finish.outputs["Color"], shadow.inputs[2])
+        color = shadow.outputs[0]
     tree.links.new(color, emission.inputs["Color"])
     diffuse = tree.nodes.new("ShaderNodeBsdfPrincipled")
     tree.links.new(color, diffuse.inputs["Base Color"])
     diffuse.inputs["Roughness"].default_value = .43
+    if forepaw:
+        matte = tree.nodes.new("ShaderNodeMapRange")
+        matte.inputs["To Min"].default_value = .43
+        matte.inputs["To Max"].default_value = .73
+        tree.links.new(finish.outputs["Alpha"], matte.inputs["Value"])
+        tree.links.new(matte.outputs["Result"], diffuse.inputs["Roughness"])
     mix = tree.nodes.new("ShaderNodeMixShader")
     mix.inputs[0].default_value = .68
     tree.links.new(emission.outputs[0], mix.inputs[1])
@@ -191,7 +212,7 @@ def coat():
         data = obj.data
         tip = obj.name.startswith("Cream-colored fur")
         data.materials.clear()
-        data.materials.append(coat_material(tip))
+        data.materials.append(coat_material(tip, FOREPAW_FUR in data.color_attributes))
         obj["coat_palette"] = True
         if "preserve_original_fur" in obj:
             del obj["preserve_original_fur"]
@@ -220,7 +241,7 @@ def set_dye(shade):
     for eyes, name in ((False, "Wardrobe kitten face"), (True, "Wardrobe kitten eyes")):
         mat = bpy.data.materials[name]
         next(node for node in mat.node_tree.nodes if node.type == "TEX_IMAGE").image = face_image(shade, eyes)
-    for name in ("Wardrobe kitten fur", "Wardrobe kitten tail"):
+    for name in ("Wardrobe kitten fur", "Wardrobe kitten tail", FOREPAW_COAT):
         mat = bpy.data.materials.get(name)
         if mat:
             for node in mat.node_tree.nodes:
