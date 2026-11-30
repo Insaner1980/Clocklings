@@ -114,14 +114,8 @@ def detective_foreleg(fur):
 
 
 def finish_detective_paw(body):
-    # Carry the soft fur and the narrow shadow inside each sculpted toe cleft to the sole.
-    material=body.data.materials[0].copy()
-    material.name="Detective kitten fur with soft toe clefts"
-    body.data.materials[0]=material
-    shader=next(n for n in material.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
-    base=shader.inputs["Base Color"].default_value[:3]
-    roughness=shader.inputs["Roughness"].default_value
-    pigment=body.data.color_attributes.new(name="Forepaw fur",type="FLOAT_COLOR",domain="POINT")
+    # RGB tints the coat in the toe clefts. Alpha blends in the matte foreleg finish.
+    pigment=body.data.color_attributes.new(name=native_kitten.FOREPAW_FUR,type="FLOAT_COLOR",domain="POINT")
     values=[]
     for v in body.data.vertices:
         p=body.matrix_world@v.co
@@ -132,13 +126,8 @@ def finish_detective_paw(body):
             strength=min(1,(y-1057)/43)*min(1,(-142-d)/24)
             for center in (647+(1115-y)*.055,705-(1115-y)*.04):
                 shade+=strength*math.exp(-((x-center)/4.0)**2)
-        values.extend((base[0]*(1-.32*shade),base[1]*(1-.43*shade),
-                       base[2]*(1-.48*shade),roughness+(.73-roughness)*matte))
+        values.extend((1-.32*shade,1-.43*shade,1-.48*shade,matte))
     pigment.data.foreach_set("color",values)
-    color=material.node_tree.nodes.new("ShaderNodeVertexColor")
-    color.layer_name=pigment.name
-    material.node_tree.links.new(color.outputs["Color"],shader.inputs["Base Color"])
-    material.node_tree.links.new(color.outputs["Alpha"],shader.inputs["Roughness"])
 
 
 def seated_body(fur,kind):
