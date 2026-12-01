@@ -284,6 +284,7 @@ class ReviewRegressionTest : ReviewTaskRegressionCases() {
                                 .text
                                 .resolve(res),
                         ).fetchSemanticsNode()
+                assertTrue("$selected $id first quiz choice is visible", !first.boundsInRoot.isEmpty)
                 val clearance = scrollBottom() - SkDimens.ScrollFade.value - first.positionInRoot.y
                 assertTrue("$selected $id first quiz choice clearance: $clearance dp", clearance > 0f)
             }

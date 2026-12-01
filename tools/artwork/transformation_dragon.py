@@ -90,6 +90,8 @@ def ice_wings():
                 shades.append(0 if p.y<(a.y+b.y)*.5 else 1)
                 faces.append((k,k+edge,j+edge,j));shades.append(2)
             faces.append(tuple(reversed(range(edge,2*edge))));shades.append(2)
+            if side:
+                faces = [tuple(reversed(face)) for face in faces]
             crystal=mesh("Faceted ice wing blade",verts,faces,mat("83DDF1",.21,.15))
             crystal.data.materials.append(mat("40AACB",.25,.16))
             crystal.data.materials.append(mat("B3EDFA",.25,.08))
@@ -145,7 +147,7 @@ def ruby():
 def panel(name,coords,thickness,color,bevel=1.8):
     n=len(coords)
     vs=[world(x,y,d+offset) for offset in (0,thickness) for x,y,d in coords]
-    fs=[tuple(range(n)),tuple(reversed(range(n,2*n)))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+    fs=[tuple(reversed(range(n))),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
     o=mesh(name,vs,fs,mat(color,.33,.11) if isinstance(color,str) else color)
     for f in o.data.polygons:f.use_smooth=False
     mod=o.modifiers.new("Rounded joinery","BEVEL");mod.width=bevel/100;mod.segments=4

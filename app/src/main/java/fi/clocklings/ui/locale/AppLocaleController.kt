@@ -6,10 +6,15 @@ import androidx.lifecycle.viewModelScope
 import fi.clocklings.data.ProgressRepository
 import fi.clocklings.domain.AppLanguage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /** The platform is the only persistent authority on API 33 and newer. */
@@ -32,9 +37,12 @@ data class LanguageSelection(
 class AppLocaleController(
     private val repository: ProgressRepository,
     private val platform: AppLocalePlatform,
+    private val handoffMarker: java.io.File? = null,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
     private val mutableSelection = MutableStateFlow(LanguageSelection())
     val selection = mutableSelection.asStateFlow()
+    private var legacyObserver: Job? = null
     private var handoffAttempted = false
     private var legacyCleanupComplete = false
 
@@ -44,28 +52,50 @@ class AppLocaleController(
 
     fun refresh() {
         if (mutableSelection.value.pending) return
-        update {
-            if (platform.supported) {
-                val platformChoice = platform.read()
-                if (platformChoice != null || handoffAttempted) {
-                    // Android's choice remains usable even when legacy cleanup cannot read the store.
-                    handoffAttempted = true
-                    mutableSelection.value = mutableSelection.value.copy(choice = platformChoice, ready = true)
+        if (platform.supported) {
+            update { refreshPlatform() }
+        } else if (legacyObserver?.isActive != true) {
+            mutableSelection.value = mutableSelection.value.copy(pending = true)
+            legacyObserver =
+                viewModelScope.launch {
+                    repository.legacyLanguage
+                        .catch { error ->
+                            if (error is CancellationException || error !is RuntimeException) throw error
+                            mutableSelection.value = mutableSelection.value.copy(pending = false, failed = true)
+                        }.collect { tag ->
+                            mutableSelection.value = LanguageSelection(choice = AppLanguage.fromTag(tag), ready = true)
+                        }
                 }
-                val legacy = repository.legacyLanguageForMigration.first()
-                if (!handoffAttempted && platform.read() == null) {
-                    AppLanguage.fromTag(legacy)?.let(platform::write)
-                }
-                // A failed cleanup must not re-import over a subsequent system selection.
-                handoffAttempted = true
-                mutableSelection.value = mutableSelection.value.copy(choice = platform.read(), ready = true)
-                if (legacy != null) repository.setLegacyLanguage(null)
-                legacyCleanupComplete = true
-                platform.read()
-            } else {
-                AppLanguage.fromTag(repository.legacyLanguage.first())
-            }
         }
+    }
+
+    private suspend fun refreshPlatform(): AppLanguage? {
+        val platformChoice = platform.read()
+        if (platformChoice != null || handoffAttempted) {
+            // Android's choice remains usable even when legacy cleanup cannot read the store.
+            handoffAttempted = true
+            mutableSelection.value = mutableSelection.value.copy(choice = platformChoice, ready = true)
+        }
+        val legacy = repository.legacyLanguageForMigration.first()
+        val savedLanguage = AppLanguage.fromTag(legacy)
+        if (savedLanguage != null && !handoffAttempted && platform.read() == null) {
+            val alreadyImported =
+                handoffMarker?.let { marker ->
+                    withContext(ioDispatcher) { marker.exists() }
+                } == true
+            if (!alreadyImported && platform.read() == null) platform.write(savedLanguage)
+        }
+        // A failed cleanup must not re-import over a subsequent system selection.
+        handoffAttempted = true
+        mutableSelection.value = mutableSelection.value.copy(choice = platform.read(), ready = true)
+        if (legacy != null) {
+            handoffMarker?.let { marker ->
+                withContext(ioDispatcher) { marker.createNewFile() }
+            }
+            repository.setLegacyLanguage(null)
+        }
+        legacyCleanupComplete = true
+        return platform.read()
     }
 
     fun select(language: AppLanguage?) {

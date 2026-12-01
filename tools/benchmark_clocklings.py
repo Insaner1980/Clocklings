@@ -10,6 +10,7 @@ import re
 import statistics
 import subprocess
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -31,12 +32,19 @@ def main() -> None:
             ["adb", "-s", args.serial, *command], text=not binary, timeout=120
         )
 
-    if "ClocklingsOptimization" not in adb("emu", "avd", "name"):
+    avd = adb("emu", "avd", "name").splitlines()
+    if not avd or avd[0].strip() != "ClocklingsOptimization":
         raise ValueError("Refusing to change an unrelated emulator")
     package_info = adb("shell", "dumpsys", "package", PACKAGE)
     if "DEBUGGABLE" in package_info:
         raise ValueError("Performance measurements require a non-debuggable release APK")
-    if "1080x1920" not in adb("shell", "wm", "size"):
+    def display_value(property_name: str) -> str:
+        lines = adb("shell", "wm", property_name).strip().splitlines()
+        return lines[-1].partition(":")[2].strip() if lines else ""
+
+    if display_value("density") != "420":
+        raise ValueError("The verified journey coordinates require 420 dpi")
+    if display_value("size") != "1080x1920":
         raise ValueError("The verified journey coordinates require 1080x1920")
     if adb("shell", "settings", "get", "system", "font_scale").strip() != "1.0":
         raise ValueError("Measure at font scale 1.0; accessibility checks run separately")
@@ -45,7 +53,7 @@ def main() -> None:
     result = {
         "label": args.label,
         "device": adb("shell", "getprop", "ro.build.fingerprint").strip(),
-        "avd": adb("emu", "avd", "name").splitlines()[0],
+        "avd": avd[0].strip(),
         "display": "1080x1920, 420 dpi, font scale 1.0",
         "rendering": "Emulator SwiftShader; not representative of physical-device speed",
         "compilation": "cmd package compile -m speed -f",
@@ -75,9 +83,8 @@ def main() -> None:
             raise RuntimeError(f"App memory unavailable: {raw}")
         return values
 
-    def frames(start_ns: int) -> dict:
+    def frames(idle: bool) -> dict:
         raw = adb("shell", "dumpsys", "gfxinfo", PACKAGE, "framestats")
-        end_ns = int(float(adb("shell", "cat", "/proc/uptime").split()[0]) * 1_000_000_000)
         header = None
         durations = []
         for line in raw.splitlines():
@@ -88,12 +95,13 @@ def main() -> None:
                 duration = (values["FrameCompleted"] - values["IntendedVsync"]) / 1_000_000
                 if (
                     values["Flags"] == 0
-                    and values["IntendedVsync"] >= start_ns
-                    and 0 < values["FrameCompleted"] <= end_ns
+                    and 0 < values["FrameCompleted"] < 2**63 - 1
                     and duration > 0
                 ):
                     durations.append(duration)
         if not durations:
+            if idle:
+                return {"frames": 0, "median_ms": None, "p95_ms": None, "over_16_67ms_percent": None, "frame_ms": []}
             raise RuntimeError("No valid frame timing samples")
         ordered = sorted(durations)
         return {
@@ -107,6 +115,16 @@ def main() -> None:
     def tap(x: int, y: int) -> None:
         adb("shell", "input", "tap", str(x), str(y))
 
+    def expect_screen(label: str, *, selected: bool = False) -> None:
+        tree = adb("exec-out", "uiautomator", "dump", "/dev/tty")
+        start, end = tree.find("<hierarchy"), tree.rfind("</hierarchy>")
+        if start >= 0 and end >= start:
+            for node in ET.fromstring(tree[start:end + len("</hierarchy>")]).iter("node"):
+                if label in (node.get("text"), node.get("content-desc")):
+                    if not selected or node.get("selected") == "true" or node.get("checked") == "true":
+                        return
+        raise RuntimeError(f"Expected journey destination or selection {label!r}")
+
     def snapshot(name: str) -> None:
         path = args.output.parent / f"{args.label}-{name}.png"
         path.write_bytes(adb("exec-out", "screencap", "-p", binary=True))
@@ -117,11 +135,19 @@ def main() -> None:
         start_ns = int(float(adb("shell", "cat", "/proc/uptime").split()[0]) * 1_000_000_000)
         action()
         time.sleep(settle)
-        entry = {"start_uptime_ns": start_ns, "timing": frames(start_ns), "memory": memory()}
+        entry = {"start_uptime_ns": start_ns, "timing": frames(name == "home_idle"), "memory": memory()}
         require_foreground()
+        if name == "open_companions":
+            expect_screen("Make it yours")
+        elif name in ("select_cat", "select_doll"):
+            expect_screen("Cat" if name == "select_cat" else "Doll", selected=True)
+        elif name == "open_wardrobe":
+            expect_screen("Hair")
         result["journeys"].setdefault(name, []).append(entry)
         save()
-        print(f"{name}: p95={entry['timing']['p95_ms']:.2f} ms, PSS={entry['memory']['TOTAL PSS KiB']} KiB", flush=True)
+        p95 = entry["timing"]["p95_ms"]
+        timing = f"{p95:.2f} ms" if p95 is not None else "no frames"
+        print(f"{name}: p95={timing}, PSS={entry['memory']['TOTAL PSS KiB']} KiB", flush=True)
 
     adb("shell", "pm", "clear", PACKAGE)
     adb("shell", "am", "start", "-W", "-n", ACTIVITY)
@@ -145,6 +171,7 @@ def main() -> None:
 
     # Coordinates are checked against the captured release UI at the stated display settings.
     for _ in range(3):
+        expect_screen("Clocklings")
         sample("open_companions", lambda: tap(285, 341), 5)
         tap(105, 150)
         time.sleep(2)
@@ -155,6 +182,7 @@ def main() -> None:
         sample("select_cat", lambda: tap(235, 1465), 3)
         sample("select_doll", lambda: tap(100, 1465), 3)
     for _ in range(3):
+        expect_screen("Doll", selected=True)
         sample("open_wardrobe", lambda: tap(540, 1660), 5)
         snapshot("wardrobe")
         tap(105, 150)

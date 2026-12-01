@@ -20,6 +20,8 @@ def publish(source: Path, output: Path, check: bool) -> list[dict]:
     sources = sorted(source.rglob("*rendered*.png"))
     if not sources:
         raise ValueError(f"No Rendered PNG masters in {source}")
+    if len({path.stem.casefold() for path in sources}) != len(sources):
+        raise ValueError("Duplicate atlas output names")
     if not check:
         output.mkdir(parents=True, exist_ok=True)
     results = []
@@ -44,6 +46,8 @@ def publish(source: Path, output: Path, check: bool) -> list[dict]:
                 )
                 encoded = buffer.getvalue()
             with Image.open(io.BytesIO(encoded)) as decoded:
+                if decoded.format != "WEBP":
+                    raise ValueError(f"Expected WebP: {destination.name}")
                 if decoded.size != original.size or decoded.convert("RGBA").tobytes() != pixels:
                     raise ValueError(f"RGBA pixels changed: {path.name}")
             if not check:

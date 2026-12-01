@@ -78,7 +78,7 @@ def hoof(top,bottom,w,d):
         faces.extend((j*sides+i,j*sides+(i+1)%sides,(j+1)*sides+(i+1)%sides,
                       (j+1)*sides+i) for i in range(sides))
     faces.extend([tuple(reversed(range(sides))),tuple(range(len(verts)-sides,len(verts)))])
-    mesh("Rounded lilac foal hoof",verts,faces,mat("B66DD4",.42))
+    mesh("Rounded lilac foal hoof",verts,[tuple(reversed(face)) for face in faces],mat("B66DD4",.42))
 
 
 def tform(pts,xf):
@@ -236,12 +236,19 @@ def carousel():
            (485,124),(478,122),(473,116),(473,102),(473,0)]
     sides=96;vs=[];fs=[]
     for y,r in rings:
-        for i in range(sides):
+        for i in range(sides if r else 1):
             a=math.tau*i/sides
             vs.append(world(289+r*math.cos(a),y+r*.18*math.sin(a),19-r*math.sin(a)))
     for j in range(len(rings)-1):
         for i in range(sides):
-            fs.append((j*sides+i,j*sides+(i+1)%sides,(j+1)*sides+(i+1)%sides,(j+1)*sides+i))
+            start = 1 + (j - 1) * sides
+            near, far = i, (i + 1) % sides
+            if j == 0:
+                fs.append((0, 1 + far, 1 + near))
+            elif j == len(rings) - 2:
+                fs.append((start + near, start + far, len(vs) - 1))
+            else:
+                fs.append((start + near, start + far, start + sides + far, start + sides + near))
     base=mesh("Turned three-colour carousel plinth",vs,fs,GOLD)
     base.data.materials.append(mat("13B8B4"))
     base.data.materials.append(mat("FFDEB6"))

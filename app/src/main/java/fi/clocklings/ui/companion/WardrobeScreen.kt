@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -350,13 +351,18 @@ private fun LockedTile(
     requiresFullVersion: Boolean = false,
 ) {
     val needsStars = !requiresFullVersion && total < item.star
+    val progress = stringResource(R.string.home_star_total, total, item.star)
     val description =
         if (needsStars) pluralStringResource(R.plurals.item_star_need_description, item.star, item.star) else ""
     Column(
         modifier
             .background(SkColors.ItemLockedBg, SkShapes.Item)
-            .semantics(mergeDescendants = true) { if (needsStars) contentDescription = description }
-            .padding(TilePadding),
+            .semantics(mergeDescendants = true) {
+                if (needsStars) {
+                    contentDescription = description
+                    stateDescription = progress
+                }
+            }.padding(TilePadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(SkDimens.GapS),
     ) {
@@ -377,7 +383,7 @@ private fun LockedTile(
         }
         if (needsStars) {
             Pill(
-                stringResource(R.string.item_star_need, item.star),
+                progress,
                 modifier = Modifier.clearAndSetSemantics { },
                 kind = PillKind.MUTED,
                 icon = SkIcons.StarOn,

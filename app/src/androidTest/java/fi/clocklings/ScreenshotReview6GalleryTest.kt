@@ -54,6 +54,7 @@ import androidx.compose.ui.test.printToString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -117,6 +118,7 @@ import fi.clocklings.ui.locale.AppLocaleProvider
 import fi.clocklings.ui.locale.LocalAppLanguage
 import fi.clocklings.ui.theme.ClocklingsTheme
 import fi.clocklings.ui.theme.SkColors
+import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -778,7 +780,10 @@ class ScreenshotReview6Round2Test : ScreenshotReview6Host() {
             }
             if (!scrolled) dumpTree("$prefix-run-${lang.tag}")
             appendMeasure("$prefix run ${lang.tag} phase=${vm.state.value.phase} scroll=${scrollRange()}")
-            compose.runOnUiThread { screen.value = {} }
+            compose.runOnUiThread {
+                vm.viewModelScope.cancel()
+                screen.value = {}
+            }
             compose.mainClock.advanceTimeBy(RESIZE_MID_MS)
             compose.mainClock.autoAdvance = true
         }
@@ -1041,7 +1046,13 @@ class ScreenshotReview6Round3Test : ScreenshotReview6Host() {
         var top = 0
         scenario!!.onActivity { activity ->
             val decor = activity.window.decorView
-            val inset = decor.rootWindowInsets?.getInsets(WindowInsets.Type.navigationBars())?.bottom ?: 0
+            val inset =
+                androidx.core.view.ViewCompat
+                    .getRootWindowInsets(decor)
+                    ?.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type
+                            .navigationBars(),
+                    )?.bottom ?: 0
             top = decor.height - inset
         }
         return top / density
@@ -1132,7 +1143,7 @@ class ScreenshotReview6Round3Test : ScreenshotReview6Host() {
                 advanceFrames(R3_CONFETTI_MS)
                 shot("$name-end-t${R3_CONFETTI_MS}ms")
                 advanceFrames(RESIZE_SETTLED_MS)
-                r3Measure("$name END", lang, score, record)
+                r3Measure("$name END (synthetic)", lang, score, record)
                 shot("$name-end")
                 compose.mainClock.autoAdvance = true
                 compose.waitForIdle()
@@ -1490,11 +1501,13 @@ abstract class ScreenshotReview6Host {
         compose.waitForIdle()
     }
 
-    protected fun outDir(): File =
-        File(
-            checkNotNull(targetContext.getExternalFilesDir(null)),
-            "review6/${InstrumentationRegistry.getArguments().getString("output") ?: cell}",
-        ).apply { mkdirs() }
+    protected fun outDir(): File {
+        val root = File(checkNotNull(targetContext.getExternalFilesDir(null)), "review6").canonicalFile
+        val directory = File(root, InstrumentationRegistry.getArguments().getString("output") ?: cell).canonicalFile
+        require(directory != root && directory.toPath().startsWith(root.toPath())) { "Invalid capture directory" }
+        check(directory.isDirectory || directory.mkdirs()) { "Cannot create $directory" }
+        return directory
+    }
 
     protected fun save(
         name: String,
@@ -1549,6 +1562,7 @@ abstract class ScreenshotReview6Host {
             bitmap = screenshot()
         }
         try {
+            check(!isBlank(bitmap)) { "Blank capture: $name" }
             verify(bitmap)
             save(name, bitmap)
         } finally {
@@ -1620,10 +1634,13 @@ abstract class ScreenshotReview6Host {
     protected fun capturePages(name: String) {
         for (page in 0 until MAX_PAGES) {
             capture("$name-p$page")
-            val (value, max) = scrollRange() ?: return
-            if (value >= max - 1f) return
+            val range = scrollRange()
+            if (range == null || range.first >= range.second - 1f) return
             scrollByPx(scrollNode().fetchSemanticsNode().size.height * PAGE_SHARE)
         }
+        val (value, max) = scrollRange() ?: return
+        check(value >= max - 1f) { "Page limit reached before the bottom of $name" }
+        capture("$name-p$MAX_PAGES")
     }
 
     /** B2: records whether the screen content can scroll at all (fits without scrolling when not). */
@@ -1648,7 +1665,8 @@ abstract class ScreenshotReview6Host {
         var steps = 0
         while (!shown() && steps++ < maxSteps) compose.runOnIdle { actions.first().action() }
         compose.waitForIdle()
-        appendMeasure("nudge $texts reached=${shown()} steps=$steps")
+        check(shown()) { "Clock did not reach $texts after $steps steps" }
+        appendMeasure("nudge $texts reached=true steps=$steps")
     }
 
     protected fun lessonPage(

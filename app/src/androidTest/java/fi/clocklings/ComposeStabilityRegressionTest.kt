@@ -61,7 +61,12 @@ class ComposeStabilityRegressionTest {
                 }
             }
         }
-        val back = compose.onNodeWithText("Back").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val back =
+            compose
+                .onNodeWithText(
+                    InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.back_description),
+                ).assertIsDisplayed()
+                .getUnclippedBoundsInRoot()
         val again = compose.onNodeWithText("Play again").assertIsDisplayed().getUnclippedBoundsInRoot()
         val centerX = (minOf(back.left.value, again.left.value) + maxOf(back.right.value, again.right.value)) / 2f
         val centerY = (minOf(back.top.value, again.top.value) + maxOf(back.bottom.value, again.bottom.value)) / 2f
@@ -77,7 +82,11 @@ class ComposeStabilityRegressionTest {
                 assertEquals(centerY * density, particle.y, 1f)
             }
         }
-        compose.onNodeWithText("Back").scrollToIfScrollable().assertIsDisplayed()
+        compose
+            .onNodeWithText(
+                InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.back_description),
+            ).scrollToIfScrollable()
+            .assertIsDisplayed()
         compose.runOnIdle { assertEquals(120, confetti.particles.size) }
         restoration.emulateSavedInstanceStateRestore()
         compose.runOnIdle { assertEquals(120, confetti.particles.size) }

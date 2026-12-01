@@ -74,13 +74,14 @@ internal class RenderedMotionScenario(
         val next = outfit.with(slot, itemId)
         val frames = mutableListOf<Bitmap>()
 
-        fun pixels(): IntArray {
+        fun pixels(keep: Boolean = true): IntArray {
             val image = compose.onNodeWithTag("companion_${kind.name}", useUnmergedTree = true).captureToImage()
-            frames += image.asAndroidBitmap()
+            if (keep) frames += image.asAndroidBitmap()
             val map = image.toPixelMap()
             return IntArray(map.width * map.height) { map[it % map.width, it / map.width].toArgb() }
         }
 
+        val celebrating = androidx.compose.runtime.mutableStateOf(true)
         compose.mainClock.autoAdvance = false
         compose.setContent {
             ClocklingsTheme {
@@ -89,7 +90,7 @@ internal class RenderedMotionScenario(
                     outfit,
                     modifier,
                     color = CompanionColor.ORIGINAL,
-                    celebration = CompanionCelebration(next, jump = true),
+                    celebration = if (celebrating.value) CompanionCelebration(next, jump = true) else null,
                 )
             }
         }
@@ -109,6 +110,12 @@ internal class RenderedMotionScenario(
             assertFalse("Outfit spin did not render", first.contentEquals(spin))
             assertFalse("Jump did not render", spin.contentEquals(jump))
             assertFalse("Idle did not resume", jump.contentEquals(idle))
+            compose.mainClock.advanceTimeBy(220L)
+            assertFalse("Idle pose stayed frozen", idle.contentEquals(pixels(false)))
+            compose.runOnUiThread { celebrating.value = false }
+            compose.mainClock.advanceTimeByFrame()
+            compose.mainClock.advanceTimeBy(400L)
+            assertFalse("Spin matches ordinary idle motion", spin.contentEquals(pixels(false)))
             saveMotionFrames(frames)
         }
     }

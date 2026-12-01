@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -298,36 +299,37 @@ class GalleryTest {
                 Outfit().with(Slot.HEAD, "robot-head-propeller").with(Slot.EXTRA, "robot-extra-heart-eyes"),
             )
         val closed = CompanionPose(blink = 1f)
+        val page = mutableIntStateOf(0)
         compose.setContent {
             val rig = rememberCompanionRig(CompanionKind.ROBOT, CompanionColor.ORIGINAL)!!
             ClocklingsTheme {
                 GalleryColumn {
-                    looks.forEach { (color, outfit) ->
-                        CompanionView(
-                            CompanionKind.ROBOT,
-                            outfit,
-                            Modifier.size(width = LARGE_WIDTH.dp, height = (LARGE_WIDTH * TILE_HEIGHT / TILE_WIDTH).dp),
-                            color = color,
-                            animated = false,
-                        )
-                    }
+                    val (color, outfit) = looks[page.intValue]
+                    CompanionView(
+                        CompanionKind.ROBOT,
+                        outfit,
+                        Modifier.size(width = LARGE_WIDTH.dp, height = (LARGE_WIDTH * TILE_HEIGHT / TILE_WIDTH).dp),
+                        color = color,
+                        animated = false,
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        blinking.forEach { outfit ->
-                            RigCanvas(
-                                rig,
-                                outfit,
-                                closed,
-                                Modifier.size(
-                                    width = (LARGE_WIDTH / 2).dp,
-                                    height = (LARGE_WIDTH * TILE_HEIGHT / TILE_WIDTH / 2).dp,
-                                ),
-                            )
-                        }
+                        val outfit = blinking[page.intValue]
+                        RigCanvas(
+                            rig,
+                            outfit,
+                            closed,
+                            Modifier.size(
+                                width = (LARGE_WIDTH / 2).dp,
+                                height = (LARGE_WIDTH * TILE_HEIGHT / TILE_WIDTH / 2).dp,
+                            ),
+                        )
                     }
                 }
             }
         }
         save("robot-large")
+        compose.runOnIdle { page.intValue = 1 }
+        save("robot-large-blue")
     }
 
     @Test

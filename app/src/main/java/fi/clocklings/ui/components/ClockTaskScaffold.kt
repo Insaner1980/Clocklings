@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -155,7 +156,7 @@ private fun RestoreTaskActionFocus(
     LaunchedEffect(compact) {
         if (restoreFocus != null) {
             withFrameNanos { }
-            restoreFocus.requestFocus()
+            if (restoreFocus in actionFocus.attached) restoreFocus.requestFocus()
         }
     }
 }
@@ -257,6 +258,7 @@ private const val COMPACT_VISUAL_SHARE = 1f / 3f
 
 @Stable
 internal class TaskActionFocus {
+    val attached = mutableSetOf<FocusRequester>()
     var current: FocusRequester? by mutableStateOf(null)
         private set
 
@@ -276,5 +278,9 @@ internal class TaskActionFocus {
 @Composable
 internal fun Modifier.taskActionFocus(focus: TaskActionFocus): Modifier {
     val requester = remember { FocusRequester() }
+    DisposableEffect(focus, requester) {
+        focus.attached.add(requester)
+        onDispose { focus.attached.remove(requester) }
+    }
     return focusRequester(requester).onFocusChanged { focus.changed(requester, it.isFocused) }
 }

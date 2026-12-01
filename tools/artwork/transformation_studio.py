@@ -91,7 +91,6 @@ def setup(kind, target, direction, scale, keep_body=False):
         for obj in list(scene.objects):
             if obj.type not in {"LIGHT","CAMERA"}:
                 bpy.data.objects.remove(obj, do_unlink=True)
-    bpy.context.preferences.filepaths.save_version = 0
     configure(scene)
     studio(scene)
     scene.cycles.samples = 12
@@ -112,9 +111,12 @@ def save_render(item):
     DIRECTORY.mkdir(exist_ok=True)
     SCRATCH.mkdir(exist_ok=True, parents=True)
     scene = bpy.context.scene
-    scene.render.filepath = "//" + item + ".png"
+    scene.render.filepath = str(SCRATCH / (item + ".png"))
+    try:
+        if "FINISHED" not in bpy.ops.render.render(write_still=True):
+            raise RuntimeError(f"Preview render cancelled: {item}")
+    finally:
+        scene.render.filepath = "//" + item + ".png"
     bpy.ops.outliner.orphans_purge(do_recursive=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(DIRECTORY / (item + ".blend")), compress=True)
-    scene.render.filepath = str(SCRATCH / (item + ".png"))
-    bpy.ops.render.render(write_still=True)
 

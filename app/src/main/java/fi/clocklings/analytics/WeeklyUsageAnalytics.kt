@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,10 +58,15 @@ internal class WeeklyUsageAnalytics(
     private val dispatcher: CoroutineDispatcher,
     private val schedule: (Boolean) -> Unit,
     private val clock: Clock = Clock.systemUTC(),
+    private val revocationMarker: java.io.File? = null,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : UsageAnalytics {
     private val consent = MutableStateFlow(false)
     override val available = true
     override val enabled = consent.asStateFlow()
+
+    private val savedConsent = MutableStateFlow(false)
+    override val savedEnabled = savedConsent.asStateFlow()
 
     private val writes = Mutex()
     private var consentRevision = 0L
@@ -71,10 +77,11 @@ internal class WeeklyUsageAnalytics(
                 try {
                     val persisted =
                         store.edit {
-                            if (it[CONSENT] == true) it.prune(currentWeek()) else it.clear()
+                            if (it[CONSENT] == true && !revocationRecorded()) it.prune(currentWeek()) else it.clear()
                         }
                     if (consentRevision == 0L) {
                         val enabled = persisted[CONSENT] == true
+                        savedConsent.value = enabled
                         consent.value = enabled
                         schedule(enabled)
                     }
@@ -100,6 +107,7 @@ internal class WeeklyUsageAnalytics(
                 previousWrite?.join()
                 writes.withLock {
                     persistConsent(enabled)
+                    savedConsent.value = enabled
                     if (revision == consentRevision && enabled) {
                         consent.value = true
                         schedule(true)
@@ -108,10 +116,35 @@ internal class WeeklyUsageAnalytics(
             }
     }
 
+    private suspend fun revocationRecorded(): Boolean {
+        val marker = revocationMarker ?: return false
+        return withContext(ioDispatcher) {
+            try {
+                java.nio.file.Files
+                    .size(marker.toPath())
+                true
+            } catch (_: java.nio.file.NoSuchFileException) {
+                false
+            }
+        }
+    }
+
     private suspend fun persistConsent(enabled: Boolean) {
         while (true) {
             try {
+                val marker = revocationMarker
+                if (!enabled &&
+                    marker != null
+                ) {
+                    withContext(ioDispatcher) { marker.createNewFile() }
+                }
                 store.edit { if (enabled) it[CONSENT] = true else it.clear() }
+                if (enabled && marker != null) {
+                    withContext(ioDispatcher) {
+                        java.nio.file.Files
+                            .deleteIfExists(marker.toPath())
+                    }
+                }
                 return
             } catch (_: IOException) {
                 // Apply revocation durably before any subsequent grant can take effect.

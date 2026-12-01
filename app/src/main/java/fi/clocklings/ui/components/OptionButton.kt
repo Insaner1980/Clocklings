@@ -75,7 +75,7 @@ fun OptionButton(
         }
     val shake = remember { Animatable(0f) }
     val reduceMotion = rememberReduceMotion()
-    LaunchedEffect(state) {
+    LaunchedEffect(state, reduceMotion) {
         if (state == OptionState.WRONG && !reduceMotion) {
             shake.animateTo(
                 0f,
@@ -88,6 +88,8 @@ fun OptionButton(
                     0f at SHAKE_MS
                 },
             )
+        } else {
+            shake.snapTo(0f)
         }
     }
     PressSurface(
@@ -97,12 +99,8 @@ fun OptionButton(
         modifier =
             modifier
                 .fillMaxWidth()
-                .semantics {
-                    if (result != null) {
-                        stateDescription = result
-                        liveRegion = LiveRegionMode.Polite
-                    }
-                }.graphicsLayer {
+                .optionFeedback(result)
+                .graphicsLayer {
                     translationX = shake.value * density
                 },
         border = border,
@@ -112,6 +110,14 @@ fun OptionButton(
         OptionLabel(words, digital, wordsStyle, state)
     }
 }
+
+private fun Modifier.optionFeedback(result: String?): Modifier =
+    semantics {
+        if (result != null) {
+            stateDescription = result
+            liveRegion = LiveRegionMode.Polite
+        }
+    }
 
 private const val SHAKE_MS = 350
 

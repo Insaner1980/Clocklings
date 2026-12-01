@@ -244,6 +244,21 @@ class LocalPurchasesTest {
             assertFalse(service.state.value.fullAccess)
         }
 
+    @Test fun checkoutFailureRemainsVisibleAfterAnEmptySuccessfulQuery() =
+        runTest {
+            val service = service()
+            service.onForeground()
+            runCurrent()
+            gateway.launchResult = StoreResult.Failure(StoreFailure.ERROR)
+            service.buy(Activity())
+            runCurrent()
+            assertEquals(PurchaseStatus.FAILED, service.state.value.status)
+            assertFalse(service.state.value.fullAccess)
+            service.refresh()
+            runCurrent()
+            assertTrue(service.state.value.canPurchase)
+        }
+
     @Test fun alreadyOwnedLaunchRestoresInsteadOfConsumingOrChargingAgain() =
         runTest {
             val service = service()

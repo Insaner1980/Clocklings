@@ -188,11 +188,10 @@ def main():
         if smooth_object(obj, spec, 2.0 if detail else 5.4, neighbors):
             obj.data['wardrobe_contour_faired'] = True
             models.append(obj.name)
-    if models:
-        args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    if models or args:
         output = str(Path(args[0]).resolve()) if args else bpy.data.filepath
-        bpy.context.preferences.filepaths.save_version = 0
-        bpy.ops.wm.save_as_mainfile(filepath=output, compress=True, relative_remap=False)
+        bpy.ops.wm.save_as_mainfile(filepath=output, compress=True, relative_remap=True)
     print('Faired painted shells:', len(models), ', '.join(models), flush=True)
 
 

@@ -121,6 +121,10 @@ android {
         }
     }
 
+    androidResources {
+        localeFilters += listOf("en", "fi", "sv", "de", "fr", "es", "pt-rBR")
+    }
+
     bundle {
         language {
             enableSplit = false

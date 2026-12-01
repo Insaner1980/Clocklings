@@ -1,6 +1,26 @@
 """Shared surface finishing for the reference-matched, layered toy models."""
 
 import bpy
+import re
+from contextlib import contextmanager
+
+
+def scene_materials(objects):
+    return {re.sub(r"\.\d{3,}$", "", slot.material.name): slot.material
+            for obj in objects for slot in obj.material_slots if slot.material}
+
+
+@contextmanager
+def render_visibility(scene):
+    original = [(obj, obj.hide_render, obj.hide_get()) for obj in scene.objects]
+    filepath = scene.render.filepath
+    try:
+        yield
+    finally:
+        scene.render.filepath = filepath
+        for obj, hidden_render, hidden_view in original:
+            obj.hide_render = hidden_render
+            obj.hide_set(hidden_view)
 
 
 def ground_contact(name,vertices,opacity,material_name):

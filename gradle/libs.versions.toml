@@ -21,7 +21,7 @@ detekt = "1.23.8"
 owaspDependencyCheck = "13.0.0"
 composeStabilityAnalyzer = "0.15.0"
 composeRulesDetekt = "0.4.28"
-composeRulesKtlint = "0.6.8"
+composeRulesKtlint = "0.6.10"
 sonarqube = "7.6.0.18749"
 benchmark = "1.5.0"
 
@@ -58,6 +58,8 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 guava = { module = "com.google.guava:guava", version = "33.8.0-jre" }
 bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version = "1.87" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version = "3.22.0" }
+apache-httpclient = { module = "org.apache.httpcomponents:httpclient", version = "4.5.14" }
 jose4j = { module = "org.bitbucket.b_c:jose4j", version = "0.9.7" }
 jdom2 = { module = "org.jdom:jdom2", version = "2.0.6.1" }
 jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version = "2.23.0" }

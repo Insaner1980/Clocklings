@@ -86,15 +86,24 @@ class LanguageSettingsTest {
                     settings = locale.repository.settings.first()
                     legacyLanguage = locale.repository.legacyLanguage.first()
                 }
-                platformLanguage = locale.prepare(seededProgress, seededSettings)
+                try {
+                    platformLanguage = locale.prepare(seededProgress, seededSettings)
+                } catch (failure: Throwable) {
+                    runCatching { restoreRepository() }.exceptionOrNull()?.let(failure::addSuppressed)
+                    throw failure
+                }
             }
 
-            override fun after() {
+            private fun restoreRepository() {
                 runBlocking {
                     locale.repository.updateProgress { progress }
                     locale.repository.updateSettings { settings }
                     locale.repository.setLegacyLanguage(legacyLanguage)
                 }
+            }
+
+            override fun after() {
+                restoreRepository()
                 locale.setPlatformLanguage(platformLanguage)
             }
         }

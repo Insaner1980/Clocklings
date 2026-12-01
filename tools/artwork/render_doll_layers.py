@@ -1,7 +1,6 @@
 """Build the editable doll and render its wardrobe on the existing 200 x 340 grid.
 
-& $env:CLOCKLINGS_3D_EDITOR --background --factory-startup --threads 8 --python-exit-code 1
-        --python tools/artwork/render_doll_layers.py -- --rebuild --preview
+& $env:CLOCKLINGS_3D_EDITOR --background --factory-startup --threads 8 --python-exit-code 1 --python tools/artwork/render_doll_layers.py -- --rebuild --preview
 Omit --preview to export the app atlas. Omit --rebuild to render the edited model.
 """
 from pathlib import Path
@@ -584,6 +583,12 @@ def show_layers(scene,groups):
 
 
 def render_layers(scene):
+    from reference_finish import render_visibility
+    with render_visibility(scene):
+        _render_layers(scene)
+
+
+def _render_layers(scene):
     atlas=np.zeros((1664,2048,4),dtype=np.float32)
     for group,(rect,origin) in REGIONS.items():
         show_layers(scene,{group})

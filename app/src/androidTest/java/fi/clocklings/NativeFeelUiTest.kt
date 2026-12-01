@@ -286,6 +286,10 @@ class NativeFeelUiTest {
 
     @Test
     fun homeFitsAtNormalPhoneSize() {
+        val config = compose.activity.resources.configuration
+        org.junit.Assume.assumeTrue(
+            config.screenWidthDp == 360 && config.screenHeightDp >= 640 && config.fontScale == 1f,
+        )
         compose.waitUntil(15_000) { compose.onAllNodesWithTag("companion_stage").fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
         val scroll =

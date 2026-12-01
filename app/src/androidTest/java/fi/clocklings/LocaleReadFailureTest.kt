@@ -2,6 +2,7 @@ package fi.clocklings
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fi.clocklings.data.ProgressRepository
@@ -50,6 +51,47 @@ class LocaleReadFailureTest {
                 assertTrue(selection.ready)
                 assertFalse(selection.failed)
                 assertNull(selection.choice)
+            } finally {
+                withContext(Dispatchers.Main) { controller.viewModelScope.cancel() }
+            }
+        }
+
+    @Test
+    fun legacyStartupRecoversSavedLanguageAfterTemporaryReadFailure() =
+        runBlocking {
+            val store =
+                object : DataStore<Preferences> {
+                    var preferences: Preferences = emptyPreferences()
+                    var failOnce = false
+                    override val data =
+                        flow {
+                            if (failOnce) {
+                                failOnce = false
+                                throw IOException("Temporary read failure")
+                            }
+                            emit(preferences)
+                        }
+
+                    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                        transform(preferences).also { preferences = it }
+                }
+            val repository = ProgressRepository(store)
+            repository.setLegacyLanguage("fi")
+            store.failOnce = true
+            val platform =
+                object : AppLocalePlatform {
+                    override val supported = false
+
+                    override fun read(): AppLanguage? = error("Unexpected platform read")
+
+                    override fun write(language: AppLanguage?) = error("Unexpected platform write")
+                }
+            val controller = withContext(Dispatchers.Main) { AppLocaleController(repository, platform) }
+            try {
+                withTimeout(10_000) {
+                    assertNull(controller.selection.first { it.ready }.choice)
+                    assertEquals(AppLanguage.FINNISH, controller.selection.first { it.choice != null }.choice)
+                }
             } finally {
                 withContext(Dispatchers.Main) { controller.viewModelScope.cancel() }
             }

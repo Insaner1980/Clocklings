@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -291,6 +292,10 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Game> { key ->
+                                                if (!access.level(key.level)) {
+                                                    LaunchedEffect(key) { nav.ifCurrent(key) { nav.replace(key) } }
+                                                    return@entry
+                                                }
                                                 GameRoute(
                                                     key,
                                                     s.h24,

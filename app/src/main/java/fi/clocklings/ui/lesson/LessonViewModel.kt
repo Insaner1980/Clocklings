@@ -17,12 +17,14 @@ import fi.clocklings.domain.Text
 import fi.clocklings.ui.clock.ClockCommand
 import fi.clocklings.ui.components.OptionState
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.random.Random
 
@@ -232,7 +234,7 @@ class LessonViewModel(
             )
         viewModelScope.launch {
             try {
-                services.repository.updateProgress { it.withLessonDone(s.lesson.id) }
+                withContext(NonCancellable) { services.repository.updateProgress { it.withLessonDone(s.lesson.id) } }
                 _state.update { it.copy(savePending = false, saveFailed = false) }
             } catch (_: IOException) {
                 _state.update {

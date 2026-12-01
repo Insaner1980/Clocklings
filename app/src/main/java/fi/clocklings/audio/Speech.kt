@@ -200,7 +200,10 @@ private class AndroidSpeechEngine(
                 override fun onError(
                     utteranceId: String,
                     errorCode: Int,
-                ) = listener(utteranceId)
+                ) {
+                    // A temporary output failure does not make the installed voice unavailable.
+                    if (errorCode != TextToSpeech.ERROR_OUTPUT) listener(utteranceId)
+                }
             },
         )
     }

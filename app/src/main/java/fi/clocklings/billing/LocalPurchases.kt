@@ -25,6 +25,7 @@ class LocalPurchases(
     private var foreground = false
     private var purchaseInProgress = false
     private var pendingUpdate: PurchaseUpdate? = null
+    private var pendingToken: String? = null
     private var cycle: Job? = null
     private var price: String? = null
     private val initialized =
@@ -97,8 +98,9 @@ class LocalPurchases(
 
     private fun requestRefresh(
         restoring: Boolean,
-        expectedToken: String? = null,
+        expectedToken: String? = pendingToken,
         cancelled: Boolean = false,
+        checkoutFailed: Boolean = false,
     ) {
         cycle?.cancel()
         cycle =
@@ -113,8 +115,11 @@ class LocalPurchases(
                         if (!foreground) return@launch
                         delay(wait)
                     }
-                    val status = lock.withLock { refreshStore(restoring, expectedToken, cancelled) }
-                    if (status !in RETRY_STATUSES) break
+                    val status = lock.withLock { refreshStore(restoring, expectedToken, cancelled, checkoutFailed) }
+                    if (status !in RETRY_STATUSES) {
+                        pendingToken = null
+                        break
+                    }
                 }
             }
     }
@@ -123,6 +128,7 @@ class LocalPurchases(
         restoring: Boolean,
         expectedToken: String?,
         cancelled: Boolean,
+        checkoutFailed: Boolean,
     ): PurchaseStatus {
         publish(if (cancelled) PurchaseStatus.CANCELLED else PurchaseStatus.VERIFYING, busy = true)
         val status =
@@ -148,6 +154,8 @@ class LocalPurchases(
         val visibleStatus =
             if (cancelled && status !in RETRY_STATUSES && status != PurchaseStatus.PENDING) {
                 PurchaseStatus.CANCELLED
+            } else if (checkoutFailed && status == PurchaseStatus.READY) {
+                PurchaseStatus.FAILED
             } else {
                 status
             }
@@ -170,7 +178,8 @@ class LocalPurchases(
                     publish(PurchaseStatus.FAILED)
                 } else {
                     // A fresh query prevents an old, still-valid signed callback from restoring revoked access.
-                    requestRefresh(restoring = false, expectedToken = verified.firstOrNull()?.token)
+                    pendingToken = verified.firstOrNull()?.token
+                    requestRefresh(restoring = false)
                 }
             }
         }
@@ -180,7 +189,7 @@ class LocalPurchases(
         when (reason) {
             StoreFailure.CANCELLED -> requestRefresh(restoring = false, cancelled = true)
             StoreFailure.ALREADY_OWNED -> restore()
-            else -> requestRefresh(restoring = false)
+            else -> requestRefresh(restoring = false, checkoutFailed = true)
         }
     }
 

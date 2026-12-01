@@ -1,6 +1,6 @@
 """Render the edited .blend model through its orthographic wardrobe camera.
 
-& $env:CLOCKLINGS_3D_EDITOR -b art/models/cat.blend -P tools/artwork/export_wardrobe.py
+& $env:CLOCKLINGS_3D_EDITOR -b art/models/cat.blend --python-exit-code 1 -P tools/artwork/export_wardrobe.py
 Then run optimize_atlases.py to publish the PNG masters as lossless Android WebP.
 The layout, original color and dye weights travel with the editable model.
 """
@@ -93,11 +93,14 @@ def render_tile(scene, camera, frame, rectangle, scale, temp):
     pad = 2
     camera.location.x = cx + (x + w/2 - (left+right)/2) * units
     camera.location.z = cz - (y + h/2 - (top+bottom)/2) * units
+    camera.data.sensor_fit = "VERTICAL"
     camera.data.ortho_scale = (h + 2*pad) * units
     scene.render.resolution_x = (w + 2*pad)*scale
     scene.render.resolution_y = (h + 2*pad)*scale
     scene.render.filepath = str(temp)
-    bpy.ops.render.render(write_still=True, scene=scene.name)
+    temp.unlink(missing_ok=True)
+    if "FINISHED" not in bpy.ops.render.render(write_still=True, scene=scene.name):
+        raise RuntimeError(f"Render cancelled for {rectangle}")
     image = bpy.data.images.load(str(temp), check_existing=False)
     try:
         pixels = read_layer_pixels(image, *image.size)
@@ -114,6 +117,8 @@ def render_tile(scene, camera, frame, rectangle, scale, temp):
 
 def export(scene, destination, selected=None):
     spec = json.loads(scene['wardrobe_export'])
+    if selected is not None and selected not in spec['colors']:
+        raise ValueError(f"Unknown wardrobe color: {selected}")
     if 'wardrobe_rest_frame' in scene:
         scene.frame_set(scene['wardrobe_rest_frame'])
     camera = scene.camera

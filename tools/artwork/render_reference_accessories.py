@@ -9,6 +9,7 @@ from pathlib import Path
 import importlib
 import json
 import math
+from tempfile import TemporaryDirectory
 import sys
 
 if __name__ == '__main__':
@@ -352,8 +353,11 @@ def build(kind):
     name='Reference accessories '+kind
     old=bpy.data.scenes.get(name)
     if old:
-        for obj in list(old.objects): bpy.data.objects.remove(obj,do_unlink=True)
+        owned = [obj for obj in old.objects if len(obj.users_scene) == 1]
         bpy.data.scenes.remove(old)
+        for obj in owned:
+            if not obj.users_scene:
+                bpy.data.objects.remove(obj, do_unlink=True)
     with bpy.data.libraries.load(str(ROOT/'art/models'/f'{kind}.blend'),link=False) as (source,target):
         source_name={'cat':'kitten','dog':'puppy'}.get(kind,kind)
         target.scenes=[next(n for n in source.scenes if n.lower()=='clocklings '+source_name)]
@@ -416,18 +420,27 @@ def save_image(path,pixels):
     bpy.data.images.remove(img)
 
 
-def render(kind,only=None,scratch=None):
-    scene=bpy.data.scenes.get('Reference accessories '+kind)
+def render(kind,only=None,scratch=None,scene=None):
+    from reference_finish import render_visibility
+    scene = scene or bpy.data.scenes.get('Reference accessories '+kind)
     if scene is None:
-        bpy.ops.wm.open_mainfile(filepath=str(ROOT/'art/models'/f'{kind}_accessories.blend'))
-        scene=bpy.data.scenes['Reference accessories '+kind]
-    bpy.context.window.scene=scene
-    if bpy.app.background:
-        for other in list(bpy.data.scenes):
-            if other != scene and not other.objects: bpy.data.scenes.remove(other)
-        bpy.context.preferences.filepaths.save_version=0
-        bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art/models'/f'{kind}_accessories.blend'))
+        name = 'Reference accessories ' + kind
+        with bpy.data.libraries.load(str(ROOT/'art/models'/f'{kind}_accessories.blend'), link=False) as (source, target):
+            target.scenes = [name]
+        scene = target.scenes[0]
+    original = bpy.context.window.scene
+    bpy.context.window.scene = scene
+    try:
+        with render_visibility(scene):
+            return render_scene(scene, kind, only, scratch)
+    finally:
+        bpy.context.window.scene = original
+
+
+def render_scene(scene, kind, only, scratch):
     specs=json.loads(scene['accessory_specs'])
+    if only and (unknown := set(only).difference(specs)):
+        raise ValueError(f"Unknown accessories: {sorted(unknown)}")
     if scratch is None:
         scratch=ROOT/'.scratch/polished-accessories/render' if kind in ('cat','dog','dragon','dinosaur') else SCRATCH
     directory=scratch/kind; directory.mkdir(parents=True,exist_ok=True)
@@ -443,20 +456,20 @@ def render(kind,only=None,scratch=None):
         bpy.data.images.remove(old_image)
     for id,layers in specs.items():
         for layer,info in layers.items():
-            if only is not None and id not in only:
+            if only is not None and id not in only and layer in previous.get(id, {}):
                 old=previous[id][layer]
                 info['destination']=old['destination']
                 ax,ay=old['source']; _,_,ww,hh=old['destination']
                 chunks.append((id,layer,info,previous_pixels[ay:ay+hh*3,ax:ax+ww*3].copy()))
                 continue
             path=directory/f'{id}_{layer}.png'
-            if only is None or id in only:
-                for obj in scene.objects:
-                    if obj.type not in ('CAMERA','LIGHT'):
-                        obj.hide_render=not(obj.get('accessory')==id and obj.get('accessory_layer')==layer)
-                        obj.hide_set(obj.hide_render)
-                scene.render.filepath=str(path)
-                bpy.ops.render.render(write_still=True,scene=scene.name)
+            for obj in scene.objects:
+                if obj.type not in ('CAMERA','LIGHT'):
+                    obj.hide_render=not(obj.get('accessory')==id and obj.get('accessory_layer')==layer)
+                    obj.hide_set(obj.hide_render)
+            scene.render.filepath=str(path)
+            if 'FINISHED' not in bpy.ops.render.render(write_still=True,scene=scene.name):
+                raise RuntimeError(f'Render cancelled: {id}/{layer}')
             image=bpy.data.images.load(str(path),check_existing=False)
             pixels=np.array(image.pixels[:],dtype=np.float32).reshape(image.size[1],image.size[0],4)[::-1].copy()
             bpy.data.images.remove(image)
@@ -480,21 +493,33 @@ def render(kind,only=None,scratch=None):
     for id,layer,info,crop in chunks:
         x,y=info['source']; h,w=crop.shape[:2]
         atlas[y:y+h,x:x+w]=crop
-    save_image(OUTPUT/f'{kind}_accessories_rendered.png',atlas)
-    (ROOT/'art/models'/f'{kind}_accessories.json').write_text(json.dumps(specs,indent=2)+'\n')
+    from artwork_outputs import publish_together
+    with TemporaryDirectory(dir=OUTPUT) as folder:
+        stage = Path(folder)
+        image = stage / f'{kind}_accessories_rendered.png'
+        metadata = stage / f'{kind}_accessories.json'
+        regions = stage / 'RenderedAccessoryRegions.kt'
+        save_image(image, atlas)
+        metadata.write_text(json.dumps(specs, indent=2) + '\n', encoding='utf8')
+        write_regions(regions, kind, specs)
+        publish_together({image: OUTPUT/image.name, metadata: ROOT/'art/models'/metadata.name,
+                          regions: ROOT/'app/src/main/java/fi/clocklings/ui/companion'/regions.name})
     print('ACCESSORY_ATLAS_COMPLETE',kind,width,height,flush=True)
-    write_regions()
     return specs
 
 
-def write_regions():
+def write_regions(destination, updated_kind, updated_specs):
     lines=['// Generated by tools/artwork/render_reference_accessories.py. Do not hand-edit.',
            '@file:Suppress("MagicNumber")', '', 'package fi.clocklings.ui.companion', '',
            'import androidx.compose.ui.unit.IntOffset', 'import androidx.compose.ui.unit.IntSize', '']
     for kind in ('bunny','unicorn','car','doll','cat','dog','dragon','dinosaur','robot'):
         path=ROOT/'art/models'/f'{kind}_accessories.json'
-        if not path.exists(): continue
-        specs=json.loads(path.read_text())
+        if kind == updated_kind:
+            specs = updated_specs
+        elif path.exists():
+            specs = json.loads(path.read_text())
+        else:
+            continue
         lines += [f'internal val {kind.title()}AccessoryRegions: Map<String, List<RenderedAccessoryRegion>> =', '    mapOf(']
         for id,layers in specs.items():
             lines += [f'        "{id}" to', '            listOf(']
@@ -506,8 +531,7 @@ def write_regions():
                           f'                    IntSize({w}, {h}),','                ),']
             lines += ['            ),']
         lines += ['    )', '']
-    path=ROOT/'app/src/main/java/fi/clocklings/ui/companion/RenderedAccessoryRegions.kt'
-    path.write_text('\n'.join(lines),encoding='utf-8')
+    destination.write_text('\n'.join(lines),encoding='utf-8')
 
 
 def gallery(kind,directory=None):
@@ -583,8 +607,14 @@ def gallery(kind,directory=None):
             part('horns');part('head');part('eyes');accessory('front','HEAD')
         elif kind=='dinosaur':
             part('tail');part('body');part('near_arm');part('far_arm')
-            if id=='dinosaur-extra-ice-cream':part('fist')
-            accessory('front','HAND');accessory('front','BODY')
+            if id=='dinosaur-extra-ice-cream':
+                data=specs[id]['front']; ax,ay=data['source']; l,t,ww,hh=data['destination']
+                end=max(0,min(hh,181-t))
+                over(acc[ay+end*3:ay+hh*3,ax:ax+ww*3],l,t+end)
+                part('fist')
+            else:
+                accessory('front','HAND')
+            accessory('front','BODY')
             part('head');part('eye_near');part('eye_far');accessory('front','HEAD')
             if id=='dinosaur-extra-ice-cream':
                 data=specs[id]['front']; ax,ay=data['source']; l,t,ww,hh=data['destination']

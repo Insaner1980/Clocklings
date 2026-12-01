@@ -314,7 +314,6 @@
     <string name="task_outcome_first_try">Ejercicio %1$d. Acierto a la primera</string>
     <string name="task_outcome_with_hint">Ejercicio %1$d. Acierto después de una pista</string>
     <string name="task_outcome_shown">Ejercicio %1$d. Se mostró la respuesta</string>
-    <string name="item_star_need">%1$d</string>
     <plurals name="item_star_need_description">
         <item quantity="one">Requiere %1$d estrella</item>
         <item quantity="many">Requiere %1$d estrellas</item>

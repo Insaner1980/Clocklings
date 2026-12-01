@@ -12,10 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
@@ -34,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import fi.clocklings.ui.rememberReduceMotion
 import fi.clocklings.ui.theme.SkColors
@@ -207,38 +210,34 @@ fun ConfettiHost(
         CompositionLocalProvider(LocalConfetti provides state) {
             content()
             val height = remember { floatArrayOf(0f) }
-            LaunchedEffect(state.running) {
-                // Web laskee yhden askeleen ruutua kohti 60 Hz:llä; tässä askeleet otetaan ajan mukaan.
-                var last = withFrameNanos { it }
-                var pending = 0L
-                while (state.isActive) {
-                    withFrameNanos { now ->
-                        pending += now - last
-                        last = now
-                        pending = state.advance(pending, height[0])
-                        state.frame++
+            LaunchedEffect(state) {
+                snapshotFlow { state.running }.collect {
+                    if (!state.isActive) return@collect
+                    // Web laskee yhden askeleen ruutua kohti 60 Hz:llä; tässä askeleet otetaan ajan mukaan.
+                    var last = withFrameNanos { it }
+                    var pending = 0L
+                    while (state.isActive) {
+                        withFrameNanos { now ->
+                            pending += now - last
+                            last = now
+                            pending = state.advance(pending, height[0])
+                            state.frame++
+                        }
                     }
+                    state.frame++
                 }
-                state.frame++
             }
-            Canvas(Modifier.fillMaxSize()) {
-                height[0] = size.height
+            var origin by remember { mutableStateOf(Offset.Zero) }
+            Canvas(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
+                height[0] = origin.y + size.height
                 state.frame // luetaan, jotta piirretään joka ruudulla
                 withTransform({
+                    translate(-origin.x, -origin.y)
                     for (bounds in state.excludedBounds.values) {
                         clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom, ClipOp.Difference)
                     }
                 }) {
-                    for (p in state.particles) {
-                        val fade = ConfettiMath.particleAlpha(p.life, ConfettiState.LIFE, ConfettiState.FADE_FRAMES)
-                        translate(p.x, p.y) {
-                            rotateRad(p.rotation, pivot = Offset.Zero) {
-                                scale(p.size, p.size, pivot = Offset.Zero) {
-                                    drawConfettiShape(p.shape, p.color.copy(alpha = p.color.alpha * fade))
-                                }
-                            }
-                        }
-                    }
+                    drawConfettiParticles(state.particles)
                     val starSize = FLYING_STAR_DP * density
                     for (f in state.flights) {
                         val at = ConfettiMath.flightPoint(f.from, f.to, f.k)
@@ -252,6 +251,19 @@ fun ConfettiHost(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawConfettiParticles(particles: List<Particle>) {
+    for (p in particles) {
+        val fade = ConfettiMath.particleAlpha(p.life, ConfettiState.LIFE, ConfettiState.FADE_FRAMES)
+        translate(p.x, p.y) {
+            rotateRad(p.rotation, pivot = Offset.Zero) {
+                scale(p.size, p.size, pivot = Offset.Zero) {
+                    drawConfettiShape(p.shape, p.color.copy(alpha = p.color.alpha * fade))
                 }
             }
         }

@@ -3,7 +3,6 @@ package fi.clocklings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.Bitmap
-import android.os.ParcelFileDescriptor
 import android.view.KeyEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
@@ -467,7 +466,7 @@ class DeviceInputVerificationTest : InputDeviceTest() {
             }
         } finally {
             instrumentation.runOnMainSync {
-                previous?.let(clipboard::setPrimaryClip) ?: clipboard.clearPrimaryClip()
+                restoreClipboard(clipboard, previous)
             }
         }
     }
@@ -541,13 +540,5 @@ class DeviceInputVerificationTest : InputDeviceTest() {
                     ?.isVisible(WindowInsetsCompat.Type.ime()) == true
         }
         return visible
-    }
-
-    private fun controlKey(code: Int) {
-        val command = "input keycombination ${KeyEvent.KEYCODE_CTRL_LEFT} $code"
-        ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use {
-            it.readBytes()
-        }
-        compose.waitForIdle()
     }
 }

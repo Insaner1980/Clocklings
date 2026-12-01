@@ -230,7 +230,7 @@ Sovelluksen kirjastojen lisäksi Gradle-määritykset sisältävät nämä testi
 | JaCoCo-testikattavuus | `org.jacoco:org.jacoco.agent` | `0.8.16` |
 | ktlint Gradle -liitännäinen | `org.jlleitschuh.gradle.ktlint` | `14.2.0` |
 | ktlint | `com.pinterest.ktlint:ktlint-cli` | `1.8.0` |
-| Compose-säännöt ktlintille | `io.nlopez.compose.rules:ktlint` | `0.6.8` |
+| Compose-säännöt ktlintille | `io.nlopez.compose.rules:ktlint` | `0.6.10` |
 | Detekt | `io.gitlab.arturbosch.detekt` | `1.23.8` |
 | Compose-säännöt Detektille | `io.nlopez.compose.rules:detekt` | `0.4.28` |
 | Androidin tietoturvan lint-säännöt | `com.android.security.lint:lint` | `1.0.4` |

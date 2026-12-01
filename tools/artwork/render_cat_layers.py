@@ -1,7 +1,6 @@
 """Build an editable kitten and render layers on the existing 240 x 300 app grid.
 
-& $env:CLOCKLINGS_3D_EDITOR --background --factory-startup --threads 8 --python-exit-code 1
-        --python tools/artwork/render_cat_layers.py -- --rebuild --preview
+& $env:CLOCKLINGS_3D_EDITOR --background --factory-startup --threads 8 --python-exit-code 1 --python tools/artwork/render_cat_layers.py -- --rebuild --preview
 Omit --preview for the four app atlases. Omit --rebuild to render the edited .blend.
 """
 
@@ -181,8 +180,8 @@ def build():
     for x, angle in ((97, -7), (143, 7)):
         limb = oval(f"Front leg {x}", x, 223, -19, 14, 47, 14, fur, "paws")
         limb.rotation_euler[1] = math.radians(angle)
-        oval(f"Front paw {x}", x, 269, -30, 19, 15, 19, fur, "paws")
-        fuse([f"Front leg {x}", f"Front paw {x}"], f"Soft front leg and paw {x}")
+        paw = oval(f"Front paw {x}", x, 269, -30, 19, 15, 19, fur, "paws")
+        fuse([limb.name, paw.name], f"Soft front leg and paw {x}")
         for dx in (-6, 6):
             line(f"Front toes {x} {dx}", [(x + dx, y, -30 - 19 * math.sqrt(1 - (dx / 20) ** 2 - ((y - 272) / 12) ** 2) - 0.2) for y in (267, 272, 278)], 0.65, stripe, "paws", [0.5, 1, 0.5])
 
