@@ -76,8 +76,14 @@ internal class WeeklyUsageAnalytics(
             while (true) {
                 try {
                     val persisted =
-                        store.edit {
-                            if (it[CONSENT] == true && !revocationRecorded()) it.prune(currentWeek()) else it.clear()
+                        writes.withLock {
+                            store.edit {
+                                if (it[CONSENT] == true && !revocationRecorded()) {
+                                    it.prune(currentWeek())
+                                } else {
+                                    it.clear()
+                                }
+                            }
                         }
                     if (consentRevision == 0L) {
                         val enabled = persisted[CONSENT] == true

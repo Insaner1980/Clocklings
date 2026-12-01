@@ -182,6 +182,14 @@ class LocalPurchasesTest {
             assertEquals(PurchaseStatus.FAILED, service.state.value.status)
             assertFalse(service.state.value.fullAccess)
             assertTrue(gateway.acknowledged.isEmpty())
+
+            advanceTimeBy(72_000)
+            runCurrent()
+            assertFalse(service.state.value.fullAccess)
+            service.restore()
+            runCurrent()
+            assertEquals(PurchaseStatus.RESTORED, service.state.value.status)
+            assertEquals(listOf("other-token"), gateway.acknowledged)
         }
 
     @Test fun purchaseCompletingWhilePausedIsVerifiedAndAcknowledgedAfterResume() =

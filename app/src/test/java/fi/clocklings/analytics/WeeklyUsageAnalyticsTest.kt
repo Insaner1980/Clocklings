@@ -100,6 +100,45 @@ class WeeklyUsageAnalyticsTest {
     @get:org.junit.Rule val files = org.junit.rules.TemporaryFolder()
 
     @Test
+    fun startupRetryWaitsUntilNewConsentRemovesRevocationMarker() =
+        runTest {
+            val marker = files.newFile("revoked")
+            val allowGrantToFinish = CompletableDeferred<Unit>()
+            val failing = failFirstUpdate()
+            val consentKey = booleanPreferencesKey("consent")
+            val preferences =
+                object : DataStore<Preferences> by failing {
+                    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+                        val updated = failing.updateData(transform)
+                        if (updated[consentKey] == true) allowGrantToFinish.await()
+                        return updated
+                    }
+                }
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val usage =
+                WeeklyUsageAnalytics(
+                    preferences,
+                    backgroundScope,
+                    dispatcher,
+                    scheduled::add,
+                    clock,
+                    marker,
+                    dispatcher,
+                )
+            runCurrent()
+            usage.setEnabled(true)
+            runCurrent()
+            assertTrue(marker.exists())
+            advanceTimeBy(5_000)
+            runCurrent()
+            allowGrantToFinish.complete(Unit)
+            runCurrent()
+            assertFalse(marker.exists())
+            assertEquals(true, store.data.first()[consentKey])
+            assertTrue(usage.enabled.value)
+        }
+
+    @Test
     fun recordedRevocationBlocksOldConsentAfterProcessDeath() =
         runTest {
             store.edit { it[booleanPreferencesKey("consent")] = true }

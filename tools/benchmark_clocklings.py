@@ -49,6 +49,10 @@ def main() -> None:
     if adb("shell", "settings", "get", "system", "font_scale").strip() != "1.0":
         raise ValueError("Measure at font scale 1.0; accessibility checks run separately")
 
+    config = adb("shell", "am", "get-config")
+    if not re.search(r"^config:\s*(?:mcc\d+-)?(?:mnc\d+-)?(?:en[-,]|b\+en[+,-])", config, re.MULTILINE):
+        raise ValueError("The benchmark journeys require English as the primary device language")
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
     result = {
         "label": args.label,

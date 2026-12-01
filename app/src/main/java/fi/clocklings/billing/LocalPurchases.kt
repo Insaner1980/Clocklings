@@ -116,11 +116,9 @@ class LocalPurchases(
                         delay(wait)
                     }
                     val status = lock.withLock { refreshStore(restoring, expectedToken, cancelled, checkoutFailed) }
-                    if (status !in RETRY_STATUSES) {
-                        pendingToken = null
-                        break
-                    }
+                    if (status !in RETRY_STATUSES) break
                 }
+                pendingToken = null
             }
     }
 

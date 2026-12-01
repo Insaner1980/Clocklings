@@ -11,6 +11,7 @@ import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import fi.clocklings.ui.locale.AppLocaleController
 import fi.clocklings.ui.locale.AppLocalePlatform
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -59,6 +60,7 @@ class LocaleReadFailureTest {
     @Test
     fun legacyStartupRecoversSavedLanguageAfterTemporaryReadFailure() =
         runBlocking {
+            val allowRecovery = CompletableDeferred<Unit>()
             val store =
                 object : DataStore<Preferences> {
                     var preferences: Preferences = emptyPreferences()
@@ -69,6 +71,7 @@ class LocaleReadFailureTest {
                                 failOnce = false
                                 throw IOException("Temporary read failure")
                             }
+                            allowRecovery.await()
                             emit(preferences)
                         }
 
@@ -90,6 +93,7 @@ class LocaleReadFailureTest {
             try {
                 withTimeout(10_000) {
                     assertNull(controller.selection.first { it.ready }.choice)
+                    allowRecovery.complete(Unit)
                     assertEquals(AppLanguage.FINNISH, controller.selection.first { it.choice != null }.choice)
                 }
             } finally {

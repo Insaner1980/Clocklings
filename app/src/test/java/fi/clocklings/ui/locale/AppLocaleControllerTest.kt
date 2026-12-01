@@ -241,6 +241,20 @@ class AppLocaleControllerTest {
     @get:Rule val files = org.junit.rules.TemporaryFolder()
 
     @Test
+    fun unwritableMarkerStillClearsLegacyLanguage() =
+        runTest(main.dispatcher) {
+            val repository = ProgressRepository(FailingPreferencesStore())
+            repository.setLegacyLanguage("fi")
+            val platform = FakeLocalePlatform(true, AppLanguage.SWEDISH)
+            val marker = java.io.File(files.root, "missing/handoff")
+            val controller = AppLocaleController(repository, platform, marker, ioDispatcher = main.dispatcher)
+            advanceUntilIdle()
+            assertFalse(controller.selection.value.failed)
+            assertEquals(AppLanguage.SWEDISH, controller.selection.value.choice)
+            assertNull(repository.legacyLanguage.first())
+        }
+
+    @Test
     fun platformDefaultSurvivesRestartWhenEarlierLegacyCleanupFailed() =
         runTest(main.dispatcher) {
             val store = FailingPreferencesStore()

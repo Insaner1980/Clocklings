@@ -90,7 +90,11 @@ class AppLocaleController(
         mutableSelection.value = mutableSelection.value.copy(choice = platform.read(), ready = true)
         if (legacy != null) {
             handoffMarker?.let { marker ->
-                withContext(ioDispatcher) { marker.createNewFile() }
+                try {
+                    withContext(ioDispatcher) { marker.createNewFile() }
+                } catch (_: IOException) {
+                    // Clearing the legacy value also prevents a later re-import.
+                }
             }
             repository.setLegacyLanguage(null)
         }
