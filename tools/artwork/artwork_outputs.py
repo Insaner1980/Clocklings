@@ -12,7 +12,7 @@ def publish_together(files: dict[Path, Path]) -> None:
     output_dir = next(iter(files.values())).parent
     output_dir.mkdir(parents=True, exist_ok=True)
     directory = Path(mkdtemp(prefix="atlas-backups-", dir=output_dir))
-    recovery_errors = []
+    cleanup = True
     try:
         backups = {}
         published = []
@@ -26,21 +26,30 @@ def publish_together(files: dict[Path, Path]) -> None:
                 backups[destination] = backup
         try:
             for source, destination in files.items():
+                published.append((source, destination))
                 source.replace(destination)
-                published.append(destination)
-        except OSError as publish_error:
-            for destination in reversed(published):
-                backup = backups.get(destination)
-                try:
-                    if backup is not None:
-                        backup.replace(destination)
-                    else:
-                        destination.unlink()
-                except OSError as error:
-                    recovery_errors.append(f"{destination} (backup: {backup}): {error}")
-            if recovery_errors:
-                raise OSError("Atlas rollback incomplete: " + "; ".join(recovery_errors)) from publish_error
+        except BaseException as publish_error:
+            cleanup = False
+            _restore_published(published, backups, publish_error)
+            cleanup = True
             raise
     finally:
-        if not recovery_errors:
+        if cleanup:
             rmtree(directory)
+
+
+def _restore_published(published, backups, publish_error):
+    recovery_errors = []
+    for source, destination in reversed(published):
+        backup = backups.get(destination)
+        try:
+            if source.exists():
+                continue  # The staged file was never moved.
+            if backup is not None:
+                backup.replace(destination)
+            else:
+                destination.unlink(missing_ok=True)
+        except OSError as error:
+            recovery_errors.append(f"{destination} (backup: {backup}): {error}")
+    if recovery_errors:
+        raise OSError("Atlas rollback incomplete: " + "; ".join(recovery_errors)) from publish_error

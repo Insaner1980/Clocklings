@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -68,7 +69,11 @@ class LocalPurchases(
         purchaseInProgress = false
         val update = pendingUpdate
         pendingUpdate = null
-        if (update == null) refresh() else handleUpdate(update.result)
+        if (update == null) {
+            requestRefresh(restoring = false, expectedToken = pendingToken)
+        } else {
+            handleUpdate(update.result)
+        }
     }
 
     override fun onBackground() {
@@ -98,11 +103,12 @@ class LocalPurchases(
 
     private fun requestRefresh(
         restoring: Boolean,
-        expectedToken: String? = pendingToken,
+        expectedToken: String? = null,
         cancelled: Boolean = false,
         checkoutFailed: Boolean = false,
     ) {
         cycle?.cancel()
+        pendingToken = expectedToken
         cycle =
             scope.launch {
                 initialized.join()
@@ -118,7 +124,7 @@ class LocalPurchases(
                     val status = lock.withLock { refreshStore(restoring, expectedToken, cancelled, checkoutFailed) }
                     if (status !in RETRY_STATUSES) break
                 }
-                pendingToken = null
+                if (isActive) pendingToken = null
             }
     }
 
@@ -176,8 +182,7 @@ class LocalPurchases(
                     publish(PurchaseStatus.FAILED)
                 } else {
                     // A fresh query prevents an old, still-valid signed callback from restoring revoked access.
-                    pendingToken = verified.firstOrNull()?.token
-                    requestRefresh(restoring = false)
+                    requestRefresh(restoring = false, expectedToken = verified.firstOrNull()?.token)
                 }
             }
         }

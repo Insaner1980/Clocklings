@@ -192,6 +192,31 @@ class LocalPurchasesTest {
             assertEquals(listOf("other-token"), gateway.acknowledged)
         }
 
+    @Test fun explicitRestoreOrRetryAcceptsVerifiedOwnershipAfterInterruptedCallback() =
+        runTest {
+            for (restoring in listOf(true, false)) {
+                val service = beginPausedPurchase()
+                gateway.update(StoreResult.Success(listOf(SignedPurchases.purchase(token = "callback"))))
+                runCurrent()
+                gateway.owned = StoreResult.Success(emptyList())
+                service.onForeground()
+                runCurrent()
+                service.onBackground()
+                service.onForeground()
+                runCurrent()
+                assertFalse(service.state.value.canPurchase)
+                assertFalse(service.state.value.fullAccess)
+                gateway.owned = StoreResult.Success(listOf(SignedPurchases.purchase(token = "replacement")))
+                if (restoring) service.restore() else service.refresh()
+                runCurrent()
+                assertTrue(service.state.value.fullAccess)
+                val expected = if (restoring) PurchaseStatus.RESTORED else PurchaseStatus.OWNED
+                assertEquals(expected, service.state.value.status)
+                service.onBackground()
+                gateway.owned = StoreResult.Success(emptyList())
+            }
+        }
+
     @Test fun purchaseCompletingWhilePausedIsVerifiedAndAcknowledgedAfterResume() =
         runTest {
             val service = beginPausedPurchase()
