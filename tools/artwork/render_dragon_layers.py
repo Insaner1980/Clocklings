@@ -1,7 +1,6 @@
 """Build an editable dragon and render layers on the existing 240 x 300 app grid.
 
-& $env:CLOCKLINGS_3D_EDITOR --background --factory-startup --threads 8 --python-exit-code 1
-        --python tools/artwork/render_dragon_layers.py -- --rebuild --preview
+& $env:CLOCKLINGS_3D_EDITOR --background --factory-startup --threads 8 --python-exit-code 1 --python tools/artwork/render_dragon_layers.py -- --rebuild --preview
 Omit --preview for the four app atlases. Omit --rebuild to render the edited .blend.
 """
 
@@ -15,7 +14,7 @@ import numpy as np
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from export_wardrobe import read_layer_pixels
-from reference_finish import configure, toy_eye, studio
+from reference_finish import scene_materials, configure, toy_eye, studio
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -279,11 +278,12 @@ def build():
 
 def render_layers(scene):
     geometry = [o for o in scene.objects if o.get("layer")]
+    materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():
-        shader = next(n for n in bpy.data.materials["Dragon skin"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        shader = next(n for n in materials["Dragon skin"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         shader.inputs["Base Color"].default_value = rgba(hex_color)
         for name, factor in (("Dragon wings", 0.84), ("Dragon creases", 0.60)):
-            shader = next(n for n in bpy.data.materials[name].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            shader = next(n for n in materials[name].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
             shader.inputs["Base Color"].default_value = tuple(linear(int(hex_color[i:i + 2], 16) / 255 * factor) for i in (0, 2, 4)) + (1,)
         atlas = np.zeros((844, 1464, 4), dtype=np.float32)
         for group, (rect, origin) in REGIONS.items():
@@ -294,7 +294,7 @@ def render_layers(scene):
                 obj.hide_render = obj["layer"] != group
             path = SCRATCH / f"{color}_{group}.png"
             scene.render.filepath = str(path)
-            bpy.ops.render.render(write_still=True)
+            bpy.ops.render.render(write_still=True, scene=scene.name)
             rendered = bpy.data.images.load(str(path), check_existing=False)
             pixels = read_layer_pixels(rendered, 720, 900)
             bpy.data.images.remove(rendered)

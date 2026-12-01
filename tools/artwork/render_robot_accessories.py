@@ -273,7 +273,17 @@ def extras():
 
 
 def build():
-    geometry.point=point
+    previous_point = geometry.point
+    previous_helper = art.HELP
+    try:
+        geometry.point = point
+        return build_robot()
+    finally:
+        geometry.point = previous_point
+        art.HELP = previous_helper
+
+
+def build_robot():
     art.HELP=geometry
     art.SPECS={}
     art.MATS={}
@@ -284,11 +294,12 @@ def build():
     bpy.context.window.scene=scene
     scene.frame_set(1)
     polish_robot(scene)
-    excluded=set(bpy.data.objects['Accessory - wind-up key'].children_recursive)
+    key = next(obj for obj in scene.objects if obj.name.split('.')[0] == 'Accessory - wind-up key')
+    excluded = {key, *key.children_recursive}
     for obj in scene.objects:
         if obj.type not in ('CAMERA','LIGHT'):
             obj['fitting_reference']=True
-            obj['reference_excluded']=obj in excluded or obj.name=='Studio floor'
+            obj['reference_excluded']=obj in excluded or obj.name.split('.')[0]=='Studio floor'
     headwear()
     neckwear()
     eyes()
@@ -308,14 +319,14 @@ def build():
     scene.render.resolution_y=1038
     scene.render.image_settings.color_depth='8'
     scene.render.film_transparent=True
-    preview('robot-head-propeller')
-    save()
+    preview('robot-head-propeller', scene)
+    save(scene)
     print('ROBOT_ACCESSORIES_BUILT',len(art.SPECS))
     return scene
 
 
-def preview(id):
-    scene=bpy.data.scenes['Reference accessories robot']
+def preview(id, scene=None):
+    scene = scene or robot_scene()
     bpy.context.window.scene=scene
     for obj in scene.objects:
         if obj.type in ('CAMERA','LIGHT'): continue
@@ -326,18 +337,21 @@ def preview(id):
         obj.hide_set(not visible)
 
 
-def save():
-    scene=bpy.data.scenes['Reference accessories robot']
-    bpy.context.window.scene=scene
-    bpy.context.preferences.filepaths.save_version=0
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art/models/robot_accessories.blend'),compress=True)
+def robot_scene():
+    active = bpy.context.scene
+    if active.get('character') == 'robot' and 'accessory_specs' in active:
+        return active
+    return bpy.data.scenes.get('Reference accessories robot')
+
+
+def save(scene):
+    bpy.data.libraries.write(str(ROOT/'art/models/robot_accessories.blend'), {scene},
+                             fake_user=True, compress=True, path_remap='RELATIVE')
 
 
 def render():
     art.SCRATCH=SCRATCH
-    art.render('robot')
-    preview('robot-head-propeller')
-    save()
+    art.render('robot', scene=robot_scene())
 
 
 def gallery():

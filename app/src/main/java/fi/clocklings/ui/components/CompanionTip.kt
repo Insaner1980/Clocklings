@@ -110,6 +110,7 @@ fun CompanionTip(
                 SpeechBubbleBox(
                     Modifier.weight(1f).padding(top = SkDimens.BubbleHeadOffset),
                     tail = BubbleTail.START,
+                    avatarWidth = avatarWidth,
                     color = color,
                     content = content,
                 )
@@ -149,6 +150,7 @@ fun SpeechBubbleBox(
     modifier: Modifier = Modifier,
     tail: BubbleTail = BubbleTail.DOWN_START,
     color: Color = SkColors.Bubble,
+    avatarWidth: Dp = SkDimens.TipCompanion,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(
@@ -164,7 +166,7 @@ fun SpeechBubbleBox(
                                 val low = corner + t
                                 val high = size.height - corner - t
                                 val head =
-                                    SkDimens.TipCompanion.toPx() * (1 - HEAD_HEIGHT) - SkDimens.BubbleHeadOffset.toPx()
+                                    avatarWidth.toPx() * (1 - HEAD_HEIGHT) - SkDimens.BubbleHeadOffset.toPx()
                                 val y = if (low <= high) head.coerceIn(low, high) else size.height / 2
                                 moveTo(t, y - t)
                                 lineTo(-t, y)

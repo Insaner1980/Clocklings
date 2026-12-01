@@ -97,6 +97,107 @@ class WeeklyUsageAnalyticsTest {
             assertTrue(requests.isEmpty())
         }
 
+    @get:org.junit.Rule val files = org.junit.rules.TemporaryFolder()
+
+    @Test
+    fun startupRetryWaitsUntilNewConsentRemovesRevocationMarker() =
+        runTest {
+            val marker = files.newFile("revoked")
+            val allowGrantToFinish = CompletableDeferred<Unit>()
+            val failing = failFirstUpdate()
+            val consentKey = booleanPreferencesKey("consent")
+            val preferences =
+                object : DataStore<Preferences> by failing {
+                    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+                        val updated = failing.updateData(transform)
+                        if (updated[consentKey] == true) allowGrantToFinish.await()
+                        return updated
+                    }
+                }
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val usage =
+                WeeklyUsageAnalytics(
+                    preferences,
+                    backgroundScope,
+                    dispatcher,
+                    scheduled::add,
+                    clock,
+                    marker,
+                    dispatcher,
+                )
+            runCurrent()
+            usage.setEnabled(true)
+            runCurrent()
+            assertTrue(marker.exists())
+            advanceTimeBy(5_000)
+            runCurrent()
+            allowGrantToFinish.complete(Unit)
+            runCurrent()
+            assertFalse(marker.exists())
+            assertEquals(true, store.data.first()[consentKey])
+            assertTrue(usage.enabled.value)
+        }
+
+    @Test
+    fun recordedRevocationBlocksOldConsentAfterProcessDeath() =
+        runTest {
+            store.edit { it[booleanPreferencesKey("consent")] = true }
+            val marker = files.newFile("revoked")
+            val restarted =
+                WeeklyUsageAnalytics(
+                    store,
+                    backgroundScope,
+                    StandardTestDispatcher(testScheduler),
+                    scheduled::add,
+                    clock,
+                    marker,
+                    ioDispatcher = StandardTestDispatcher(testScheduler),
+                )
+            assertTrue(upload(restarted))
+            assertFalse(restarted.enabled.first())
+            assertFalse(restarted.savedEnabled.first())
+            assertEquals(false, scheduled.last())
+            assertTrue(requests.isEmpty())
+
+            restarted.setEnabled(true)
+            runCurrent()
+            assertFalse(marker.exists())
+            assertTrue(restarted.savedEnabled.first())
+
+            restarted.setEnabled(false)
+            runCurrent()
+            assertTrue(marker.isFile)
+            assertFalse(restarted.savedEnabled.first())
+        }
+
+    @Test
+    fun failedOptOutStaysPendingUntilStoredAndThenSurvivesRestart() =
+        runTest {
+            var fail = false
+            val flaky =
+                object : DataStore<Preferences> by store {
+                    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+                        if (fail) throw IOException("Cannot persist consent yet")
+                        return store.updateData(transform)
+                    }
+                }
+            val usage = analytics(flaky)
+            usage.setEnabled(true)
+            runCurrent()
+            fail = true
+            usage.setEnabled(false)
+            runCurrent()
+            assertFalse(usage.enabled.first())
+            assertTrue(usage.savedEnabled.first())
+            fail = false
+            advanceTimeBy(5_000)
+            runCurrent()
+            assertFalse(usage.savedEnabled.first())
+            val restarted = analytics()
+            runCurrent()
+            assertFalse(restarted.enabled.first())
+        }
+
     @Test
     fun startupWithoutConsentClearsAStaleJobAndSkipsTransport() =
         runTest {

@@ -179,7 +179,12 @@ class AdaptiveWindowDeviceTest : InputDeviceTest() {
             }
             val before = compose.activity
             shell("settings put system accelerometer_rotation 0")
-            shell("settings put system user_rotation 1")
+            val targetRotation =
+                when (before.resources.configuration.orientation) {
+                    android.content.res.Configuration.ORIENTATION_LANDSCAPE -> 0
+                    else -> 1
+                }
+            shell("settings put system user_rotation $targetRotation")
             compose.waitUntil(10_000) { compose.activity !== before }
             waitFor(clock)
             assertEquals(

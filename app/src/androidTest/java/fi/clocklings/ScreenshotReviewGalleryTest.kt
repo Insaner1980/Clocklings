@@ -156,14 +156,13 @@ class ScreenshotReviewGalleryTest {
                 }
             }
         }
-        val requestedLanguage = InstrumentationRegistry.getArguments().getString("screenshotLanguage")
+        val requestedLanguages = InstrumentationRegistry.getArguments().getString("screenshotLanguage")?.split(',')
         val requestedScreen = InstrumentationRegistry.getArguments().getString("screenshotScreen")
-        for (value in AppLanguage.entries.filter {
-            requestedLanguage == null || it.tag in
-                requestedLanguage.split(
-                    ',',
-                )
-        }) {
+        require(
+            requestedLanguages == null || requestedLanguages.all { tag -> AppLanguage.entries.any { it.tag == tag } },
+        )
+        require(requestedScreen == null || requestedScreen.split(',').all { it in Screens })
+        for (value in AppLanguage.entries.filter { requestedLanguages == null || it.tag in requestedLanguages }) {
             compose.runOnIdle { language.value = value }
             captureScreens(value, requestedScreen) { destination, companion ->
                 compose.runOnIdle {
@@ -389,7 +388,7 @@ class ScreenshotReviewGalleryTest {
         for (style in HandStyle.entries) {
             compose.runOnIdle { hands.value = style }
             val minutes = if (style == HandStyle.POINTER) (0..59).toList() else (0..55 step 5).toList()
-            for (value in minutes + listOf(650, 715)) {
+            for (value in (minutes + (0 until 720 step 60) + listOf(650, 715)).distinct()) {
                 compose.runOnIdle { time.intValue = value }
                 capture("clock-${style.name}-$value")
             }

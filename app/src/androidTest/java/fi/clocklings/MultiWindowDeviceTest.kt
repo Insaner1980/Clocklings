@@ -14,6 +14,7 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 /** Real system split-screen lifecycle, with only Clocklings-owned tasks. */
+@androidx.test.filters.SdkSuppress(minSdkVersion = 29)
 @RunWith(AndroidJUnit4::class)
 class MultiWindowDeviceTest {
     private val compose = createAndroidComposeRule<MainActivity>()

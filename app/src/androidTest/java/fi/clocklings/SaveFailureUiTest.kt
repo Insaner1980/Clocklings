@@ -130,7 +130,7 @@ class SaveFailureUiTest {
                     onNext = {},
                     onPrevious = {},
                     onReplay = {},
-                    onPick = { retries++ },
+                    onPick = { error("Retry invoked the lesson answer callback") },
                     onSpeak = {},
                     onRetrySave = { retries++ },
                 )
@@ -180,11 +180,15 @@ class SaveFailureUiTest {
             assertPreviousAction(context.getString(R.string.lesson_prev), label)
         }
         val before = retries
+        val retryLayouts = mutableListOf<TextLayoutResult>()
         compose
             .onNodeWithText(label)
             .scrollToIfScrollable()
             .assertIsDisplayed()
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(retryLayouts) }
             .performClick()
+        assertTrue("Retry text has a layout", retryLayouts.isNotEmpty())
+        assertReadableText(retryLayouts, label)
         compose.runOnIdle { assertEquals(before + 1, retries) }
     }
 

@@ -171,7 +171,7 @@ def seated_body(fur,kind):
 
 def panel(name,points,color,thick=8,bevel=3):
     n=len(points);vs=[point(x,y,d+k) for k in (0,thick) for x,y,d in points]
-    fs=[tuple(range(n)),tuple(reversed(range(n,2*n)))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+    fs=[tuple(reversed(range(n))),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
     return mesh(name,vs,fs,color,bevel=bevel/UNIT)
 
 
@@ -872,6 +872,7 @@ def boots():
 
 CATS={"cat-head-sailor-hat":sailor,"cat-extra-yarn":yarn,"cat-model-detective":detective,"cat-model-boots":boots}
 if __name__=="__main__":
-    for item in sys.argv[sys.argv.index("--")+1:] or CATS:
+    items = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    for item in items or CATS:
         CATS[item]()
         save_render(item)

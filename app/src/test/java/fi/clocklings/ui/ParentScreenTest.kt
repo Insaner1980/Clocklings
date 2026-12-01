@@ -129,7 +129,7 @@ class ParentScreenTest {
             .assertIsEnabled()
             .performClick()
         assertEquals(1, purchases)
-        compose.runOnIdle { state.value = PurchaseUiState(fullAccess = true, status = PurchaseStatus.RESTORED) }
+        compose.runOnIdle { state.value = state.value.copy(fullAccess = true, status = PurchaseStatus.RESTORED) }
         compose.onNodeWithText("Buy once — 4,50 €").assertDoesNotExist()
         compose.onNodeWithText("Full version restored.").assertExists()
     }

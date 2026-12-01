@@ -1,7 +1,6 @@
 """Build an editable car and render layers on the existing 240 x 300 app grid.
 
-& $env:CLOCKLINGS_3D_EDITOR --background --factory-startup --threads 8 --python-exit-code 1
-        --python tools/artwork/render_car_layers.py -- --rebuild --preview
+& $env:CLOCKLINGS_3D_EDITOR --background --factory-startup --threads 8 --python-exit-code 1 --python tools/artwork/render_car_layers.py -- --rebuild --preview
 Omit --preview for the four app atlases. Omit --rebuild to render the edited .blend.
 """
 

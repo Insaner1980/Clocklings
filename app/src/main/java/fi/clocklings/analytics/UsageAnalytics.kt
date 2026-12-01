@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.flowOf
 interface UsageAnalytics {
     val available: Boolean
     val enabled: Flow<Boolean>
+    val savedEnabled: Flow<Boolean> get() = enabled
 
     @MainThread
     fun setEnabled(enabled: Boolean)

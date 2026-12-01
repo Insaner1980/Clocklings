@@ -42,6 +42,18 @@ plugins {
     alias(libs.plugins.sonarqube)
 }
 
+subprojects {
+    // AGP resolves lint on a separate classpath from the buildscript.
+    configurations.matching { it.name == "androidLintTool" }.configureEach {
+        resolutionStrategy.force(
+            libs.guava.get().toString(),
+            libs.commons.lang3.get().toString(),
+            libs.apache.httpclient.get().toString(),
+            libs.bouncycastle.bcpkix.get().toString(),
+        )
+    }
+}
+
 val sonarProjectProperties =
     java.util.Properties().apply {
         rootProject.file("sonar-project.properties").inputStream().use(::load)

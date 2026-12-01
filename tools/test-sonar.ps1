@@ -88,7 +88,12 @@ try {
                     throw 'Success was not reported to the console'
                 }
             } else {
-                if ($process.ExitCode -ne 2 -or $console -notmatch 'ERROR: SONAR_') {
+                $expectedError = @{
+                    failure = 'SONAR_ANALYSIS_FAILED'
+                    timeout = 'SONAR_ANALYSIS_TIMEOUT'
+                    'missing-receipt' = 'SONAR_UPLOAD_RECEIPT_MISSING'
+                }[$mode]
+                if ($process.ExitCode -ne 2 -or $console -notmatch "ERROR: $expectedError") {
                     throw "$mode did not report a visible failure with exit code 2"
                 }
                 if ($console -match 'SONAR_ANALYSIS_UPLOAD_COMPLETED') { throw "$mode claimed success" }

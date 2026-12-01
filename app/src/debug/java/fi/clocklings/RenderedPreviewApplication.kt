@@ -36,7 +36,15 @@ internal suspend fun initializeRenderedPreview(
     preferences: SharedPreferences,
 ) {
     if (preferences.getBoolean("initialized", false)) return
-    repository.updateProgress { it.copy(stars = List(Lessons.levelLessons.size) { PREVIEW_STARS_PER_LEVEL }) }
+    repository.updateProgress { progress ->
+        if (progress.stars.any { it != 0 }) {
+            progress
+        } else {
+            progress.copy(
+                stars = List(Lessons.levelLessons.size) { PREVIEW_STARS_PER_LEVEL },
+            )
+        }
+    }
     repository.updateSettings { it.copy(personalization = it.personalization.copy(companion = CompanionKind.ROBOT)) }
     preferences.edit { putBoolean("initialized", true) }
 }

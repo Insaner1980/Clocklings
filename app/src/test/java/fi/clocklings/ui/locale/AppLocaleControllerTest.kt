@@ -238,6 +238,43 @@ class AppLocaleControllerTest {
             assertEquals(1, platform.writes)
         }
 
+    @get:Rule val files = org.junit.rules.TemporaryFolder()
+
+    @Test
+    fun unwritableMarkerStillClearsLegacyLanguage() =
+        runTest(main.dispatcher) {
+            val repository = ProgressRepository(FailingPreferencesStore())
+            repository.setLegacyLanguage("fi")
+            val platform = FakeLocalePlatform(true, AppLanguage.SWEDISH)
+            val marker = java.io.File(files.root, "missing/handoff")
+            val controller = AppLocaleController(repository, platform, marker, ioDispatcher = main.dispatcher)
+            advanceUntilIdle()
+            assertFalse(controller.selection.value.failed)
+            assertEquals(AppLanguage.SWEDISH, controller.selection.value.choice)
+            assertNull(repository.legacyLanguage.first())
+        }
+
+    @Test
+    fun platformDefaultSurvivesRestartWhenEarlierLegacyCleanupFailed() =
+        runTest(main.dispatcher) {
+            val store = FailingPreferencesStore()
+            val repository = ProgressRepository(store)
+            repository.setLegacyLanguage("fi")
+            val platform = FakeLocalePlatform(true, AppLanguage.FINNISH)
+            store.fail = true
+            val marker = java.io.File(files.root, "handoff")
+            val first = AppLocaleController(repository, platform, marker, ioDispatcher = main.dispatcher)
+            first.selection.first { it.failed }
+            assertTrue(marker.isFile)
+            platform.choice = null
+            store.fail = false
+            val restarted = AppLocaleController(repository, platform, marker, ioDispatcher = main.dispatcher)
+            restarted.selection.first { it.ready && !it.pending }
+            assertNull(restarted.selection.value.choice)
+            assertNull(repository.legacyLanguage.first())
+            assertEquals(0, platform.writes)
+        }
+
     @Test
     fun deviceChoiceSurvivesRestartAfterFailedLegacyCleanup() =
         runTest(main.dispatcher) {

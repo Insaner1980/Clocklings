@@ -41,8 +41,8 @@ class NavigationStateTest {
             )
         val restoration = StateRestorationTester(compose)
         lateinit var stack: MutableList<NavKey>
-        restoration.setContent { stack = rememberNavBackStack(ScreenSavedState, *expected.toTypedArray()) }
-        compose.runOnIdle { assertEquals(expected, stack.toList()) }
+        restoration.setContent { stack = rememberNavBackStack(ScreenSavedState, Screen.Home) }
+        compose.runOnIdle { stack.addAll(expected.drop(1)) }
 
         restoration.emulateSavedInstanceStateRestore()
 

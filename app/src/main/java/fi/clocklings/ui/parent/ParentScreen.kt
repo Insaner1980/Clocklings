@@ -73,12 +73,13 @@ fun ParentScreen(
 @Composable
 private fun UsageSharing(usage: UsageAnalytics) {
     val enabled by usage.enabled.collectAsStateWithLifecycle(initialValue = null)
+    val savedEnabled by usage.savedEnabled.collectAsStateWithLifecycle(initialValue = null)
     SettingsCard {
         SettingsSwitch(
             text = stringResource(R.string.usage_sharing_title),
             supporting = stringResource(R.string.usage_sharing_description),
-            checked = enabled == true,
-            enabled = enabled != null,
+            checked = savedEnabled == true,
+            enabled = savedEnabled != null && savedEnabled == enabled,
             onChange = usage::setEnabled,
         )
     }

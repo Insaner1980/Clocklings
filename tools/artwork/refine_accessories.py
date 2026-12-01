@@ -282,7 +282,6 @@ def refine(kind):
     scene.cycles.samples=64
     if kind=='robot':importlib.import_module('render_robot_accessories').preview(CHANGED[kind][0])
     else:art.preview(scene,CHANGED[kind][0])
-    bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art/models'/f'{kind}_accessories.blend'),compress=True)
     print('REFINED',kind,len(CHANGED[kind]),flush=True)
 

@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -25,6 +26,7 @@ class LocalPurchases(
     private var foreground = false
     private var purchaseInProgress = false
     private var pendingUpdate: PurchaseUpdate? = null
+    private var pendingToken: String? = null
     private var cycle: Job? = null
     private var price: String? = null
     private val initialized =
@@ -67,7 +69,11 @@ class LocalPurchases(
         purchaseInProgress = false
         val update = pendingUpdate
         pendingUpdate = null
-        if (update == null) refresh() else handleUpdate(update.result)
+        if (update == null) {
+            requestRefresh(restoring = false, expectedToken = pendingToken)
+        } else {
+            handleUpdate(update.result)
+        }
     }
 
     override fun onBackground() {
@@ -99,8 +105,10 @@ class LocalPurchases(
         restoring: Boolean,
         expectedToken: String? = null,
         cancelled: Boolean = false,
+        checkoutFailed: Boolean = false,
     ) {
         cycle?.cancel()
+        pendingToken = expectedToken
         cycle =
             scope.launch {
                 initialized.join()
@@ -113,9 +121,10 @@ class LocalPurchases(
                         if (!foreground) return@launch
                         delay(wait)
                     }
-                    val status = lock.withLock { refreshStore(restoring, expectedToken, cancelled) }
+                    val status = lock.withLock { refreshStore(restoring, expectedToken, cancelled, checkoutFailed) }
                     if (status !in RETRY_STATUSES) break
                 }
+                if (isActive) pendingToken = null
             }
     }
 
@@ -123,6 +132,7 @@ class LocalPurchases(
         restoring: Boolean,
         expectedToken: String?,
         cancelled: Boolean,
+        checkoutFailed: Boolean,
     ): PurchaseStatus {
         publish(if (cancelled) PurchaseStatus.CANCELLED else PurchaseStatus.VERIFYING, busy = true)
         val status =
@@ -148,6 +158,8 @@ class LocalPurchases(
         val visibleStatus =
             if (cancelled && status !in RETRY_STATUSES && status != PurchaseStatus.PENDING) {
                 PurchaseStatus.CANCELLED
+            } else if (checkoutFailed && status == PurchaseStatus.READY) {
+                PurchaseStatus.FAILED
             } else {
                 status
             }
@@ -180,7 +192,7 @@ class LocalPurchases(
         when (reason) {
             StoreFailure.CANCELLED -> requestRefresh(restoring = false, cancelled = true)
             StoreFailure.ALREADY_OWNED -> restore()
-            else -> requestRefresh(restoring = false)
+            else -> requestRefresh(restoring = false, checkoutFailed = true)
         }
     }
 

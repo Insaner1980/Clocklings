@@ -329,7 +329,6 @@
     <string name="task_outcome_first_try">Aufgabe %1$d. Beim ersten Versuch richtig</string>
     <string name="task_outcome_with_hint">Aufgabe %1$d. Nach einem Tipp richtig</string>
     <string name="task_outcome_shown">Aufgabe %1$d. Die Lösung wurde angezeigt</string>
-    <string name="item_star_need">%1$d</string>
     <plurals name="item_star_need_description">
         <item quantity="one">Benötigt %1$d Stern</item>
         <item quantity="other">Benötigt %1$d Sterne</item>

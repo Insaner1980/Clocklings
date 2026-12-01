@@ -132,6 +132,7 @@ internal fun HomeStage(
                 onOpen,
                 Modifier
                     .align(Alignment.BottomStart)
+                    .offset(y = stage.contentTop + contentHeight - maxHeight)
                     .padding(SkDimens.StageInset)
                     .widthIn(max = maxWidth * (1 - RIGHT_COLUMN_SHARE))
                     .onSizeChanged { wardrobeHeight = with(density) { it.height.toDp() } },

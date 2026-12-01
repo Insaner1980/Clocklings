@@ -44,6 +44,27 @@ abstract class InputDeviceTest {
 
     @get:Rule val rules: RuleChain = RuleChain.outerRule(EnglishLocaleRule()).around(compose)
 
+    protected fun controlKey(
+        code: Int,
+        shift: Boolean = false,
+    ) {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            val modifiers = if (shift) "113 59" else "113"
+            android.os.ParcelFileDescriptor
+                .AutoCloseInputStream(
+                    instrumentation.uiAutomation.executeShellCommand("input keycombination $modifiers $code"),
+                ).use { it.readBytes() }
+            compose.waitForIdle()
+            return
+        }
+        val meta = KeyEvent.META_CTRL_ON or if (shift) KeyEvent.META_SHIFT_ON else 0
+        val time = android.os.SystemClock.uptimeMillis()
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            instrumentation.sendKeySync(KeyEvent(time, android.os.SystemClock.uptimeMillis(), action, code, 0, meta))
+        }
+        compose.waitForIdle()
+    }
+
     protected open fun initialProgress() = Progress()
 
     @Before

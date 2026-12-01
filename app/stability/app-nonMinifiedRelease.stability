@@ -758,6 +758,13 @@ private fun fi.clocklings.ui.companion.rememberItemGridLayout(items: kotlin.coll
     - width: STABLE (marked @Stable or @Immutable)
 
 @Composable
+internal fun fi.clocklings.ui.companion.rememberNameEditor(name: kotlin.String): androidx.compose.foundation.text.input.TextFieldState
+  skippable: false
+  restartable: false
+  params:
+    - name: STABLE (String is immutable)
+
+@Composable
 internal fun fi.clocklings.ui.companion.rememberNameSave(kind: fi.clocklings.domain.CompanionKind, editor: androidx.compose.foundation.text.input.TextFieldState): kotlin.Function0<kotlin.Unit>?
   skippable: false
   restartable: false
@@ -1407,13 +1414,14 @@ public fun fi.clocklings.ui.components.SpeechBubble(text: kotlin.String, modifie
     - color: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun fi.clocklings.ui.components.SpeechBubbleBox(modifier: androidx.compose.ui.Modifier, tail: fi.clocklings.ui.components.BubbleTail, color: androidx.compose.ui.graphics.Color, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+public fun fi.clocklings.ui.components.SpeechBubbleBox(modifier: androidx.compose.ui.Modifier, tail: fi.clocklings.ui.components.BubbleTail, color: androidx.compose.ui.graphics.Color, avatarWidth: androidx.compose.ui.unit.Dp, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
     - tail: STABLE (class with no mutable properties)
     - color: STABLE (marked @Stable or @Immutable)
+    - avatarWidth: STABLE (marked @Stable or @Immutable)
     - content: STABLE (composable function type)
 
 @Composable

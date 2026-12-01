@@ -337,5 +337,6 @@ def carrot():
 
 BUNNIES={"bunny-head-top-hat":hat,"bunny-model-carrot-car":carrot,"bunny-model-moon":moon,"bunny-model-strawberry":strawberry}
 if __name__=="__main__":
-    for item in sys.argv[sys.argv.index("--")+1:] or BUNNIES:
+    items = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    for item in items or BUNNIES:
         BUNNIES[item]();save_render(item)

@@ -96,7 +96,8 @@ def build():
         for j in range(9):
             x=220+j*80
             stroke("Ladder truss diagonal",[(x+offset,low(x),d),(x+32+offset,high(x+32),d)],8.2,SILVER)
-            stroke("Ladder rung",[(x,low(x),104),(x+38,low(x)-5,49)],6.4,SILVER)
+            if offset == 0:
+                stroke("Ladder rung",[(x,low(x),104),(x+38,low(x)-5,49)],6.4,SILVER)
         stroke("Ladder foot rail",[(193+offset,551,d),(507+offset,487,d),(877+offset,411,d)],11,SILVER)
         stroke("Ladder top rail",[(182+offset,542,d),(211+offset,480,d),(252+offset,467,d),(892+offset,323,d)],11,SILVER)
     solid("Basket levelling knuckle",[(873,351),(895,335),(921,338),(938,352),(956,367),

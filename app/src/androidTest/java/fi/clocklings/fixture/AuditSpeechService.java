@@ -65,6 +65,7 @@ public final class AuditSpeechService extends TextToSpeechService {
             } finally {
                 pending = null;
                 callback.error();
+                callback.done();
             }
         } else {
             callback.start(16000, AudioFormat.ENCODING_PCM_16BIT, 1);

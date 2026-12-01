@@ -12,13 +12,20 @@ if (-not $ResourceRoot) { $ResourceRoot = Join-Path $PSScriptRoot '../app/src/ma
 function Get-FormatSignature([System.Xml.XmlElement]$Node) {
     if ($Node.GetAttribute('formatted') -eq 'false') { return '' }
     # Java Formatter conversions; %% and %n consume no argument. Require positional arguments.
-    $pattern = '%(?:(?<index>\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?(?<type>[tT][HIklMSLNpzZsQBbhAaCYyjmdeRTrDFc]|[bBhHsScCdoxXeEfgGaA%n])'
+    $pattern = '%(?:(?<index>\d+)\$)?(?<flags>[-#+ 0,(<]*)(?<width>\d*)(?:\.\d+)?(?<type>[tT][HIklMSLNpzZsQBbhAaCYyjmdeRTrDFc]|[bBhHsScCdoxXeEfgGaA%n])'
     if ([regex]::Replace($Node.InnerText, $pattern, '').Contains('%')) {
         throw "Malformed formatter token in $($Node.InnerText)"
     }
     $tokens = [System.Collections.Generic.List[string]]::new()
     foreach ($match in [regex]::Matches($Node.InnerText, $pattern)) {
         $type = $match.Groups['type'].Value
+        $flags = $match.Groups['flags'].Value
+        $width = $match.Groups['width'].Value
+        if (($flags -match '[-0]' -and !$width) -or $flags -match '(.).*\1' -or
+            ($flags.Contains('-') -and $flags.Contains('0')) -or
+            ($flags.Contains('+') -and $flags.Contains(' '))) {
+            throw "Invalid formatter flags or missing width in $($match.Value)"
+        }
         if ($type -in @('%', 'n')) { continue }
         if (-not $match.Groups['index'].Success -or $match.Value.Contains('<')) {
             throw "Non-positional placeholder in $($Node.OuterXml)"
@@ -42,7 +49,8 @@ function Read-TextResources([string]$Directory, [System.Collections.Generic.List
             if ($type -notin @('string', 'plurals', 'string-array')) { continue }
             $key = $node.GetAttribute('name')
             if ([string]::IsNullOrWhiteSpace($key)) { throw "Unnamed text resource in $($file.FullName)" }
-            if ($result.ContainsKey($key)) {
+            $identity = "$type/$key"
+            if ($result.ContainsKey($identity)) {
                 $Problems.Add("DUPLICATE $Directory/$key")
                 continue
             }
@@ -64,7 +72,8 @@ function Read-TextResources([string]$Directory, [System.Collections.Generic.List
             if ($type -eq 'plurals' -and -not $signatures.ContainsKey('other')) {
                 $Problems.Add("PLURAL_OTHER $Directory/$key")
             }
-            $result[$key] = [PSCustomObject]@{
+            $result[$identity] = [PSCustomObject]@{
+                Name = $key
                 Type = $type
                 Signatures = $signatures
                 Count = $items.Count
@@ -81,7 +90,7 @@ function Test-ResourceParity([string]$Root) {
     if ($base.Count -eq 0) { throw "No base text resources in $Root/values" }
     # Brand and the app-specific public RSA key are not translated UI copy.
     # Keep this explicit: new strings still require translations by default.
-    $exceptions = @('app_name', 'play_billing_public_key')
+    $exceptions = @('string/app_name', 'string/play_billing_public_key')
     foreach ($key in $base.Keys) {
         if ($base[$key].NonTranslatable -and $key -notin $exceptions) {
             $problems.Add("UNREVIEWED_EXCEPTION values/$key")
@@ -89,14 +98,19 @@ function Test-ResourceParity([string]$Root) {
     }
     foreach ($language in @('fi', 'sv', 'de', 'fr', 'es', 'pt-rBR')) {
         $translated = Read-TextResources (Join-Path $Root "values-$language") $problems
-        foreach ($key in $base.Keys | Sort-Object) {
-            $source = $base[$key]
-            if ($source.NonTranslatable -and $key -in $exceptions) {
-                if ($translated.ContainsKey($key)) { $problems.Add("TRANSLATED_EXCEPTION $language/$key") }
+        foreach ($identity in $base.Keys | Sort-Object) {
+            $source = $base[$identity]
+            $key = $source.Name
+            if ($source.NonTranslatable -and $identity -in $exceptions) {
+                if ($translated.ContainsKey($identity)) { $problems.Add("TRANSLATED_EXCEPTION $language/$key") }
                 continue
             }
-            if (-not $translated.ContainsKey($key)) { $problems.Add("MISSING $language/$key"); continue }
-            $target = $translated[$key]
+            if (-not $translated.ContainsKey($identity)) {
+                $issue = if (@($translated.Values | ForEach-Object { $_.Name }) -contains $key) { 'TYPE' } else { 'MISSING' }
+                $problems.Add("$issue $language/$key")
+                continue
+            }
+            $target = $translated[$identity]
             if ($target.NonTranslatable) { $problems.Add("TRANSLATABLE $language/$key") }
             if ($source.Type -ne $target.Type) { $problems.Add("TYPE $language/$key"); continue }
             if ($source.Type -eq 'string-array' -and $source.Count -ne $target.Count) {
@@ -134,6 +148,7 @@ function Invoke-SelfTest {
   <string name="label">Time %1$s: %2$d</string>
   <string name="repeat">%1$s %1$s %%</string>
   <string name="required">Required</string>
+  <string name="count">Count</string>
   <plurals name="count"><item quantity="one">%1$d minute</item><item quantity="other">%1$d minutes</item></plurals>
   <string-array name="praise"><item>Good</item><item>%1$s</item></string-array>
 </resources>
@@ -148,6 +163,7 @@ function Invoke-SelfTest {
         if ($errors.Count) { throw "Valid fixture failed: $($errors -join '; ')" }
         $cases = @(
             @{ Name = 'missing key'; Text = $valid.Replace('<string name="required">Required</string>', ''); Error = 'MISSING fi/required' },
+            @{ Name = 'missing format width'; Text = $valid.Replace('%1$s', '%1$-s'); Error = 'FORMAT' },
             @{ Name = 'argument type'; Text = $valid.Replace('Time %1$s: %2$d', 'Time %1$s: %2$s'); Error = 'PLACEHOLDER fi/label/' },
             @{ Name = 'argument multiplicity'; Text = $valid.Replace('%1$s %1$s %%', '%1$s %%'); Error = 'PLACEHOLDER fi/repeat/' },
             @{ Name = 'malformed extra argument'; Text = $valid.Replace('%1$s %1$s %%', '%1$s %1$s %% %2$q'); Error = 'FORMAT' },

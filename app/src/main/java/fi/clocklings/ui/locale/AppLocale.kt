@@ -154,5 +154,11 @@ private fun localeViewModelFactory(
     repository: ProgressRepository,
     context: Context,
 ) = viewModelFactory {
-    initializer { AppLocaleController(repository, AndroidAppLocalePlatform(context.applicationContext)) }
+    initializer {
+        AppLocaleController(
+            repository,
+            AndroidAppLocalePlatform(context.applicationContext),
+            java.io.File(context.noBackupFilesDir, "language_handoff"),
+        )
+    }
 }

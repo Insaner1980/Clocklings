@@ -102,8 +102,9 @@ function Test-SonarTokenConfigured {
         return $true
     }
 
+    $gradleDirectory = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $env:USERPROFILE ".gradle" }
     foreach ($path in @(
-        (Join-Path $env:USERPROFILE ".gradle\gradle.properties"),
+        (Join-Path $gradleDirectory "gradle.properties"),
         (Join-Path $RepoRoot "gradle.properties")
     )) {
         if (

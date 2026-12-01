@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -38,30 +39,52 @@ internal fun createUsageAnalytics(context: Context): UsageAnalytics {
         return UsageAnalytics.Disabled
     }
     val dispatcher = Dispatchers.Main.immediate
+    val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    var retry: Job? = null
     return WeeklyUsageAnalytics(
         store = context.usageDataStore,
-        scope = CoroutineScope(SupervisorJob() + dispatcher),
+        revocationMarker = java.io.File(context.noBackupFilesDir, "weekly_usage_revoked"),
+        scope = scope,
         dispatcher = dispatcher,
-        schedule = { enabled -> scheduleUpload(context, enabled) },
+        schedule = { enabled ->
+            retry?.cancel()
+            if (!scheduleUpload(context, enabled) && enabled) {
+                retry =
+                    scope.launch {
+                        do {
+                            delay(TimeUnit.MINUTES.toMillis(1))
+                        } while (!scheduleUpload(context, true))
+                    }
+            }
+        },
     )
 }
 
 private fun scheduleUpload(
     context: Context,
     enabled: Boolean,
-) {
-    val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
-    if (!enabled) {
-        scheduler.cancel(UPLOAD_JOB_ID)
-    } else if (scheduler.getPendingJob(UPLOAD_JOB_ID) == null) {
-        val info =
-            JobInfo
-                .Builder(UPLOAD_JOB_ID, ComponentName(context, UsageUploadService::class.java))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPersisted(true)
-                .setPeriodic(TimeUnit.DAYS.toMillis(1))
-                .build()
-        scheduler.schedule(info)
+): Boolean {
+    val scheduler = context.getSystemService(JobScheduler::class.java) ?: return false
+    return when {
+        !enabled -> {
+            scheduler.cancel(UPLOAD_JOB_ID)
+            true
+        }
+
+        scheduler.getPendingJob(UPLOAD_JOB_ID) != null -> {
+            true
+        }
+
+        else -> {
+            val info =
+                JobInfo
+                    .Builder(UPLOAD_JOB_ID, ComponentName(context, UsageUploadService::class.java))
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setPersisted(true)
+                    .setPeriodic(TimeUnit.DAYS.toMillis(1))
+                    .build()
+            scheduler.schedule(info) == JobScheduler.RESULT_SUCCESS
+        }
     }
 }
 

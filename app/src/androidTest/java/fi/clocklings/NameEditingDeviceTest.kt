@@ -2,9 +2,7 @@ package fi.clocklings
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.os.ParcelFileDescriptor
 import android.view.KeyEvent
-import android.view.WindowInsets
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -17,6 +15,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import fi.clocklings.domain.CompanionKind
@@ -41,7 +41,7 @@ class NameEditingDeviceTest : InputDeviceTest() {
     fun realClipboardCutCopyAndUndoRedoStayInsideTheNameField() {
         click(action("Outfits"))
         val field = compose.onNode(hasSetTextAction())
-        field.scrollToIfScrollable().performTouchInput { click() }
+        field.scrollToIfScrollable().performClick()
         compose.waitUntil(5_000) { imeVisible() }
         waitForImeLayout(field)
         val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
@@ -80,7 +80,7 @@ class NameEditingDeviceTest : InputDeviceTest() {
             waitForNameField("CutCopy")
         } finally {
             instrumentation.runOnMainSync {
-                previous?.let(clipboard::setPrimaryClip) ?: clipboard.clearPrimaryClip()
+                restoreClipboard(clipboard, previous)
             }
         }
     }
@@ -128,28 +128,19 @@ class NameEditingDeviceTest : InputDeviceTest() {
         compose.waitForIdle()
     }
 
-    private fun controlKey(
-        code: Int,
-        shift: Boolean = false,
-    ) {
-        val modifiers =
-            if (shift) {
-                "${KeyEvent.KEYCODE_CTRL_LEFT} ${KeyEvent.KEYCODE_SHIFT_LEFT}"
-            } else {
-                "${KeyEvent.KEYCODE_CTRL_LEFT}"
-            }
-        val command = "input keycombination $modifiers $code"
-        ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use {
-            it.readBytes()
-        }
-        compose.waitForIdle()
-    }
-
     private fun imeVisible(): Boolean {
         var visible = false
         instrumentation.runOnMainSync {
-            visible = compose.activity.window.decorView.rootWindowInsets
-                ?.isVisible(WindowInsets.Type.ime()) == true
+            val decor = compose.activity.window.decorView
+            visible =
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    decor.rootWindowInsets?.isVisible(
+                        android.view.WindowInsets.Type
+                            .ime(),
+                    ) == true
+                } else {
+                    ViewCompat.getRootWindowInsets(decor)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+                }
         }
         return visible
     }

@@ -182,6 +182,39 @@ class LocalPurchasesTest {
             assertEquals(PurchaseStatus.FAILED, service.state.value.status)
             assertFalse(service.state.value.fullAccess)
             assertTrue(gateway.acknowledged.isEmpty())
+
+            advanceTimeBy(72_000)
+            runCurrent()
+            assertFalse(service.state.value.fullAccess)
+            service.restore()
+            runCurrent()
+            assertEquals(PurchaseStatus.RESTORED, service.state.value.status)
+            assertEquals(listOf("other-token"), gateway.acknowledged)
+        }
+
+    @Test fun explicitRestoreOrRetryAcceptsVerifiedOwnershipAfterInterruptedCallback() =
+        runTest {
+            for (restoring in listOf(true, false)) {
+                val service = beginPausedPurchase()
+                gateway.update(StoreResult.Success(listOf(SignedPurchases.purchase(token = "callback"))))
+                runCurrent()
+                gateway.owned = StoreResult.Success(emptyList())
+                service.onForeground()
+                runCurrent()
+                service.onBackground()
+                service.onForeground()
+                runCurrent()
+                assertFalse(service.state.value.canPurchase)
+                assertFalse(service.state.value.fullAccess)
+                gateway.owned = StoreResult.Success(listOf(SignedPurchases.purchase(token = "replacement")))
+                if (restoring) service.restore() else service.refresh()
+                runCurrent()
+                assertTrue(service.state.value.fullAccess)
+                val expected = if (restoring) PurchaseStatus.RESTORED else PurchaseStatus.OWNED
+                assertEquals(expected, service.state.value.status)
+                service.onBackground()
+                gateway.owned = StoreResult.Success(emptyList())
+            }
         }
 
     @Test fun purchaseCompletingWhilePausedIsVerifiedAndAcknowledgedAfterResume() =
@@ -242,6 +275,21 @@ class LocalPurchasesTest {
             assertEquals(PurchaseStatus.CANCELLED, service.state.value.status)
             assertFalse(service.state.value.busy)
             assertFalse(service.state.value.fullAccess)
+        }
+
+    @Test fun checkoutFailureRemainsVisibleAfterAnEmptySuccessfulQuery() =
+        runTest {
+            val service = service()
+            service.onForeground()
+            runCurrent()
+            gateway.launchResult = StoreResult.Failure(StoreFailure.ERROR)
+            service.buy(Activity())
+            runCurrent()
+            assertEquals(PurchaseStatus.FAILED, service.state.value.status)
+            assertFalse(service.state.value.fullAccess)
+            service.refresh()
+            runCurrent()
+            assertTrue(service.state.value.canPurchase)
         }
 
     @Test fun alreadyOwnedLaunchRestoresInsteadOfConsumingOrChargingAgain() =

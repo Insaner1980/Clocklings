@@ -153,8 +153,9 @@ class AnswerRoomCostTest {
         }
         val ranked = AnswerRooms.estimatesMade
         assertTrue("START ranked part of the answers, $ranked of $allAnswers", ranked in 1 until allAnswers)
+        compose.runOnUiThread { state.value = run }
         compose.mainClock.autoAdvance = true
-        settle { state.value = run }
+        compose.waitForIdle()
         assertEquals("every answer ranked exactly once", allAnswers, AnswerRooms.estimatesMade)
         assertTrue("${rows.composed} rows", rows.composed <= ROOM_CANDIDATES + run.options.size)
         val early = clockWidth()
