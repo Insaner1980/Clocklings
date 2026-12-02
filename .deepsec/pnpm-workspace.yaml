@@ -11,6 +11,7 @@ overrides:
   '@openai/codex': 0.170.0
   '@modelcontextprotocol/sdk': 1.32.2
   body-parser: 2.4.0
+  cross-spawn@7: 7.1.2
   'deepsec@2.3.16>tar': 8.0.4
   fast-uri: 3.1.9
   hono: 4.13.20
