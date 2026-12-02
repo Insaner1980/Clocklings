@@ -24,7 +24,8 @@ Compose:
     # Existing app-wide services and the shared confetti overlay are provided at the app root.
     # LocalAnswerRowCounter is a test-only observer across answer-row subcompositions; it holds no UI state.
     # LocalClockTime lets deterministic previews and tests share one clock across navigation.
-    allowedCompositionLocals: ['LocalAppViewModel', 'LocalConfetti', 'LocalPersonalization', 'LocalCompanionOutfit', 'LocalSharedTransitionScope', 'LocalAppLanguage', 'LocalAppLocale', 'LocalAnswerRowCounter', 'LocalClockTime']
+    # LocalReduceMotion shares one system animator-scale observer across the themed UI.
+    allowedCompositionLocals: ['LocalAppViewModel', 'LocalConfetti', 'LocalPersonalization', 'LocalCompanionOutfit', 'LocalSharedTransitionScope', 'LocalAppLanguage', 'LocalAppLocale', 'LocalAnswerRowCounter', 'LocalClockTime', 'LocalReduceMotion']
   CompositionLocalNaming:
     active: true
   ContentEmitterReturningValues:

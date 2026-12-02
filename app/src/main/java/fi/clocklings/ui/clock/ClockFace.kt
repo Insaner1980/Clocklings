@@ -212,7 +212,7 @@ private fun ClockDial(
             under.forEach { drawMark(it, textMeasurer, styles) }
             drawTicks()
             drawNumbers(textMeasurer, styles)
-            drawHands(raw, highlight, pulse?.value ?: 0f, interactive && !mini, appearance.handsAt(mini))
+            drawHands(raw, highlight, pulse, interactive && !mini, appearance.handsAt(mini))
             drawCoveredNumerals(textMeasurer, styles, raw, showHelp, under)
             if (showHelp && is24) drawCoveredInnerNumerals(textMeasurer, styles, raw)
             drawCircle(SkColors.Ink, S.PIN_RADIUS, Offset(S.CENTER, S.CENTER))
@@ -437,7 +437,9 @@ private fun zoneLabelAlpha(
 }
 
 // Tick positions are in dial coordinates. The canvas applies the viewport scale.
-private class DialTick(minute: Int) {
+private class DialTick(
+    minute: Int,
+) {
     private val big = minute % ClockTime.MINUTES_PER_NUMBER == 0
     private val angle = minute * ClockTime.DEGREES_PER_MINUTE
     val start = S.point(if (big) S.TICK_BIG_INNER else S.TICK_SMALL_INNER, angle)
@@ -546,10 +548,11 @@ private fun DrawScope.drawInnerNumeral(
 private fun DrawScope.drawHands(
     raw: Float,
     highlight: Hand?,
-    pulse: Float,
+    pulseState: State<Float>?,
     knobs: Boolean,
     handStyle: HandStyle,
 ) {
+    val pulse = pulseState?.value ?: 0f
     val hourAlpha = if (highlight == Hand.MINUTE) S.DIMMED_ALPHA else 1f
     val minuteAlpha = if (highlight == Hand.HOUR) S.DIMMED_ALPHA else 1f
     val hourWidth = if (highlight == Hand.HOUR) lerp(S.HOUR_WIDTH, S.HOUR_WIDTH_PULSE, pulse) else S.HOUR_WIDTH

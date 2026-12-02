@@ -25,6 +25,7 @@ class ReduceMotionTest {
         val setting = Settings.Global.ANIMATOR_DURATION_SCALE
         val uri = Settings.Global.getUriFor(setting)
         val consumers = mutableIntStateOf(0)
+
         fun observers() = shadowOf(resolver).getContentObservers(uri).toSet()
 
         Settings.Global.putFloat(resolver, setting, 1f)
