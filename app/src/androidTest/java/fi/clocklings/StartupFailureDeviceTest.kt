@@ -28,6 +28,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -72,6 +73,11 @@ class StartupFailureDeviceTest {
 
     @get:Rule val rules: RuleChain = RuleChain.outerRule(EnglishLocaleRule()).around(files).around(compose)
 
+    @After
+    fun closeStore() {
+        runBlocking { job.cancelAndJoin() }
+    }
+
     @Test
     fun startupReadFallbackDoesNotRewriteCommittedDataAndRecovers() {
         val committed = ProgressRepository(delegate)
@@ -94,7 +100,6 @@ class StartupFailureDeviceTest {
             assertArrayEquals(original, file.readBytes())
         } finally {
             model.viewModelScope.cancel()
-            runBlocking { job.cancelAndJoin() }
         }
     }
 
@@ -118,7 +123,6 @@ class StartupFailureDeviceTest {
             compose.onNodeWithText(best).scrollToIfScrollable().assertIsDisplayed()
         } finally {
             model.viewModelScope.cancel()
-            runBlocking { job.cancelAndJoin() }
         }
     }
 
@@ -153,7 +157,6 @@ class StartupFailureDeviceTest {
             compose.onNodeWithText(retry).assertDoesNotExist()
         } finally {
             controller.viewModelScope.cancel()
-            runBlocking { job.cancelAndJoin() }
         }
     }
 }

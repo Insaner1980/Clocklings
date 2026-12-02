@@ -5,7 +5,7 @@ Run render_transformation_layers.py first. Then run this script with Pillow and 
 import argparse
 from dataclasses import dataclass
 from tempfile import TemporaryDirectory
-from artwork_outputs import publish_together
+from artwork_outputs import publication_lock, publish_together
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from companion_palette import paint_eyes, paints
@@ -88,7 +88,7 @@ def pieces(kind, item, directory):
     frames = {}
     for dye,body in bodies.items():
         native_eyes = directory / f"{item}-eyes-{dye}.png"
-        if dye!="original" and native_lenses:
+        if regions and dye!="original" and native_lenses:
             with Image.open(native_eyes) as lenses:
                 opened = Image.alpha_composite(body,lenses.convert("RGBA"))
         else:
@@ -132,7 +132,8 @@ def pack(directory):
         files = {path: MASTERS / path.name for path in masters.iterdir()}
         files.update({path: ANDROID / path.name for path in android.iterdir()})
         files[regions] = REGIONS
-        publish_together(files)
+        with publication_lock():
+            publish_together(files)
 
 
 def prepare_pack(directory, masters, regions):

@@ -89,6 +89,8 @@ def paint_eyes(kind, image, eye_mask):
         sample_light = value(sample[:, :, :3])
         ink = sample_light < 130 if dark else (sample_light > 135) & (sample_light < 251)
         visible = (sample[:, :, 3] == 255) & ink
+        if not np.any(visible):
+            continue
         for low, high in ((8, 22), (40, 60), (78, 92)):
             lo, hi = np.percentile(sample_light[visible], (low, high), method="nearest")
             band = visible & (sample_light >= lo) & (sample_light <= hi)

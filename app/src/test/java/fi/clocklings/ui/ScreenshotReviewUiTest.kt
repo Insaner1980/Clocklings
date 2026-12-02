@@ -232,9 +232,22 @@ class ScreenshotReviewUiTest {
             compose.onNodeWithTag("choose_companion_DOG").performScrollTo().performClick()
             compose.waitUntil(10_000) { store.writes == 2 }
             compose.runOnIdle { first.complete(Unit) }
+            compose.waitUntil(10_000) {
+                model.settings.value
+                    ?.personalization
+                    ?.companion == CompanionKind.CAT
+            }
             compose.waitForIdle()
             compose.runOnIdle {
                 assertEquals("An old committed selection must not enqueue a new pager selection", 2, store.writes)
+            }
+            // The thumbnail marks the saved choice while the pager previews the pending one.
+            compose.onNodeWithTag("choose_companion_CAT").assertIsSelected()
+            compose
+                .onNode(hasText("Dog") and hasAnyAncestor(hasTestTag("companion_pager")))
+                .performScrollTo()
+                .assertIsDisplayed()
+            compose.runOnIdle {
                 pending.tryReceive().getOrThrow().complete(Unit)
             }
             compose.waitUntil(10_000) {
@@ -242,6 +255,7 @@ class ScreenshotReviewUiTest {
                     ?.personalization
                     ?.companion == CompanionKind.DOG
             }
+            compose.onNodeWithTag("choose_companion_DOG").assertIsSelected()
             compose.runOnIdle { assertEquals(2, store.writes) }
         } finally {
             model.viewModelScope.cancel()
@@ -334,7 +348,12 @@ class ScreenshotReviewUiTest {
                 "en" to listOf("Needs 1 star", "Needs 2 stars"),
                 "fi" to listOf("Tarvitsee 1 tähden", "Tarvitsee 2 tähteä"),
                 "sv" to listOf("Kräver 1 stjärna", "Kräver 2 stjärnor"),
+                "de" to listOf("Benötigt 1 Stern", "Benötigt 2 Sterne"),
+                "fr" to listOf("Nécessite 1 étoile", "Nécessite 2 étoiles"),
+                "es-ES" to listOf("Requiere 1 estrella", "Requiere 2 estrellas"),
+                "pt-BR" to listOf("Precisa de 1 estrela", "Precisa de 2 estrelas"),
             )
+        assertEquals(AppLanguage.entries.map { it.tag }.toSet(), descriptions.keys)
         for ((tag, expected) in descriptions) {
             for (cell in listOf(411 to 1f, 320 to 1f, 411 to 2f, 320 to 2f)) {
                 compose.runOnIdle {
@@ -429,6 +448,14 @@ class ScreenshotReviewUiTest {
             .onAllNodesWithText(text, useUnmergedTree = true)[index]
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val layout = layouts.single()
+        assertTrue("Text height overflows: $text", !layout.didOverflowHeight)
+        for (line in 0 until layout.lineCount) {
+            assertTrue("Ellipsized text: $text", !layout.isLineEllipsized(line))
+            assertTrue(
+                "Clipped line: $text",
+                layout.getLineRight(line) - layout.getLineLeft(line) <= layout.size.width + 1,
+            )
+        }
         for (line in 0 until layout.lineCount - 1) {
             val end = layout.getLineEnd(line)
             assertTrue(

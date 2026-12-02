@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.clocklings.R
 import fi.clocklings.analytics.UsageAnalytics
@@ -74,7 +75,7 @@ fun ParentScreen(
 private fun UsageSharing(usage: UsageAnalytics) {
     val enabled by usage.enabled.collectAsStateWithLifecycle(initialValue = null)
     val savedEnabled by usage.savedEnabled.collectAsStateWithLifecycle(initialValue = null)
-    SettingsCard {
+    SettingsCard(horizontalPadding = 0.dp) {
         SettingsSwitch(
             text = stringResource(R.string.usage_sharing_title),
             supporting = stringResource(R.string.usage_sharing_description),

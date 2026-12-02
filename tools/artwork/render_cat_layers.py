@@ -12,8 +12,9 @@ import bpy
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from reference_finish import render_still, saved_scene_name
 from export_wardrobe import read_layer_pixels
-from reference_finish import configure, fuse, toy_eye, studio
+from reference_finish import scene_materials, configure, fuse, toy_eye, studio
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -257,12 +258,21 @@ def build():
 
 
 def render_layers(scene):
+    from artwork_outputs import staged_atlases
+    with staged_atlases(OUTPUT) as stage:
+        _render_layers(scene, stage)
+
+
+def _render_layers(scene, stage):
     geometry = [o for o in scene.objects if o.get("layer")]
+    materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():
-        shader = next(n for n in bpy.data.materials["Cat fur"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        shader.inputs["Base Color"].default_value = rgba(hex_color)
-        stripe = next(n for n in bpy.data.materials["Cat stripes"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        stripe.inputs["Base Color"].default_value = tuple(v * 0.40 for v in rgba(hex_color)[:3]) + (1,)
+        for material in materials["Cat fur"]:
+            shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            shader.inputs["Base Color"].default_value = rgba(hex_color)
+        for material in materials["Cat stripes"]:
+            stripe = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            stripe.inputs["Base Color"].default_value = tuple(v * 0.40 for v in rgba(hex_color)[:3]) + (1,)
         atlas = np.zeros((776, 1232, 4), dtype=np.float32)
         for group, (rect, origin) in REGIONS.items():
             for obj in geometry:
@@ -272,7 +282,7 @@ def render_layers(scene):
                 obj.hide_render = obj["layer"] != group
             path = SCRATCH / f"{color}_{group}.png"
             scene.render.filepath = str(path)
-            bpy.ops.render.render(write_still=True)
+            render_still(scene)
             rendered = bpy.data.images.load(str(path), check_existing=False)
             pixels = read_layer_pixels(rendered, 720, 900)
             bpy.data.images.remove(rendered)
@@ -287,7 +297,7 @@ def render_layers(scene):
         image = bpy.data.images.new(f"Cat {color}", width=1232, height=776, alpha=True)
         image.colorspace_settings.name = "sRGB"
         image.pixels.foreach_set(atlas[::-1].reshape(-1))
-        image.filepath_raw = str(OUTPUT / f"cat_rendered_{color}.png")
+        image.filepath_raw = str(stage / f"cat_rendered_{color}.png")
         image.file_format = "PNG"
         image.save()
         bpy.data.images.remove(image)
@@ -301,7 +311,7 @@ if __name__ == "__main__":
         if bpy.app.background:
             # Turn the scene-only library into a normal editable startup file.
             bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
-            scene = bpy.data.scenes["Clocklings kitten"]
+            scene = bpy.data.scenes[saved_scene_name(bpy.data.scenes.keys(), "Clocklings kitten")]
             bpy.context.window.scene = scene
             for other in list(bpy.data.scenes):
                 if other != scene and not other.objects:
@@ -310,11 +320,11 @@ if __name__ == "__main__":
             bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE))
     else:
         bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
-        scene = bpy.data.scenes["Clocklings kitten"]
+        scene = bpy.data.scenes[saved_scene_name(bpy.data.scenes.keys(), "Clocklings kitten")]
         bpy.context.window.scene = scene
         configure(scene)
     if "--preview" in sys.argv:
         scene.render.filepath = str(SCRATCH / "preview.png")
-        bpy.ops.render.render(write_still=True)
+        render_still(scene)
     else:
         render_layers(scene)

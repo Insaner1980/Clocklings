@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -50,7 +51,8 @@ import java.io.IOException
 class RetryActivityRecreationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val environment = LocaleTestEnvironment()
-    private val repository = ProgressRepository(RejectedNameStore())
+    private val store = RejectedNameStore()
+    private val repository = ProgressRepository(store)
     private val observations = mutableListOf<String>()
 
     @Test
@@ -80,6 +82,17 @@ class RetryActivityRecreationTest {
                 compose.waitUntil(10_000) { compose.activity !== before }
                 render()
                 observe("after-$tag-replacement", "DraftTwo")
+            }
+            store.reject = false
+            val resources = compose.activity.resources
+            compose.onNodeWithText(resources.getString(R.string.settings_retry)).scrollToIfScrollable().performClick()
+            compose.waitUntil(5_000) {
+                runBlocking { repository.progress.first().nameFor(CompanionKind.CAT) } == "DraftTwo" &&
+                    compose
+                        .onAllNodesWithText(
+                            resources.getString(R.string.settings_save_error),
+                        ).fetchSemanticsNodes()
+                        .isEmpty()
             }
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             File(checkNotNull(context.getExternalFilesDir(null)), "edge-retry-recreation.txt")
@@ -187,6 +200,10 @@ class RetryActivityRecreationTest {
 private class RejectedNameStore : DataStore<Preferences> {
     override val data = MutableStateFlow(emptyPreferences())
 
-    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
-        throw IOException("Synthetic name write failure")
+    @Volatile var reject = true
+
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+        if (reject) throw IOException("Synthetic name write failure")
+        return transform(data.value).also { data.value = it }
+    }
 }

@@ -68,9 +68,11 @@ class Speech internal constructor(
         val available =
             runCatching {
                 val locale = Locale.forLanguageTag(selectedLanguage.tag)
-                val voice = selectOfflineVoice(activeEngine.voices, locale) ?: return@runCatching false
-                activeEngine.setVoice(voice) == TextToSpeech.SUCCESS &&
-                    activeEngine.setSpeechRate(RATE) == TextToSpeech.SUCCESS
+                val voice =
+                    selectOfflineVoice(activeEngine.voices, locale) {
+                        activeEngine.setVoice(it) == TextToSpeech.SUCCESS
+                    }
+                voice != null && activeEngine.setSpeechRate(RATE) == TextToSpeech.SUCCESS
             }.getOrDefault(false)
         synchronized(lock) {
             if (!closed && revision == configuration) _available.value = available
@@ -226,6 +228,7 @@ private class AndroidSpeechEngine(
 internal fun selectOfflineVoice(
     voices: Set<Voice>,
     locale: Locale,
+    accept: (Voice) -> Boolean = { true },
 ): Voice? =
     voices
         .filter {
@@ -234,4 +237,4 @@ internal fun selectOfflineVoice(
                 !it.isNetworkConnectionRequired &&
                 TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
         }.sortedWith(compareBy<Voice> { it.locale != locale }.thenBy { it.name })
-        .firstOrNull()
+        .firstOrNull(accept)

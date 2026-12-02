@@ -376,7 +376,7 @@ def sports_body():
     for slot in body.material_slots:
         tree = slot.material.node_tree
         dye = tree.nodes.get("Wardrobe print color")
-        if dye and dye.inputs.get("Paint mask"):
+        if dye and dye.inputs.get("Paint mask") and dye.inputs["Paint mask"].is_linked:
             dye.inputs["Dye"].default_value = 0
             mask = dye.inputs["Paint mask"].links[0].from_node.image
             slot.material["coat_mask_image"] = mask.name

@@ -25,7 +25,7 @@ interface TimeLanguage {
 
     fun dayPart(total: Int): DayPart
 
-    /** The period of the hour named in an analog phrase, which may be the following hour. */
+    /** Contextual period for the phrase. Languages that qualify the named hour override the actual-time default. */
     fun referencedDayPart(total: Int): DayPart = dayPart(total)
 
     fun fullWords(

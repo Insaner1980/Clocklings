@@ -267,6 +267,7 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Lesson> { key ->
+                                                if (nav.redirectRestricted(key, access)) return@entry
                                                 LessonRoute(
                                                     key = key,
                                                     speechAvailable = speech,
@@ -292,10 +293,7 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Game> { key ->
-                                                if (!access.level(key.level)) {
-                                                    LaunchedEffect(key) { nav.ifCurrent(key) { nav.replace(key) } }
-                                                    return@entry
-                                                }
+                                                if (nav.redirectRestricted(key, access)) return@entry
                                                 GameRoute(
                                                     key,
                                                     s.h24,
@@ -338,6 +336,7 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Challenge> {
+                                                if (nav.redirectRestricted(Screen.Challenge, access)) return@entry
                                                 ChallengeRoute(s.h24, s.help, { back(Screen.Challenge) })
                                             }
                                         },
@@ -362,6 +361,16 @@ fun ClocklingsApp(
             }
         }
     }
+}
+
+@Composable
+private fun Navigator.redirectRestricted(
+    screen: Screen,
+    access: AccessPolicy,
+): Boolean {
+    if (screen.accessibleDestination(access) == screen) return false
+    LaunchedEffect(screen, access) { ifCurrent(screen) { replace(screen) } }
+    return true
 }
 
 private fun Screen.usageMetric(): String? =

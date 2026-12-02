@@ -320,7 +320,7 @@
         <item quantity="many">Precisa de %1$d estrelas</item>
         <item quantity="other">Precisa de %1$d estrelas</item>
     </plurals>
-    <string name="guides_on">Guias do relógio ativadas</string>
-    <string name="guides_off">Guias do relógio desativadas</string>
+    <string name="guides_on">Guias do relógio ativados</string>
+    <string name="guides_off">Guias do relógio desativados</string>
     <string name="challenge_seconds_left">%1$d s</string>
 </resources>

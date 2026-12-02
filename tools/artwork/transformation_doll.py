@@ -387,7 +387,8 @@ def fleece(name, color):
 
 def cloth_folds(obj, ridges):
     """Sculpt rounded gathers into the cloth, including the outer silhouette."""
-    for vert in obj.data.vertices:
+    normals = [vert.normal.copy() for vert in obj.data.vertices]
+    for vert, normal in zip(obj.data.vertices, normals):
         x, y = 627 + vert.co.x * 200, 1130 - vert.co.z * 200
         displacement = 0
         for cx, cy, slope, half_width, spread, height in ridges:
@@ -395,7 +396,7 @@ def cloth_folds(obj, ridges):
             dy = (y - cy - (x - cx) * slope) / spread
             if abs(dx) < 2.6 and abs(dy) < 4:
                 displacement += height * exp(-dx*dx) * (exp(-dy*dy) - .45*exp(-(dy-1.5)**2))
-        vert.co += vert.normal * (displacement / 200)
+        vert.co += normal * (displacement / 200)
     obj.data.update()
     bpy.context.view_layer.update()
 
@@ -656,14 +657,15 @@ def dragon_suit():
     stitched("Golden tip edge stitching",[(x,y,surface(tip,x,y)-1.5) for x,y in edge],thread,9,1.25)
     belly=patch("Sewn cream belly quilt",[(555,669),(585,629),(623,611),(660,613),(688,631),(710,669),(728,721),(739,785),(735,841),(718,887),(682,911),(635,922),(582,916),(541,900),(516,871),(509,835),(514,784),(530,718)],suit,cream,6,17)
     # Two recessed, gently curved seams divide one padded panel into three lobes.
-    for vert in belly.data.vertices:
+    normals_y = [vert.normal.y for vert in belly.data.vertices]
+    for vert, normal_y in zip(belly.data.vertices, normals_y):
         x, y = 627 + vert.co.x * 200, 1130 - vert.co.z * 200
         u = (x - 625) / 100
         upper, lower = 708 + 12*u - 5*u*u, 807 + 13*u - 9*u*u
         edge = max(0, 1 - u*u*.69)
         relief = 8*exp(-((y-upper)/7)**2) + 9*exp(-((y-lower)/8)**2)
         relief -= 9*exp(-((y-(upper+lower)/2)/34)**2) + 7*exp(-((y-lower-42)/31)**2)
-        vert.co.y += relief * edge * max(0, -vert.normal.y) / 200
+        vert.co.y += relief * edge * max(0, -normal_y) / 200
     belly.data.update()
     bpy.context.view_layer.update()
     for coords in [[(548,696),(574,701),(612,706),(650,711),(690,714),(714,715)],[(522,784),(553,793),(597,803),(642,809),(686,812),(729,811)]]:

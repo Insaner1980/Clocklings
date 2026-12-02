@@ -139,10 +139,12 @@ internal class WeeklyUsageAnalytics(
         while (true) {
             try {
                 val marker = revocationMarker
-                if (!enabled &&
-                    marker != null
-                ) {
-                    withContext(ioDispatcher) { marker.createNewFile() }
+                if (!enabled && marker != null) {
+                    try {
+                        withContext(ioDispatcher) { marker.createNewFile() }
+                    } catch (_: IOException) {
+                        // Clearing DataStore also records opt-out when the marker cannot be created.
+                    }
                 }
                 store.edit { if (enabled) it[CONSENT] = true else it.clear() }
                 if (enabled && marker != null) {

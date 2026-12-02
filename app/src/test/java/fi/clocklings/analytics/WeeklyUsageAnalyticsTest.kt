@@ -171,6 +171,41 @@ class WeeklyUsageAnalyticsTest {
         }
 
     @Test
+    fun optOutClearsStoredConsentEvenWhenTheMarkerCannotBeCreated() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val usage =
+                WeeklyUsageAnalytics(
+                    store,
+                    backgroundScope,
+                    dispatcher,
+                    scheduled::add,
+                    clock,
+                    java.io.File(files.root, "absent/revoked"),
+                    dispatcher,
+                )
+            usage.setEnabled(true)
+            runCurrent()
+            usage.count("screen.home")
+            runCurrent()
+            assertTrue(
+                store.data
+                    .first()
+                    .asMap()
+                    .isNotEmpty(),
+            )
+            usage.setEnabled(false)
+            runCurrent()
+            assertTrue(
+                store.data
+                    .first()
+                    .asMap()
+                    .isEmpty(),
+            )
+            assertFalse(usage.savedEnabled.first())
+        }
+
+    @Test
     fun failedOptOutStaysPendingUntilStoredAndThenSurvivesRestart() =
         runTest {
             var fail = false

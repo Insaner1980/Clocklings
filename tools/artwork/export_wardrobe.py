@@ -64,6 +64,7 @@ def finish_silhouette(pixels, sigma):
             window[axis] = slice(i, i + alpha.shape[axis])
             coverage += weight * padded[tuple(window)]
     target = np.clip((coverage - .5) * (sigma * 2.8) + .5, 0, 1)
+    target[alpha == 0] = 0
     # Stretch existing edge paint into newly covered pixels instead of sampling the transparent background.
     rows, cols = np.nonzero(target > alpha + .04)
     opaque = alpha >= .82

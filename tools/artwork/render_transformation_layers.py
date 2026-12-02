@@ -12,12 +12,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from transformation_studio import DIRECTORY, SCRATCH
 from companion_pigments import pigment_passes, pigment
+from reference_finish import render_still
 from export_wardrobe import dye
 
 
 def render(scene, path):
     scene.render.filepath = str(path)
-    bpy.ops.render.render(write_still=True)
+    render_still(scene)
 
 
 def flat_material(name, color, shader="ShaderNodeEmission"):
@@ -223,8 +224,11 @@ def layers(path):
     eyes = [o for o in objects if o.get("blink_part")]
     for obj in eyes:
         obj.hide_render = True
+    closed = SCRATCH / (item+"-closed.png")
     if eyes:
-        render(scene, SCRATCH / (item+"-closed.png"))
+        render(scene, closed)
+    else:
+        closed.unlink(missing_ok=True)
     for obj in eyes:
         obj.hide_render = False
     black = flat_material("Occluding geometry",(0,0,0))

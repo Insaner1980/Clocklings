@@ -1,8 +1,34 @@
 """Publish matching atlas images and coordinates from a project-local staging directory."""
 
+from contextlib import contextmanager
 from pathlib import Path
+import sqlite3
+import warnings
 from shutil import copy2, rmtree
-from tempfile import mkdtemp
+from tempfile import TemporaryDirectory, mkdtemp
+
+
+@contextmanager
+def publication_lock():
+    # SQLite releases the writer lock even if the publishing process exits unexpectedly.
+    scratch = Path(__file__).resolve().parents[2] / ".scratch"
+    scratch.mkdir(exist_ok=True)
+    connection = sqlite3.connect(scratch / "artwork-publication.sqlite")
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        yield
+    finally:
+        connection.close()
+
+
+@contextmanager
+def staged_atlases(output):
+    output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output) as directory:
+        stage = Path(directory)
+        yield stage
+        with publication_lock():
+            publish_together({path: output / path.name for path in stage.iterdir()})
 
 
 def publish_together(files: dict[Path, Path]) -> None:
@@ -20,9 +46,9 @@ def publish_together(files: dict[Path, Path]) -> None:
             if not source.is_file():
                 raise FileNotFoundError(source)
             destination.parent.mkdir(parents=True, exist_ok=True)
-            if destination.exists():
+            if destination.exists() or destination.is_symlink():
                 backup = directory / str(index)
-                copy2(destination, backup)
+                copy2(destination, backup, follow_symlinks=False)
                 backups[destination] = backup
         try:
             for source, destination in files.items():
@@ -35,7 +61,10 @@ def publish_together(files: dict[Path, Path]) -> None:
             raise
     finally:
         if cleanup:
-            rmtree(directory)
+            try:
+                rmtree(directory)
+            except OSError as error:
+                warnings.warn(f"Could not remove atlas backups in {directory}: {error}", stacklevel=2)
 
 
 def _restore_published(published, backups, publish_error):

@@ -462,7 +462,7 @@ def seated_yarn_kitten(fur):
     yarn_limbs(fur,tail,far_thigh)
 
 
-def wool_strand(name, path, radius, wool):
+def wool_strand(name, path, radius, wool, closed=False):
     """One continuous strand with three softly twisted plies along its surface."""
     vertices, faces = [], []
     segments = 30
@@ -470,7 +470,9 @@ def wool_strand(name, path, radius, wool):
     distances = []
     side = None
     for i,center in enumerate(path):
-        tangent=(path[min(i+1,len(path)-1)]-path[max(0,i-1)]).normalized()
+        previous = (i - 1) % len(path) if closed else max(0, i - 1)
+        following = (i + 1) % len(path) if closed else min(i + 1, len(path) - 1)
+        tangent = (path[following] - path[previous]).normalized()
         if i:
             length+=(center-path[i-1]).length
         distances.append(length/radius)
@@ -484,14 +486,18 @@ def wool_strand(name, path, radius, wool):
             offset=radius*(1-.095*groove)*(side*math.cos(a)+normal*math.sin(a))
             vertices.append(point(*(center+offset)))
     uv=[]
-    for row in range(len(path)-1):
+    if closed:
+        distances.append((length + (path[0] - path[-1]).length) / radius)
+    for row in range(len(path) if closed else len(path) - 1):
+        next_row = (row + 1) % len(path)
         for j in range(segments):
             k=(j+1)%segments
-            faces.append((row*segments+j,row*segments+k,(row+1)*segments+k,(row+1)*segments+j))
+            faces.append((row*segments+j,row*segments+k,next_row*segments+k,next_row*segments+j))
             for i,across in ((row,j),(row,j+1),(row+1,j+1),(row+1,j)):
                 uv.extend((distances[i],across/segments))
-    faces.extend((tuple(reversed(range(segments))),tuple(range(len(vertices)-segments,len(vertices)))))
-    uv.extend([0.]*(4*segments))
+    if not closed:
+        faces.extend((tuple(reversed(range(segments))),tuple(range(len(vertices)-segments,len(vertices)))))
+        uv.extend([0.]*(4*segments))
     obj=mesh(name,vertices,faces,wool,True)
     obj.data.uv_layers.new(name="Spun wool").data.foreach_set("uv",uv)
 
@@ -653,7 +659,7 @@ def wound_ball(wool):
             v=v.normalized()
             r=111+(radius-111)*min(1,max(0,-v.z*2.15))
             path.append(center+Vector((r*v.x,r*.99*v.y,r*.95*v.z)))
-        wool_strand(name,path+[path[0]],gauge,wool)
+        wool_strand(name,path,gauge,wool,closed=True)
 
     # Shorter windings change direction at the crown and pass under the long diagonals.
     inner_turns = [

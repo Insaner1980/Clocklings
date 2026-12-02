@@ -48,6 +48,22 @@ class ProgressRepositoryTest {
         }
 
     @Test
+    fun wrongPreferenceTypesLeaveOtherProgressAndSettingsReadable() =
+        scope.runTest {
+            store.edit {
+                it[stringPreferencesKey("stars_0")] = "three"
+                it[intPreferencesKey("stars_1")] = 2
+                it[stringPreferencesKey("sound")] = "yes"
+                it[booleanPreferencesKey("help")] = false
+                it[intPreferencesKey("companion")] = 1
+            }
+            assertEquals(listOf(0, 2, 0, 0, 0), repository.progress.first().stars)
+            assertEquals(Settings(help = false), repository.settings.first())
+            repository.updateProgress { it.withLevelResult(0, 1) }
+            assertEquals(listOf(1, 2, 0, 0, 0), repository.progress.first().stars)
+        }
+
+    @Test
     fun queuedDisjointTransformsAndResetFollowSerializedCommitOrder() =
         scope.runTest {
             val release = CompletableDeferred<Unit>()

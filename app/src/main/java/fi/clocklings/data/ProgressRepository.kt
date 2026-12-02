@@ -65,14 +65,26 @@ class ProgressRepository(
     val settings: Flow<Settings> = data.map { it.toSettings() }.distinctUntilChanged()
 
     // Only API 26–32 persists a language here. Newer Android owns its app locale.
-    val legacyLanguage: Flow<String?> = data.map { it[APP_LANGUAGE] }.distinctUntilChanged()
+    val legacyLanguage: Flow<String?> = data.map { it.typedValue(APP_LANGUAGE) }.distinctUntilChanged()
 
     // Migration must distinguish an unreadable store from an absent saved language.
-    internal val legacyLanguageForMigration: Flow<String?> = store.data.map { it[APP_LANGUAGE] }
+    internal val legacyLanguageForMigration: Flow<String?> = store.data.map { it.typedValue(APP_LANGUAGE) }
 
     suspend fun setLegacyLanguage(tag: String?) {
         store.edit { prefs ->
             if (tag == null) prefs.remove(APP_LANGUAGE) else prefs[APP_LANGUAGE] = tag
+        }
+    }
+
+    internal suspend fun initializeIfEmpty(
+        progress: Progress,
+        settings: Settings,
+    ) {
+        store.edit { prefs ->
+            if (prefs.asMap().isEmpty()) {
+                prefs.write(progress)
+                prefs.write(settings)
+            }
         }
     }
 
@@ -81,13 +93,14 @@ class ProgressRepository(
     }
 
     suspend fun updateSettings(transform: (Settings) -> Settings) {
-        store.edit { prefs ->
-            val s = transform(prefs.toSettings())
-            prefs[SOUND] = s.sound
-            prefs[HELP] = s.help
-            prefs[H24] = s.h24
-            prefs.writePersonalization(s.personalization)
-        }
+        store.edit { prefs -> prefs.write(transform(prefs.toSettings())) }
+    }
+
+    private fun MutablePreferences.write(settings: Settings) {
+        this[SOUND] = settings.sound
+        this[HELP] = settings.help
+        this[H24] = settings.h24
+        writePersonalization(settings.personalization)
     }
 
     /** "Aloita alusta": edistyminen nollataan, asetukset säilyvät. */
@@ -97,36 +110,36 @@ class ProgressRepository(
 
     private fun Preferences.toSettings() =
         Settings(
-            sound = this[SOUND] ?: true,
-            help = this[HELP] ?: true,
-            h24 = this[H24] ?: false,
+            sound = typedValue(SOUND) ?: true,
+            help = typedValue(HELP) ?: true,
+            h24 = typedValue(H24) ?: false,
             personalization = readPersonalization(),
         )
 
     private fun Preferences.toProgress(): Progress {
         val base =
             Progress(
-                stars = STARS.map { (this[it] ?: 0).coerceIn(0, MAX_LEVEL_STARS) },
-                challengeBest = (this[BEST] ?: 0).coerceAtLeast(0),
-                lessonsDone = this[DONE] ?: emptySet(),
-                introShown = this[INTRO] ?: emptySet(),
+                stars = STARS.map { (typedValue(it) ?: 0).coerceIn(0, MAX_LEVEL_STARS) },
+                challengeBest = (typedValue(BEST) ?: 0).coerceAtLeast(0),
+                lessonsDone = typedValue(DONE) ?: emptySet(),
+                introShown = typedValue(INTRO) ?: emptySet(),
             )
         return DRESSABLE.fold(base) { progress, kind ->
             val outfit = if (kind == CompanionKind.HUMAN) readHumanOutfit() else readAnimalOutfit(kind)
             val transformation =
-                this[transformationKey(kind)]
+                typedValue(transformationKey(kind))
                     ?.let(Wardrobe::itemOrNull)
                     ?.takeIf { it.companion == kind && it.isTransformation }
             progress
                 .withOutfit(kind, outfit.copy(transformation = transformation?.id))
-                .withName(kind, this[nameKey(kind)].orEmpty())
+                .withName(kind, typedValue(nameKey(kind)).orEmpty())
         }
     }
 
     private fun Preferences.readHumanOutfit(): Outfit {
         var outfit = Outfit.Default
         for (slot in CompanionKind.HUMAN.slots) {
-            val id = this[outfitKey(CompanionKind.HUMAN, slot)] ?: continue
+            val id = typedValue(outfitKey(CompanionKind.HUMAN, slot)) ?: continue
             val item = ownItem(CompanionKind.HUMAN, slot, id)
             outfit =
                 when {
@@ -145,7 +158,7 @@ class ProgressRepository(
     private fun Preferences.readAnimalOutfit(kind: CompanionKind): Outfit {
         val saved = kind.slots.any { outfitKey(kind, it) in this }
         if (!saved) {
-            return if (this[legacyAccessoryKey(kind)] == true) {
+            return if (typedValue(legacyAccessoryKey(kind)) == true) {
                 Wardrobe.freeItems(kind).fold(Outfit()) { outfit, item -> outfit.with(item.slot, item.id) }
             } else {
                 Outfit()
@@ -153,12 +166,12 @@ class ProgressRepository(
         }
         val current =
             kind.slots.fold(Outfit()) { outfit, slot ->
-                val item = this[outfitKey(kind, slot)]?.let { ownItem(kind, slot, it) }
+                val item = typedValue(outfitKey(kind, slot))?.let { ownItem(kind, slot, it) }
                 outfit.with(slot, item?.takeIf { it.slot == slot }?.id)
             }
         // Keep a valid item already in the destination slot. Competing legacy items follow slot order.
         return kind.slots.fold(current) { outfit, slot ->
-            val replacement = this[outfitKey(kind, slot)]?.let { ownItem(kind, slot, it) }
+            val replacement = typedValue(outfitKey(kind, slot))?.let { ownItem(kind, slot, it) }
             if (replacement != null && outfit[replacement.slot] == null) {
                 outfit.with(replacement.slot, replacement.id)
             } else {
@@ -241,6 +254,12 @@ class ProgressRepository(
 
         fun legacyAccessoryKey(kind: CompanionKind) = booleanPreferencesKey("companion_${kind.name}_accessory")
     }
+}
+
+/** Preferences keys use name equality even when an older value has a different type. */
+internal inline fun <reified T> Preferences.typedValue(key: Preferences.Key<T>): T? {
+    val value: Any? = this[key]
+    return value as? T
 }
 
 private const val MAX_LEVEL_STARS = 3

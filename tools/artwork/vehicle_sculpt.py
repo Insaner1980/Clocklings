@@ -252,16 +252,22 @@ def pierced_hub(x,y,hx,hy,d,color,slope):
             if ((u-.59)/.25)**2+(v/(.24*(.82+.24*(u-.59)/.25)))**2 < .985:
                 return True
         return False
-    verts3=[pos(x+p.x*hx,y+p.y*hy,d+6+9*(1-p.length_squared)*s) for s in [1,-.5] for p in verts]
-    n=len(verts)
+    verts3=[pos(x+p.x*hx,y+p.y*hy,d+6+9*(1-p.length_squared)) for p in verts]
+    back=[]
+    for i,p in enumerate(verts):
+        if abs(1-p.length_squared) < 1e-6:
+            back.append(i)
+        else:
+            back.append(len(verts3))
+            verts3.append(pos(x+p.x*hx,y+p.y*hy,d+6-4.5*(1-p.length_squared)))
     triangles=[tri for tri in tris if not in_hole(sum((verts[j] for j in tri),Vector((0,0)))/len(tri))]
-    faces=list(triangles)+[tuple(n+j for j in reversed(tri)) for tri in triangles]
+    faces=list(triangles)+[tuple(back[j] for j in reversed(tri)) for tri in triangles]
     boundary={}
     for tri in triangles:
         for i,j in zip(tri,tri[1:]+tri[:1]):
             pair=tuple(sorted((i,j)))
             boundary[pair]=boundary.get(pair,0)+1
-    faces += [(i,j,j+n,i+n) for (i,j),count in boundary.items() if count==1]
+    faces += [(i,j,back[j],back[i]) for (i,j),count in boundary.items() if count==1 and back[i]!=i]
     oval("Inside of wheel rim",x,y,hx*.99,hy*.99,d-1,3,"514447")
     mesh_form("Five-spoke cast wheel",verts3,faces,pigment(color,.28,.17),"wheel")
     ellipse("Rounded rim lip",x,y,hx*.96,hy*.96,d+8,2.2,color)

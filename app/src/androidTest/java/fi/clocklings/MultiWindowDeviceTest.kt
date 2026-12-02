@@ -8,6 +8,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -24,6 +25,11 @@ class MultiWindowDeviceTest {
 
     @Test
     fun simultaneousResumedActivitiesKeepApplicationAudioOwnership() {
+        val commands = shell("dumpsys activity service SystemUIService WMShell splitscreen help")
+        assumeTrue(
+            "WMShell split-screen commands are required",
+            "moveToSideStage" in commands && "exitSplitScreen" in commands,
+        )
         var original = compose.activity
         val originalTask = original.taskId
         var second: MainActivity? = null
@@ -79,13 +85,13 @@ class MultiWindowDeviceTest {
         return field.getInt(services)
     }
 
-    private fun shell(command: String) {
+    private fun shell(command: String): String =
         ParcelFileDescriptor
             .AutoCloseInputStream(
                 instrumentation.uiAutomation.executeShellCommand("$command 2>&1"),
             ).use {
                 val result = it.bufferedReader().readText()
                 assertTrue(result, !result.contains("Error") && !result.contains("Exception"))
+                result
             }
-    }
 }

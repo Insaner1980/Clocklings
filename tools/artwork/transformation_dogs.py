@@ -423,6 +423,7 @@ DOGS = {
 }
 
 if __name__=="__main__":
-    for item in sys.argv[sys.argv.index("--")+1:] or DOGS:
+    selected = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    for item in selected or DOGS:
         DOGS[item]()
         save_render(item)

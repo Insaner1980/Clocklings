@@ -330,7 +330,10 @@ class ScreenshotReviewGalleryTest {
         requestedScreen: String?,
         selectScreen: (String, CompanionKind) -> Unit,
     ) {
-        for (destination in Screens.filter { requestedScreen == null || it in requestedScreen.split(',') }) {
+        val requested = requestedScreen?.split(',')
+
+        fun includes(screen: String) = requested == null || screen in requested
+        for (destination in Screens.filter(::includes)) {
             selectScreen(destination, CompanionKind.CAT)
             compose.waitForIdle()
             if (destination == "explore") {
@@ -349,21 +352,23 @@ class ScreenshotReviewGalleryTest {
             }
         }
         if (InstrumentationRegistry.getArguments().getString("screenshotCompanions") == "false") return
-        if (requestedScreen != null && "wardrobe" !in requestedScreen.split(',')) return
-        for (companion in CompanionKind.entries.filter { it != CompanionKind.NONE && it != CompanionKind.CAT }) {
-            selectScreen("wardrobe", companion)
-            capture("${language.tag}-wardrobe-${companion.name}-top")
-            scrollToEnd()
-            capture("${language.tag}-wardrobe-${companion.name}-bottom")
-        }
-        // The new companions on Home and in the picker, where the picker shows every companion.
         for (companion in CompanionKind.entries.filter { it != CompanionKind.CAT }) {
-            selectScreen("home", companion)
-            capture("${language.tag}-home-${companion.name}")
-            selectScreen("appearance", companion)
-            capture("${language.tag}-appearance-${companion.name}-top")
-            scrollToEnd()
-            capture("${language.tag}-appearance-${companion.name}-bottom")
+            if (includes("wardrobe") && companion != CompanionKind.NONE) {
+                selectScreen("wardrobe", companion)
+                capture("${language.tag}-wardrobe-${companion.name}-top")
+                scrollToEnd()
+                capture("${language.tag}-wardrobe-${companion.name}-bottom")
+            }
+            if (includes("home")) {
+                selectScreen("home", companion)
+                capture("${language.tag}-home-${companion.name}")
+            }
+            if (includes("appearance")) {
+                selectScreen("appearance", companion)
+                capture("${language.tag}-appearance-${companion.name}-top")
+                scrollToEnd()
+                capture("${language.tag}-appearance-${companion.name}-bottom")
+            }
         }
     }
 

@@ -259,7 +259,8 @@ def robot():
 
 def refine(kind):
     """Replace only reviewed accessories, retaining the original scene and rig."""
-    scene=bpy.data.scenes['Reference accessories '+kind]
+    from reference_finish import saved_scene_name
+    scene=bpy.data.scenes[saved_scene_name(bpy.data.scenes.keys(), 'Reference accessories '+kind)]
     bpy.context.window.scene=scene
     if kind=='robot':
         robot_module=importlib.import_module('render_robot_accessories')
@@ -273,8 +274,20 @@ def refine(kind):
             helper.mesh_form=geometry.mesh_form; helper.cushion=geometry.cushion
     art.HELP=helper; art.SCENE=scene; art.MATS={}
     art.SPECS=json.loads(scene['accessory_specs'])
-    for obj in list(scene.objects):
-        if obj.get('accessory') in CHANGED[kind]: bpy.data.objects.remove(obj,do_unlink=True)
+    replaced = [obj for obj in scene.objects if obj.get('accessory') in CHANGED[kind]]
+    local_collections = {scene.collection, *scene.collection.children_recursive}
+    other_collections = {c for other in bpy.data.scenes if other != scene
+                         for c in (other.collection, *other.collection.children_recursive)}
+    for obj in replaced:
+        shared = set(obj.users_collection) & local_collections & other_collections
+        if shared:
+            raise ValueError(f"Shared accessory collection: {next(iter(shared)).name}")
+    for obj in replaced:
+        if set(obj.users_collection) <= local_collections:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        else:
+            for collection in set(obj.users_collection) & local_collections:
+                collection.objects.unlink(obj)
     for key in CHANGED[kind]:art.SPECS[key]={}
     globals()[kind]()
     scene['accessory_specs']=json.dumps(art.SPECS)
@@ -304,8 +317,9 @@ def gallery(kind):
 
 if __name__=='__main__':
     import sys
-    args=sys.argv[sys.argv.index('--')+1:]
-    if '--gallery' in args:
-        gallery(args[0])
-    else:
-        render(args[0])
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('kind', choices=CHANGED)
+    parser.add_argument('--gallery', action='store_true')
+    args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+    (gallery if args.gallery else render)(args.kind)

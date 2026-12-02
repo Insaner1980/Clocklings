@@ -127,6 +127,7 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import kotlin.math.roundToInt
 import kotlin.random.Random
 import fi.clocklings.domain.Text as LessonText
 
@@ -438,7 +439,10 @@ class ScreenshotReview6GalleryTest : ScreenshotReview6Host() {
             step(first + at)
             shoot("m1-wrong-then-right-t${at}ms")
         }
-        step(first + ADVANCE_WAIT_MS)
+        while (elapsed < first + ADVANCE_WAIT_MS && (vm.state.value.taskIndex == 0 || vm.state.value.busy)) {
+            step(elapsed + FRAME_STEP_MS)
+        }
+        check(vm.state.value.taskIndex == 1 && !vm.state.value.busy) { "Second task did not become ready" }
         solve(wrongFirst = false)
         val second = elapsed
         for (at in listOf(100L, 600L, 800L, 1000L, 1300L)) {
@@ -1184,6 +1188,7 @@ class ScreenshotReview6Round3Test : ScreenshotReview6Host() {
                 advanceFrames(FRAME_MS)
                 waited += FRAME_MS
             }
+            check(vm.state.value.question != shown && !vm.state.value.busy) { "Question did not advance" }
             advanceFrames(RESIZE_SETTLED_MS)
         }
         compose.runOnUiThread { screen.value = {} }
@@ -1399,38 +1404,39 @@ abstract class ScreenshotReview6Host {
         compose.waitForIdle()
         Thread.sleep(DUMP_SETTLE_MS)
         val out = StringBuilder()
-        val root = instrumentation.uiAutomation.rootInActiveWindow
-        if (root == null) {
-            out.append("no root window\n")
-        } else {
-            fun walk(
-                node: AccessibilityNodeInfo,
-                depth: Int,
-            ) {
-                node.refresh()
-                val bounds = Rect().also { node.getBoundsInScreen(it) }
-                out
-                    .append(" ".repeat(depth))
-                    .append(node.className)
-                    .append(" text=")
-                    .append(node.text)
-                    .append(" desc=")
-                    .append(node.contentDescription)
-                    .append(" state=")
-                    .append(node.stateDescription)
-                    .append(" heading=")
-                    .append(node.isHeading)
-                    .append(" clickable=")
-                    .append(node.isClickable)
-                    .append(" visible=")
-                    .append(node.isVisibleToUser)
-                    .append(" bounds=")
-                    .append(bounds.toShortString())
-                    .append('\n')
-                for (index in 0 until node.childCount) node.getChild(index)?.let { walk(it, depth + 1) }
-            }
-            walk(root, 0)
+        var root: AccessibilityNodeInfo? = null
+        compose.waitUntil(5_000) {
+            root = instrumentation.uiAutomation.rootInActiveWindow
+            root?.packageName?.toString() == targetContext.packageName
         }
+
+        fun walk(
+            node: AccessibilityNodeInfo,
+            depth: Int,
+        ) {
+            node.refresh()
+            val bounds = Rect().also { node.getBoundsInScreen(it) }
+            out
+                .append(" ".repeat(depth))
+                .append(node.className)
+                .append(" text=")
+                .append(node.text)
+                .append(" desc=")
+                .append(node.contentDescription)
+                .append(" state=")
+                .append(node.stateDescription)
+                .append(" heading=")
+                .append(node.isHeading)
+                .append(" clickable=")
+                .append(node.isClickable)
+                .append(" visible=")
+                .append(node.isVisibleToUser)
+                .append(" bounds=")
+                .append(bounds.toShortString())
+                .append('\n')
+            for (index in 0 until node.childCount) node.getChild(index)?.let { walk(it, depth + 1) }
+        }
+        walk(checkNotNull(root), 0)
         val safe = name.replace(Regex("[^A-Za-z0-9_-]"), "_")
         File(outDir(), "dump-$safe.txt").writeText(out.toString())
         File(outDir(), "semantics-$safe.txt").writeText(compose.onRoot().printToString(Int.MAX_VALUE))
@@ -1509,27 +1515,31 @@ abstract class ScreenshotReview6Host {
         return directory
     }
 
+    private fun captureInset(): Int? {
+        if (cell != "gallery" || android.os.Build.VERSION.SDK_INT < 30) return null
+        var bottom: Int? = null
+        scenario?.onActivity { activity ->
+            val insets = checkNotNull(activity.window.decorView.rootWindowInsets)
+            bottom = insets.getInsets(WindowInsets.Type.navigationBars() or WindowInsets.Type.ime()).bottom
+        }
+        return bottom
+    }
+
     protected fun save(
         name: String,
         bitmap: Bitmap,
+        bottom: Int? = captureInset(),
     ) {
         val file = File(outDir(), "${name.replace(Regex("[^A-Za-z0-9_-]"), "_")}.png")
         // Invalidate any earlier capture before changing its inset. Publish the image only when both writes succeed.
         Files.deleteIfExists(file.toPath())
         file.writeAtomically { pending ->
             pending.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
-            if (cell == "gallery" && android.os.Build.VERSION.SDK_INT >= 30) {
-                var bottom: Int? = null
-                scenario?.onActivity { activity ->
-                    val insets = checkNotNull(activity.window.decorView.rootWindowInsets)
-                    bottom = insets.getInsets(WindowInsets.Type.navigationBars() or WindowInsets.Type.ime()).bottom
-                }
-                bottom?.let { inset ->
-                    val metadata = File(file.parentFile, "app-area.tsv")
-                    metadata.writeAtomically { updated ->
-                        val previous = if (metadata.exists()) metadata.readText() else ""
-                        updated.writeText("$previous${file.name}\t$inset\n")
-                    }
+            bottom?.let { inset ->
+                val metadata = File(file.parentFile, "app-area.tsv")
+                metadata.writeAtomically { updated ->
+                    val previous = if (metadata.exists()) metadata.readText() else ""
+                    updated.writeText("$previous${file.name}\t$inset\n")
                 }
             }
         }
@@ -1553,18 +1563,21 @@ abstract class ScreenshotReview6Host {
         compose.waitForIdle()
         Thread.sleep(SETTLE_MS)
         compose.waitForIdle()
+        var inset = captureInset()
         var bitmap = screenshot()
         // The first frame after the activity starts can still be blank; take it again.
         repeat(BLANK_RETRIES) {
-            if (!isBlank(bitmap)) return@repeat
+            if (captureInset() == inset && !isBlank(bitmap)) return@repeat
             bitmap.recycle()
             Thread.sleep(SETTLE_MS)
+            inset = captureInset()
             bitmap = screenshot()
         }
         try {
             check(!isBlank(bitmap)) { "Blank capture: $name" }
+            check(captureInset() == inset) { "Insets changed during capture: $name" }
             verify(bitmap)
-            save(name, bitmap)
+            save(name, bitmap, inset)
         } finally {
             bitmap.recycle()
         }
@@ -1742,11 +1755,19 @@ abstract class ScreenshotReview6Host {
                         .positionInRoot.y
                 val before = scrollRange()
                 scrollByPx(top - containerTop - depthDp * density)
+                val settledTop =
+                    compose
+                        .onAllNodes(hasText(title))
+                        .onFirst()
+                        .fetchSemanticsNode()
+                        .positionInRoot.y
+                val actualDepth = ((settledTop - containerTop) / density).roundToInt()
                 appendMeasure(
-                    "h1 $title depth=$depthDp titleTop=$top containerTop=$containerTop " +
+                    "h1 $title requested=$depthDp actual=$actualDepth " +
+                        "titleTop=$settledTop containerTop=$containerTop " +
                         "scroll $before -> ${scrollRange()}",
                 )
-                capture("$name-${title.replace(' ', '_').take(MAX_TITLE)}-at${depthDp}dp")
+                capture("$name-${title.replace(' ', '_').take(MAX_TITLE)}-at${actualDepth}dp")
             }
         }
     }

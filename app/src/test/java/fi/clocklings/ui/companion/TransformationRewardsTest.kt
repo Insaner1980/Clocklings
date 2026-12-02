@@ -42,6 +42,11 @@ class TransformationRewardsTest {
         assertEquals(2, eyes.size)
         for (frame in frames) {
             assertEquals(eyes, frame.eyes.map { it.destination to it.size })
+            assertEquals(
+                "Character feet stay on the same baseline",
+                406,
+                frame.body.destination.y + frame.body.size.height,
+            )
         }
     }
 

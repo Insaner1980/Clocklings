@@ -251,12 +251,40 @@ class ScreenInteractionTest {
         for (name in levelNames) {
             compose.onAllNodes(isHeading() and hasText(name)).assertCountEquals(0)
         }
-        // The level names now identify the practice rows, with one complete description per action.
+        val lastLessonIds =
+            listOf(
+                R.string.l_tasan_desc,
+                R.string.l_puoli_desc,
+                R.string.l_vartti_desc,
+                R.string.l_ylivaille_desc,
+                R.string.l_minuutit_desc,
+            )
+        val firstLessonIds =
+            listOf(
+                R.string.l_viisarit_desc,
+                R.string.l_puoli_desc,
+                R.string.l_vartti_desc,
+                R.string.l_viisi_desc,
+                R.string.l_minuutit_desc,
+            )
+        val resources = localizedContext(AppLanguage.ENGLISH).resources
+
+        fun lessonTop(description: Int) =
+            compose
+                .onNode(hasContentDescription(resources.getString(description), substring = true))
+                .fetchSemanticsNode()
+                .positionInRoot.y
+
+        // Each chapter ends with practice before the next chapter starts.
         levelNames.forEachIndexed { index, name ->
             val action = if (index == 0) "Play again" else "Start playing!"
-            compose
-                .onNode(hasContentDescription("$name. $action.", substring = true) and hasClickAction())
-                .assertExists()
+            val practice =
+                compose.onNode(hasContentDescription("$name. $action.", substring = true) and hasClickAction())
+            val top = practice.fetchSemanticsNode().positionInRoot.y
+            assertTrue("$name practice follows its last lesson", top > lessonTop(lastLessonIds[index]))
+            if (index < levelNames.lastIndex) {
+                assertTrue("$name practice precedes the next chapter", top < lessonTop(firstLessonIds[index + 1]))
+            }
             compose.onNodeWithText("Play: $name", useUnmergedTree = true).assertExists()
         }
         compose.onAllNodesWithText("Play again", useUnmergedTree = true).assertCountEquals(1)
@@ -277,12 +305,12 @@ class ScreenInteractionTest {
             }
         val chapters =
             listOf(
-                "Whole hours. Two hands.",
-                "Half past.",
-                "Quarter hours.",
-                "Five-minute steps.",
-                "Exact minutes.",
-                "24 hours in a day.",
+                "Whole hours. Two hands. What does each hand show?",
+                "Half past. The long hand points down.",
+                "Quarter hours. A quarter of an hour.",
+                "Five-minute steps. Numbers and minutes.",
+                "Exact minutes. The small marks.",
+                "24 hours in a day. Morning, afternoon, and night.",
             )
         assertEquals(headings.toString(), chapters.size, headings.size)
         for (chapter in chapters) {

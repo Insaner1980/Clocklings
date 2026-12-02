@@ -165,6 +165,7 @@ class ChallengeViewModelTest {
             val backing = InMemoryPreferencesStore()
             val actual = ProgressRepository(backing)
             actual.updateProgress { it.withChallengeScore(10) }
+            val releaseWrite = CompletableDeferred<Unit>()
             val releaseRead = CompletableDeferred<Unit>()
             val delayed =
                 object : DataStore<Preferences> by backing {
@@ -173,6 +174,11 @@ class ChallengeViewModelTest {
                             releaseRead.await()
                             emitAll(backing.data)
                         }
+
+                    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+                        releaseWrite.await()
+                        return backing.updateData(transform)
+                    }
                 }
             val delayedServices =
                 object : AppServices by services {
@@ -184,7 +190,13 @@ class ChallengeViewModelTest {
             vm.pick(vm.state.value.question)
             advanceTimeBy(60_001)
             runCurrent()
+            assertEquals(ChallengePhase.END, vm.state.value.phase)
+            assertTrue(vm.state.value.savePending)
+            assertFalse(vm.state.value.newRecord)
+            releaseWrite.complete(Unit)
+            runCurrent()
             val ended = vm.state.value
+            assertFalse(ended.savePending)
             releaseRead.complete(Unit)
             advanceUntilIdle()
             assertEquals("CH-05: durable best is not reduced", 10, actual.progress.first().challengeBest)

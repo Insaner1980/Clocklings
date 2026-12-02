@@ -352,15 +352,10 @@ def build(kind):
         HELP.cushion=geometry.cushion
     name='Reference accessories '+kind
     old=bpy.data.scenes.get(name)
-    if old:
-        owned = [obj for obj in old.objects if len(obj.users_scene) == 1]
-        bpy.data.scenes.remove(old)
-        for obj in owned:
-            if not obj.users_scene:
-                bpy.data.objects.remove(obj, do_unlink=True)
     with bpy.data.libraries.load(str(ROOT/'art/models'/f'{kind}.blend'),link=False) as (source,target):
         source_name={'cat':'kitten','dog':'puppy'}.get(kind,kind)
-        target.scenes=[next(n for n in source.scenes if n.lower()=='clocklings '+source_name)]
+        from reference_finish import saved_scene_name
+        target.scenes=[saved_scene_name(source.scenes, 'Clocklings '+source_name)]
     SCENE=target.scenes[0]; SCENE.name=name
     bpy.context.window.scene=SCENE
     for obj in SCENE.objects:
@@ -396,7 +391,21 @@ def build(kind):
     # Keep all accessory choices editable in one scene; only one is shown at a time.
     preview(SCENE,next(iter(SPECS)))
     path=ROOT/'art/models'/f'{kind}_accessories.blend'
-    bpy.data.libraries.write(str(path),{SCENE},fake_user=True,compress=True)
+    from tempfile import NamedTemporaryFile
+    with NamedTemporaryFile(dir=path.parent, suffix=".blend", delete=False) as temporary:
+        pending = Path(temporary.name)
+    try:
+        bpy.data.libraries.write(str(pending), {SCENE}, fake_user=True, compress=True)
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
+    if old:
+        owned = [obj for obj in old.objects if len(obj.users_scene) == 1]
+        bpy.data.scenes.remove(old)
+        for obj in owned:
+            if not obj.users_scene:
+                bpy.data.objects.remove(obj, do_unlink=True)
+    SCENE.name = name
     print('ACCESSORIES_BUILT',kind,len(SPECS),len([o for o in SCENE.objects if o.get('accessory')]),flush=True)
     return SCENE
 
@@ -426,7 +435,8 @@ def render(kind,only=None,scratch=None,scene=None):
     if scene is None:
         name = 'Reference accessories ' + kind
         with bpy.data.libraries.load(str(ROOT/'art/models'/f'{kind}_accessories.blend'), link=False) as (source, target):
-            target.scenes = [name]
+            from reference_finish import saved_scene_name
+            target.scenes = [saved_scene_name(source.scenes, name)]
         scene = target.scenes[0]
     original = bpy.context.window.scene
     bpy.context.window.scene = scene
@@ -478,7 +488,7 @@ def render_scene(scene, kind, only, scratch):
             assert xx.min()>0 and yy.min()>0 and xx.max()<pixels.shape[1]-1 and yy.max()<pixels.shape[0]-1, f'Clipped {id}'
             left=max(0,int(xx.min()//3)-2); top=max(0,int(yy.min()//3)-2)
             right=min(x1-x0,int(xx.max()//3)+3); bottom=min(y1-y0,int(yy.max()//3)+3)
-            crop=pixels[top*3:bottom*3,left*3:right*3]
+            crop=pixels[top*3:bottom*3,left*3:right*3].copy()
             info['destination']=[left+x0,top+y0,right-left,bottom-top]
             chunks.append((id,layer,info,crop))
             print('ACCESSORY_RENDERED',kind,id,layer,flush=True)
@@ -493,7 +503,7 @@ def render_scene(scene, kind, only, scratch):
     for id,layer,info,crop in chunks:
         x,y=info['source']; h,w=crop.shape[:2]
         atlas[y:y+h,x:x+w]=crop
-    from artwork_outputs import publish_together
+    from artwork_outputs import publication_lock, publish_together
     with TemporaryDirectory(dir=OUTPUT) as folder:
         stage = Path(folder)
         image = stage / f'{kind}_accessories_rendered.png'
@@ -501,9 +511,10 @@ def render_scene(scene, kind, only, scratch):
         regions = stage / 'RenderedAccessoryRegions.kt'
         save_image(image, atlas)
         metadata.write_text(json.dumps(specs, indent=2) + '\n', encoding='utf8')
-        write_regions(regions, kind, specs)
-        publish_together({image: OUTPUT/image.name, metadata: ROOT/'art/models'/metadata.name,
-                          regions: ROOT/'app/src/main/java/fi/clocklings/ui/companion'/regions.name})
+        with publication_lock():
+            write_regions(regions, kind, specs)
+            publish_together({image: OUTPUT/image.name, metadata: ROOT/'art/models'/metadata.name,
+                              regions: ROOT/'app/src/main/java/fi/clocklings/ui/companion'/regions.name})
     print('ACCESSORY_ATLAS_COMPLETE',kind,width,height,flush=True)
     return specs
 

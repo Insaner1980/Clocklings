@@ -10,9 +10,10 @@ Set-StrictMode -Version Latest
 if (-not $ResourceRoot) { $ResourceRoot = Join-Path $PSScriptRoot '../app/src/main/res' }
 
 function Get-FormatSignature([System.Xml.XmlElement]$Node) {
+    if ($Node.InnerText.Trim() -cmatch '^@string/([A-Za-z0-9_]+)$') { return $Node.InnerText.Trim() }
     if ($Node.GetAttribute('formatted') -eq 'false') { return '' }
     # Java Formatter conversions; %% and %n consume no argument. Require positional arguments.
-    $pattern = '%(?:(?<index>\d+)\$)?(?<flags>[-#+ 0,(<]*)(?<width>\d*)(?:\.\d+)?(?<type>[tT][HIklMSLNpzZsQBbhAaCYyjmdeRTrDFc]|[bBhHsScCdoxXeEfgGaA%n])'
+    $pattern = '%(?:(?<index>\d+)\$)?(?<flags>[-#+ 0,(<]*)(?<width>\d*)(?:\.(?<precision>\d+))?(?<type>[tT][HIklMSLNpzZsQBbhAaCYyjmdeRTrDFc]|[bBhHsScCdoxXeEfgGaA%n])'
     if ([regex]::Replace($Node.InnerText, $pattern, '').Contains('%')) {
         throw "Malformed formatter token in $($Node.InnerText)"
     }
@@ -26,6 +27,23 @@ function Get-FormatSignature([System.Xml.XmlElement]$Node) {
             ($flags.Contains('+') -and $flags.Contains(' '))) {
             throw "Invalid formatter flags or missing width in $($match.Value)"
         }
+        $conversion = $type.ToLowerInvariant()
+        $allowedFlags = switch -Regex ($conversion) {
+            '^d$' { '-+ 0,(' }
+            '^[ox]$' { '-#+ 0(' }
+            '^f$' { '-#+ 0,(' }
+            '^e$' { '-#+ 0(' }
+            '^g$' { '-+ 0,(' }
+            '^a$' { '-#+ 0' }
+            '^s$' { '-#' }
+            '^n$' { '' }
+            default { '-' }
+        }
+        foreach ($flag in $flags.ToCharArray()) {
+            if (!$allowedFlags.Contains([string]$flag)) { throw "Invalid flag for $($match.Value)" }
+        }
+        if (($match.Groups['precision'].Success -and $conversion -notmatch '^[bhsfega]$') -or
+            ($width -and $conversion -eq 'n')) { throw "Invalid precision or width for $($match.Value)" }
         if ($type -in @('%', 'n')) { continue }
         if (-not $match.Groups['index'].Success -or $match.Value.Contains('<')) {
             throw "Non-positional placeholder in $($Node.OuterXml)"
@@ -35,7 +53,7 @@ function Get-FormatSignature([System.Xml.XmlElement]$Node) {
     return (@($tokens | Sort-Object) -join ',')
 }
 
-function Read-TextResources([string]$Directory, [System.Collections.Generic.List[string]]$Problems) {
+function Read-TextResources([string]$Directory, [System.Collections.Generic.List[string]]$Problems, $Fallback = @{}) {
     $result = @{}
     if (-not (Test-Path -LiteralPath $Directory -PathType Container)) { return $result }
     foreach ($file in Get-ChildItem -LiteralPath $Directory -Filter '*.xml' -File | Sort-Object Name) {
@@ -81,6 +99,21 @@ function Read-TextResources([string]$Directory, [System.Collections.Generic.List
             }
         }
     }
+    foreach ($resource in $result.Values) {
+        foreach ($part in @($resource.Signatures.Keys)) {
+            $signature = $resource.Signatures[$part]
+            $seen = @{}
+            while ($signature -clike '@string/*') {
+                $reference = $signature.Substring(1)
+                if ($seen.ContainsKey($reference)) { $Problems.Add("FORMAT cyclic alias $Directory/$reference"); break }
+                $seen[$reference] = $true
+                $referenced = if ($result.ContainsKey($reference)) { $result[$reference] } else { $Fallback[$reference] }
+                if ($null -eq $referenced) { $Problems.Add("FORMAT unresolved alias $Directory/$reference"); break }
+                $signature = $referenced.Signatures['0']
+            }
+            $resource.Signatures[$part] = $signature
+        }
+    }
     return $result
 }
 
@@ -97,7 +130,7 @@ function Test-ResourceParity([string]$Root) {
         }
     }
     foreach ($language in @('fi', 'sv', 'de', 'fr', 'es', 'pt-rBR')) {
-        $translated = Read-TextResources (Join-Path $Root "values-$language") $problems
+        $translated = Read-TextResources (Join-Path $Root "values-$language") $problems $base
         foreach ($identity in $base.Keys | Sort-Object) {
             $source = $base[$identity]
             $key = $source.Name
@@ -148,6 +181,7 @@ function Invoke-SelfTest {
   <string name="label">Time %1$s: %2$d</string>
   <string name="repeat">%1$s %1$s %%</string>
   <string name="required">Required</string>
+  <string name="alias">@string/label</string>
   <string name="count">Count</string>
   <plurals name="count"><item quantity="one">%1$d minute</item><item quantity="other">%1$d minutes</item></plurals>
   <string-array name="praise"><item>Good</item><item>%1$s</item></string-array>
@@ -163,6 +197,8 @@ function Invoke-SelfTest {
         if ($errors.Count) { throw "Valid fixture failed: $($errors -join '; ')" }
         $cases = @(
             @{ Name = 'missing key'; Text = $valid.Replace('<string name="required">Required</string>', ''); Error = 'MISSING fi/required' },
+            @{ Name = 'invalid decimal flag'; Text = $valid.Replace('%2$d', '%2$#d'); Error = 'FORMAT' },
+            @{ Name = 'incompatible alias'; Text = $valid.Replace('@string/label', '@string/required'); Error = 'PLACEHOLDER' },
             @{ Name = 'missing format width'; Text = $valid.Replace('%1$s', '%1$-s'); Error = 'FORMAT' },
             @{ Name = 'argument type'; Text = $valid.Replace('Time %1$s: %2$d', 'Time %1$s: %2$s'); Error = 'PLACEHOLDER fi/label/' },
             @{ Name = 'argument multiplicity'; Text = $valid.Replace('%1$s %1$s %%', '%1$s %%'); Error = 'PLACEHOLDER fi/repeat/' },

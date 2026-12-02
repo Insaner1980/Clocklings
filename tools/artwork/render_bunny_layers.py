@@ -13,8 +13,9 @@ import bmesh
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from reference_finish import render_still, saved_scene_name
 from export_wardrobe import read_layer_pixels
-from reference_finish import configure, toy_eye, studio
+from reference_finish import scene_materials, configure, toy_eye, studio
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -350,16 +351,26 @@ def build():
 
 
 def render_layers(scene):
+    from artwork_outputs import staged_atlases
+    with staged_atlases(OUTPUT) as stage:
+        _render_layers(scene, stage)
+
+
+def _render_layers(scene, stage):
     geometry = [o for o in scene.objects if o.get("layer")]
+    materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():
-        ramp = next(n for n in bpy.data.materials["Bunny arms"].node_tree.nodes if n.type == "VALTORGB")
-        ramp.color_ramp.elements[0].color = tuple(linear(int(hex_color[i:i + 2],16)/255*0.5+0.5) for i in (0,2,4)) + (1,)
-        ramp.color_ramp.elements[1].color = rgba(hex_color)
-        shader = next(n for n in bpy.data.materials["Bunny fur"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        shader.inputs["Base Color"].default_value = rgba(hex_color)
+        for material in materials["Bunny arms"]:
+            ramp = next(n for n in material.node_tree.nodes if n.type == "VALTORGB")
+            ramp.color_ramp.elements[0].color = tuple(linear(int(hex_color[i:i + 2],16)/255*0.5+0.5) for i in (0,2,4)) + (1,)
+            ramp.color_ramp.elements[1].color = rgba(hex_color)
+        for material in materials["Bunny fur"]:
+            shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            shader.inputs["Base Color"].default_value = rgba(hex_color)
         for name, white_mix, factor in (("Bunny pale fur", 0.5, 1), ("Bunny foot fur", 0.22, 1), ("Bunny creases", 0, 0.68)):
-            shader = next(n for n in bpy.data.materials[name].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            shader.inputs["Base Color"].default_value = tuple(linear((int(hex_color[i:i + 2], 16) / 255 * (1 - white_mix) + white_mix) * factor) for i in (0, 2, 4)) + (1,)
+            for material in materials[name]:
+                shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                shader.inputs["Base Color"].default_value = tuple(linear((int(hex_color[i:i + 2], 16) / 255 * (1 - white_mix) + white_mix) * factor) for i in (0, 2, 4)) + (1,)
         atlas = np.zeros((1028, 992, 4), dtype=np.float32)
         for group, (rect, origin) in REGIONS.items():
             for obj in geometry:
@@ -369,7 +380,7 @@ def render_layers(scene):
                 obj.hide_render = obj["layer"] != group
             path = SCRATCH / f"{color}_{group}.png"
             scene.render.filepath = str(path)
-            bpy.ops.render.render(write_still=True)
+            render_still(scene)
             rendered = bpy.data.images.load(str(path), check_existing=False)
             pixels = read_layer_pixels(rendered, 720, 900)
             bpy.data.images.remove(rendered)
@@ -384,7 +395,7 @@ def render_layers(scene):
         image = bpy.data.images.new(f"Bunny {color}", width=992, height=1028, alpha=True)
         image.colorspace_settings.name = "sRGB"
         image.pixels.foreach_set(atlas[::-1].reshape(-1))
-        image.filepath_raw = str(OUTPUT / f"bunny_rendered_{color}.png")
+        image.filepath_raw = str(stage / f"bunny_rendered_{color}.png")
         image.file_format = "PNG"
         image.save()
         bpy.data.images.remove(image)
@@ -398,7 +409,7 @@ if __name__ == "__main__":
         if bpy.app.background:
             # Turn the scene-only library into a normal editable startup file.
             bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
-            scene = bpy.data.scenes["Clocklings bunny"]
+            scene = bpy.data.scenes[saved_scene_name(bpy.data.scenes.keys(), "Clocklings bunny")]
             bpy.context.window.scene = scene
             for other in list(bpy.data.scenes):
                 if other != scene and not other.objects:
@@ -407,12 +418,12 @@ if __name__ == "__main__":
             bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE))
     else:
         bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
-        scene = bpy.data.scenes["Clocklings bunny"]
+        scene = bpy.data.scenes[saved_scene_name(bpy.data.scenes.keys(), "Clocklings bunny")]
         bpy.context.window.scene = scene
         configure(scene)
     print(f"SCENE_READY {scene.name}: {len(scene.objects)} objects, {len(bpy.data.scenes)} scene(s)", flush=True)
     if "--preview" in sys.argv:
         scene.render.filepath = str(SCRATCH / "preview.png")
-        bpy.ops.render.render(write_still=True)
+        render_still(scene)
     else:
         render_layers(scene)

@@ -11,6 +11,7 @@ import sys
 import bpy
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from reference_finish import render_still
 from export_wardrobe import read_layer_pixels
 from reference_finish import polish_robot
 
@@ -80,7 +81,7 @@ left_arm = descendants("Arm R - wave")  # Viewer left.
 right_arm = descendants("Arm L - wave")
 key = descendants("Accessory - wind-up key")
 legs = {obj for obj in scene.objects if obj.name.startswith(("Boot ", "Shin ", "Ankle cuff "))}
-body = descendants("Body - breathing") - head - eyes - left_arm - right_arm - key
+body = descendants("Body - breathing") - head - eyes - left_arm - right_arm - key - legs
 groups = dict(head=head, body=body, legs=legs, arm_left=left_arm, arm_right=right_arm, eyes=eyes, key=key)
 geometry = [obj for obj in scene.objects if obj.type in {"MESH", "CURVE"}]
 bpy.data.objects["Studio floor"].hide_render = True
@@ -102,7 +103,7 @@ for color, (shell, joints) in COLORS.items():
                 obj.hide_render = obj.name == "Studio floor" or (obj in key and part != "key") or (obj in eyes and part != "eyes")
             path = SCRATCH / f"{color}_{part}.png"
             scene.render.filepath = str(path)
-            bpy.ops.render.render(write_still=True)
+            render_still(scene)
             rendered = bpy.data.images.load(str(path), check_existing=False)
             pixels = read_layer_pixels(rendered, 720, 900)
             bpy.data.images.remove(rendered)
