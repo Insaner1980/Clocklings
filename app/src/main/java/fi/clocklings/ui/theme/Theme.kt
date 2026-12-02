@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import fi.clocklings.ui.ProvideReduceMotion
 
 private val SkColorScheme =
     lightColorScheme(
@@ -38,9 +37,7 @@ private val SkTypography =
 /** The application's light theme. */
 @Composable
 fun ClocklingsTheme(content: @Composable () -> Unit) {
-    ProvideReduceMotion {
-        MaterialTheme(colorScheme = SkColorScheme, typography = SkTypography, content = content)
-    }
+    MaterialTheme(colorScheme = SkColorScheme, typography = SkTypography, content = content)
 }
 
 enum class Section(

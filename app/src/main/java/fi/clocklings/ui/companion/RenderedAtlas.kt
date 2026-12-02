@@ -20,8 +20,6 @@ internal fun rememberRenderedAtlas(
 }
 
 internal object RenderedAtlas {
-    private const val ROWS_PER_BATCH = 64
-
     // These fixed drawable-nodpi resources have no density, locale, or theme variants.
     private val images = mutableMapOf<Int, WeakReference<ImageBitmap>>()
 
@@ -40,17 +38,10 @@ internal object RenderedAtlas {
         val bitmap = checkNotNull(BitmapFactory.decodeResource(resources, resource, options))
         // libwebp and PNG decoding round premultiplied alpha differently on older Android versions.
         // Decode exact straight RGBA, then use Android's ARGB writer (the same rounding as PNG).
-        val width = bitmap.width
-        val batchHeight = minOf(bitmap.height, ROWS_PER_BATCH)
-        val pixels = IntArray(width * batchHeight)
-        for (top in 0 until bitmap.height step batchHeight) {
-            val rows = minOf(batchHeight, bitmap.height - top)
-            // Unread rows still contain straight alpha. Only publish the bitmap after the last write.
-            bitmap.setPremultiplied(false)
-            bitmap.getPixels(pixels, 0, width, 0, top, width, rows)
-            bitmap.setPremultiplied(true)
-            bitmap.setPixels(pixels, 0, width, 0, top, width, rows)
-        }
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        bitmap.setPremultiplied(true)
+        bitmap.setPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         return bitmap.asImageBitmap().also { images[resource] = WeakReference(it) }
     }
 }

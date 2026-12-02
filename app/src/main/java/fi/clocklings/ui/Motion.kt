@@ -8,9 +8,7 @@ import android.provider.Settings
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,16 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 fun isReduceMotion(context: Context): Boolean =
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
-private val LocalReduceMotion = compositionLocalOf<Boolean?> { null }
-
-@Composable
-internal fun ProvideReduceMotion(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalReduceMotion provides rememberReduceMotion(), content = content)
-}
-
 @Composable
 fun rememberReduceMotion(): Boolean {
-    LocalReduceMotion.current?.let { return it }
     val context = LocalContext.current
     var reduced by remember(context) { mutableStateOf(isReduceMotion(context)) }
     DisposableEffect(context) {
@@ -45,8 +35,6 @@ fun rememberReduceMotion(): Boolean {
             false,
             observer,
         )
-        // Pick up any change between the initial read and observer registration.
-        reduced = isReduceMotion(context)
         onDispose { context.contentResolver.unregisterContentObserver(observer) }
     }
     return reduced
