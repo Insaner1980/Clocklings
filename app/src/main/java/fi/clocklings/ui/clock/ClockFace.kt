@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -211,7 +212,7 @@ private fun ClockDial(
             under.forEach { drawMark(it, textMeasurer, styles) }
             drawTicks()
             drawNumbers(textMeasurer, styles)
-            drawHands(raw, highlight, pulse, interactive && !mini, appearance.handsAt(mini))
+            drawHands(raw, highlight, pulse?.value ?: 0f, interactive && !mini, appearance.handsAt(mini))
             drawCoveredNumerals(textMeasurer, styles, raw, showHelp, under)
             if (showHelp && is24) drawCoveredInnerNumerals(textMeasurer, styles, raw)
             drawCircle(SkColors.Ink, S.PIN_RADIUS, Offset(S.CENTER, S.CENTER))
@@ -435,16 +436,21 @@ private fun zoneLabelAlpha(
     return ((nearest - S.ZONE_HIDE_ANGLE) / (S.ZONE_FADE_ANGLE - S.ZONE_HIDE_ANGLE)).coerceIn(0f, 1f)
 }
 
+// Tick positions are in dial coordinates. The canvas applies the viewport scale.
+private class DialTick(minute: Int) {
+    private val big = minute % ClockTime.MINUTES_PER_NUMBER == 0
+    private val angle = minute * ClockTime.DEGREES_PER_MINUTE
+    val start = S.point(if (big) S.TICK_BIG_INNER else S.TICK_SMALL_INNER, angle)
+    val end = S.point(S.TICK_OUTER, angle)
+    val width = if (big) S.TICK_BIG_WIDTH else S.TICK_SMALL_WIDTH
+    val color = if (big) SkColors.Ink else SkColors.Tick
+}
+
+private val dialTicks = Array(ClockTime.MINUTES_PER_HOUR, ::DialTick)
+
 private fun DrawScope.drawTicks() {
-    for (i in 0 until ClockTime.MINUTES_PER_HOUR) {
-        val big = i % ClockTime.MINUTES_PER_NUMBER == 0
-        drawLine(
-            color = if (big) SkColors.Ink else SkColors.Tick,
-            start = S.point(if (big) S.TICK_BIG_INNER else S.TICK_SMALL_INNER, i * ClockTime.DEGREES_PER_MINUTE),
-            end = S.point(S.TICK_OUTER, i * ClockTime.DEGREES_PER_MINUTE),
-            strokeWidth = if (big) S.TICK_BIG_WIDTH else S.TICK_SMALL_WIDTH,
-            cap = StrokeCap.Round,
-        )
+    for (tick in dialTicks) {
+        drawLine(tick.color, tick.start, tick.end, tick.width, cap = StrokeCap.Round)
     }
 }
 
@@ -760,22 +766,21 @@ private fun Modifier.clockDrag(
 private fun highlightPulse(
     highlight: Hand?,
     reduceMotion: Boolean,
-): Float =
+): State<Float>? =
     if (highlight != null && !reduceMotion) {
         val transition = rememberInfiniteTransition(label = "korostus")
-        transition
-            .animateFloat(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec =
-                    infiniteRepeatable(
-                        tween(S.PULSE_HALF_MS, easing = FastOutSlowInEasing),
-                        RepeatMode.Reverse,
-                    ),
-                label = "korostus",
-            ).value
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec =
+                infiniteRepeatable(
+                    tween(S.PULSE_HALF_MS, easing = FastOutSlowInEasing),
+                    RepeatMode.Reverse,
+                ),
+            label = "korostus",
+        )
     } else {
-        0f
+        null
     }
 
 private fun clockActions(

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import fi.clocklings.domain.AppLanguage
 import fi.clocklings.domain.ClockTime
+import fi.clocklings.domain.Hand
 import fi.clocklings.domain.timeLanguage
 import fi.clocklings.ui.locale.LocalAppLanguage
 import fi.clocklings.ui.theme.ClocklingsTheme
@@ -46,6 +47,32 @@ import kotlin.math.sin
 @RunWith(RobolectricTestRunner::class)
 class ClockFaceUpdateTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun highlightedMinuteHandPulsesAtAFixedTime() {
+        val command = ClockCommand(15)
+        lateinit var view: View
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            view = LocalView.current
+            ClocklingsTheme {
+                ClockFace(command, Modifier.size(240.dp).testTag("clock"), highlight = Hand.MINUTE)
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        val bounds = compose.onNodeWithTag("clock").fetchSemanticsNode().boundsInRoot
+
+        fun minuteHandWidth(): Int {
+            val image = captureClock(view, bounds)
+            // At quarter past, the minute hand crosses this column halfway along its shaft.
+            val x = image.width * 2 / 3
+            return (0 until image.height).count { y -> image[x, y] == SkColors.Minute }
+        }
+
+        val restingWidth = minuteHandWidth()
+        compose.mainClock.advanceTimeBy(ClockSpec.PULSE_HALF_MS.toLong())
+        assertTrue(restingWidth > 0 && minuteHandWidth() > restingWidth)
+    }
 
     @Test
     fun dayPartNeverErasesTheMinuteHand() {
