@@ -75,6 +75,25 @@ class ClockFaceUpdateTest {
     }
 
     @Test
+    fun dayPartFollowsTheHandsFromNightThroughMorningToAfternoon() {
+        val command = mutableStateOf(ClockCommand(180))
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            ClocklingsTheme { ClockFace(command.value, period = ClockTime.DAY, clockSize = 240.dp) }
+        }
+        compose.onNodeWithText("night").assertIsDisplayed()
+        compose.runOnIdle { command.value = ClockCommand(900, 3000, exact = true) }
+        compose.mainClock.advanceTimeBy(160)
+        compose.onNodeWithText("night").assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(1400)
+        compose.onNodeWithText("morning").assertIsDisplayed()
+        // The lesson settles the hands before displaying its final caption, even if they are still moving.
+        compose.runOnIdle { command.value = ClockCommand(900) }
+        compose.mainClock.advanceTimeBy(32)
+        compose.onNodeWithText("afternoon").assertIsDisplayed()
+    }
+
+    @Test
     fun dayPartNeverErasesTheMinuteHand() {
         val viewport = mutableStateOf(411 to 1f)
         val time = mutableIntStateOf(30)

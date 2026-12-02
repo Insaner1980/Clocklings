@@ -6,10 +6,17 @@ import org.junit.Test
 class WardrobeSectionTest {
     @Test
     fun selectionFollowsTopHeadingsAndShortFinalSection() {
-        assertEquals(0, wardrobeSectionIndex(0, 500, listOf(200f, 400f, 600f), 100f))
-        assertEquals(1, wardrobeSectionIndex(300, 500, listOf(-100f, 100f, 300f), 100f))
-        assertEquals(2, wardrobeSectionIndex(500, 500, listOf(-300f, -100f, 200f), 100f))
-        assertEquals(0, wardrobeSectionIndex(0, 0, listOf(200f, 400f, 600f), 100f))
+        assertEquals(0, wardrobeSectionIndex(0, 500, listOf(200f, 400f, 600f), 100f, 400))
+        assertEquals(1, wardrobeSectionIndex(300, 500, listOf(-100f, 100f, 300f), 100f, 400))
+        assertEquals(2, wardrobeSectionIndex(500, 500, listOf(-300f, -100f, 200f), 100f, 400))
+        assertEquals(0, wardrobeSectionIndex(0, 0, listOf(200f, 400f, 600f), 100f, 400))
+    }
+
+    @Test
+    fun upcomingHeadingBecomesSelectedAsItsSectionTakesOverTheViewport() {
+        val headings = listOf(-300f, -60f, 250f, 810f)
+        assertEquals(2, wardrobeSectionIndex(300, 1000, headings, 100f, 400))
+        assertEquals(1, wardrobeSectionIndex(300, 1000, headings, 100f, 200))
     }
 
     @Test

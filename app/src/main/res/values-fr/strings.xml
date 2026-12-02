@@ -247,8 +247,8 @@
     <string name="l_puoli_p3a">On dit trois heures et demie : une demi-heure est passée depuis trois heures.</string>
     <string name="l_puoli_p3b">En chiffres, il est 3:30.</string>
     <string name="l_puoli_say_digits">Trois heures et demie s’écrit 3:30.</string>
-    <string name="l_puoli_p4a">Avant et demie, on nomme l’heure que la petite aiguille a dépassée.</string>
-    <string name="l_puoli_p4b">Entre le 7 et le 8, il est sept heures et demie.</string>
+    <string name="l_puoli_p4a">Pour dire l’heure avec « et demie », on nomme l’heure que la petite aiguille a dépassée.</string>
+    <string name="l_puoli_p4b">Quand la petite aiguille est à mi-chemin entre le 7 et le 8, il est sept heures et demie.</string>
     <string name="l_puoli_q">Quelle heure est-il ?</string>
     <string name="l_puoli_c1">Cinq heures et demie</string>
     <string name="l_puoli_c2">Quatre heures et demie</string>
@@ -276,8 +276,8 @@
     <string name="l_ylivaille_p1b">On compte les minutes passées depuis l’heure pile.</string>
     <string name="l_ylivaille_p2a">Sur la moitié gauche, on peut dire moins.</string>
     <string name="l_ylivaille_p2b">On compte les minutes qui restent avant l’heure pile suivante.</string>
-    <string name="l_ylivaille_p3a">Pour les minutes passées, on nomme l’heure que la petite aiguille a dépassée.</string>
-    <string name="l_ylivaille_p3b">Avec moins, on nomme l’heure suivante.</string>
+    <string name="l_ylivaille_p3a">Pour les minutes passées, on nomme l’heure que la petite aiguille a dépassée. Avec « moins », on nomme l’heure suivante.</string>
+    <string name="l_ylivaille_p3b">À quatre heures moins cinq, il reste cinq minutes avant quatre heures.</string>
     <string name="l_ylivaille_q">Quelle heure est-il ?</string>
     <string name="l_ylivaille_c1">Quatre heures dix</string>
     <string name="l_ylivaille_c2">Quatre heures moins dix</string>

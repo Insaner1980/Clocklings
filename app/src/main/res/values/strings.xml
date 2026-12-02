@@ -247,8 +247,8 @@
     <string name="l_puoli_p3a">We say half past three: half an hour has passed since three o\'clock.</string>
     <string name="l_puoli_p3b">In numbers, it is 3:30.</string>
     <string name="l_puoli_say_digits">Half past three is 3:30.</string>
-    <string name="l_puoli_p4a">After half past, name the hour the short hand has passed.</string>
-    <string name="l_puoli_p4b">Between 7 and 8, it is half past seven.</string>
+    <string name="l_puoli_p4a">When we say half past, we name the hour the short hand has already passed.</string>
+    <string name="l_puoli_p4b">With the short hand halfway between 7 and 8, we say half past seven.</string>
     <string name="l_puoli_q">What time is it?</string>
     <string name="l_puoli_c1">Half past five</string>
     <string name="l_puoli_c2">Half past four</string>
@@ -276,8 +276,8 @@
     <string name="l_ylivaille_p1b">We count how many minutes have passed since the whole hour.</string>
     <string name="l_ylivaille_p2a">On the left side, we can say to.</string>
     <string name="l_ylivaille_p2b">We count how many minutes remain until the next whole hour.</string>
-    <string name="l_ylivaille_p3a">With past, name the hour the short hand has passed.</string>
-    <string name="l_ylivaille_p3b">With to, name the hour that comes next.</string>
+    <string name="l_ylivaille_p3a">With past, name the hour the short hand has passed. With to, name the next hour.</string>
+    <string name="l_ylivaille_p3b">At five to four, only five minutes are left until four.</string>
     <string name="l_ylivaille_q">What time is it?</string>
     <string name="l_ylivaille_c1">Ten past four</string>
     <string name="l_ylivaille_c2">Ten to four</string>

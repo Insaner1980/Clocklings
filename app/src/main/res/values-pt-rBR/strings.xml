@@ -230,8 +230,8 @@
     <string name="l_puoli_p3a">Dizemos três e meia: passou meia hora desde as três.</string>
     <string name="l_puoli_p3b">Em números: 3:30.</string>
     <string name="l_puoli_say_digits">Três e meia é 3:30.</string>
-    <string name="l_puoli_p4a">Antes de dizer e meia, diga a hora da qual o ponteiro pequeno já passou.</string>
-    <string name="l_puoli_p4b">Entre o 7 e o 8, são sete e meia.</string>
+    <string name="l_puoli_p4a">Quando dizemos “e meia”, usamos a hora que o ponteiro pequeno já passou.</string>
+    <string name="l_puoli_p4b">Quando o ponteiro pequeno está no meio do caminho entre o 7 e o 8, são sete e meia.</string>
     <string name="l_puoli_q">Que horas são?</string>
     <string name="l_puoli_c1">Cinco e meia</string>
     <string name="l_puoli_c2">Quatro e meia</string>
@@ -257,8 +257,8 @@
     <string name="l_ylivaille_p1b">Contamos quantos minutos passaram desde a hora exata.</string>
     <string name="l_ylivaille_p2a">No lado esquerdo, podemos usar para.</string>
     <string name="l_ylivaille_p2b">Contamos quantos minutos faltam para a próxima hora exata.</string>
-    <string name="l_ylivaille_p3a">Ao usar e, diga a hora da qual o ponteiro pequeno já passou.</string>
-    <string name="l_ylivaille_p3b">Ao usar para, diga a hora que vem a seguir.</string>
+    <string name="l_ylivaille_p3a">Com “e”, diga a hora que o ponteiro pequeno já passou. Com “para”, diga a próxima hora.</string>
+    <string name="l_ylivaille_p3b">Quando são cinco para as quatro, faltam cinco minutos para as quatro.</string>
     <string name="l_ylivaille_q">Que horas são?</string>
     <string name="l_ylivaille_c1">Quatro e dez</string>
     <string name="l_ylivaille_c2">Dez para as quatro</string>

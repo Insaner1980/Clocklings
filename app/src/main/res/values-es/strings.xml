@@ -230,7 +230,7 @@
     <string name="l_puoli_p3b">En números, se escribe 3:30.</string>
     <string name="l_puoli_say_digits">Escribimos las tres y media así: 3:30.</string>
     <string name="l_puoli_p4a">Para decir la hora y media, nombra primero la hora que ya ha pasado la aguja corta.</string>
-    <string name="l_puoli_p4b">Entre el 7 y el 8, son las siete y media.</string>
+    <string name="l_puoli_p4b">Cuando la aguja corta está a medio camino entre el 7 y el 8, son las siete y media.</string>
     <string name="l_puoli_q">¿Qué hora es?</string>
     <string name="l_puoli_c1">Las cinco y media</string>
     <string name="l_puoli_c2">Las cuatro y media</string>
@@ -256,8 +256,8 @@
     <string name="l_ylivaille_p1b">Contamos cuántos minutos han pasado desde la hora en punto.</string>
     <string name="l_ylivaille_p2a">En el lado izquierdo, podemos decir menos.</string>
     <string name="l_ylivaille_p2b">Contamos cuántos minutos faltan para la siguiente hora en punto.</string>
-    <string name="l_ylivaille_p3a">Con y, nombramos la hora que ya ha pasado la aguja corta.</string>
-    <string name="l_ylivaille_p3b">Con menos, nombramos la hora que viene después.</string>
+    <string name="l_ylivaille_p3a">Con «y», nombramos la hora que ya ha pasado la aguja corta. Con «menos», nombramos la hora siguiente.</string>
+    <string name="l_ylivaille_p3b">A las cuatro menos cinco faltan cinco minutos para las cuatro.</string>
     <string name="l_ylivaille_q">¿Qué hora es?</string>
     <string name="l_ylivaille_c1">Las cuatro y diez</string>
     <string name="l_ylivaille_c2">Las cuatro menos diez</string>

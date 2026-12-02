@@ -248,7 +248,7 @@
     <string name="l_puoli_p3b">Med siffror är tiden 3.30.</string>
     <string name="l_puoli_say_digits">Halv fyra är 3.30 med siffror.</string>
     <string name="l_puoli_p4a">När du säger halv nämner du nästa timme, som den korta visaren är på väg mot.</string>
-    <string name="l_puoli_p4b">Mellan 7 och 8 är klockan halv åtta.</string>
+    <string name="l_puoli_p4b">När den korta visaren är halvvägs mellan 7 och 8 är klockan halv åtta.</string>
     <string name="l_puoli_q">Vad är klockan?</string>
     <string name="l_puoli_c1">Halv sex</string>
     <string name="l_puoli_c2">Halv fem</string>
@@ -274,8 +274,8 @@
     <string name="l_ylivaille_p1b">Vi räknar hur många minuter som har gått sedan hel timme.</string>
     <string name="l_ylivaille_p2a">På vänstra sidan kan vi till exempel säga tjugo i.</string>
     <string name="l_ylivaille_p2b">Vi räknar hur många minuter som är kvar till nästa hela timme.</string>
-    <string name="l_ylivaille_p3a">När du till exempel säger tio över nämner du timmen som den korta visaren har passerat.</string>
-    <string name="l_ylivaille_p3b">När du säger tio i nämner du nästa timme.</string>
+    <string name="l_ylivaille_p3a">Vid tio över tre har den korta visaren passerat trean. Vid tio i fyra är den på väg mot fyran.</string>
+    <string name="l_ylivaille_p3b">När klockan är fem i fyra är det fem minuter kvar till fyra.</string>
     <string name="l_ylivaille_q">Vad är klockan?</string>
     <string name="l_ylivaille_c1">Tio över fyra</string>
     <string name="l_ylivaille_c2">Tio i fyra</string>
