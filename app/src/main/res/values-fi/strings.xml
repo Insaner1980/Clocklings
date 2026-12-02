@@ -248,7 +248,7 @@
     <string name="l_puoli_p3b">Numeroina aika on 3.30.</string>
     <string name="l_puoli_say_digits">Puoli neljä on numeroina 3.30.</string>
     <string name="l_puoli_p4a">Kun sanot puoli, nimeä seuraava tunti, jota lyhyt viisari lähestyy.</string>
-    <string name="l_puoli_p4b">Numeroiden 7 ja 8 välissä kello on puoli kahdeksan.</string>
+    <string name="l_puoli_p4b">Kun lyhyt viisari on tasan numeroiden 7 ja 8 puolivälissä, kello on puoli kahdeksan.</string>
     <string name="l_puoli_q">Mitä kello on?</string>
     <string name="l_puoli_c1">Puoli kuusi</string>
     <string name="l_puoli_c2">Puoli viisi</string>
@@ -274,8 +274,8 @@
     <string name="l_ylivaille_p1b">Laskemme, kuinka monta minuuttia tasatunnista on kulunut.</string>
     <string name="l_ylivaille_p2a">Vasemmalla puolella voimme sanoa esimerkiksi kahtakymmentä vaille.</string>
     <string name="l_ylivaille_p2b">Laskemme, kuinka monta minuuttia seuraavaan tasatuntiin on jäljellä.</string>
-    <string name="l_ylivaille_p3a">Kun sanot esimerkiksi kymmentä yli, nimeä tunti, jonka lyhyt viisari on ohittanut.</string>
-    <string name="l_ylivaille_p3b">Kun sanot kymmentä vaille, nimeä seuraava tunti.</string>
+    <string name="l_ylivaille_p3a">Kymmentä yli kolme lyhyt viisari on ohittanut kolmosen. Kymmentä vaille neljä se lähestyy nelosta.</string>
+    <string name="l_ylivaille_p3b">Kun kello on viittä vaille neljä, neljään on viisi minuuttia.</string>
     <string name="l_ylivaille_q">Mitä kello on?</string>
     <string name="l_ylivaille_c1">Kymmentä yli neljä</string>
     <string name="l_ylivaille_c2">Kymmentä vaille neljä</string>

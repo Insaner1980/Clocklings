@@ -237,8 +237,8 @@
     <string name="l_puoli_p3a">Wir sagen halb vier: Die Hälfte der Stunde bis vier Uhr ist vergangen.</string>
     <string name="l_puoli_p3b">In Zahlen ist das 3:30.</string>
     <string name="l_puoli_say_digits">Halb vier ist 3:30.</string>
-    <string name="l_puoli_p4a">Nach halb nennen wir die nächste Stunde, auf die der kurze Zeiger zuwandert.</string>
-    <string name="l_puoli_p4b">Zwischen 7 und 8 ist es halb acht.</string>
+    <string name="l_puoli_p4a">Wenn wir halb sagen, nennen wir die Stunde, auf die der kurze Zeiger zuwandert.</string>
+    <string name="l_puoli_p4b">Steht der kurze Zeiger genau zwischen 7 und 8, ist es halb acht.</string>
     <string name="l_puoli_q">Wie spät ist es?</string>
     <string name="l_puoli_c1">Halb sechs</string>
     <string name="l_puoli_c2">Halb fünf</string>
@@ -267,8 +267,8 @@
     <string name="l_ylivaille_p2a">Auf der linken Seite sagen wir zum Beispiel zwanzig vor.</string>
     <string name="l_ylivaille_p2b">Wir zählen die Minuten bis zur nächsten vollen Stunde.</string>
     <!-- Correct grammar: "an der" refers to "die Stunde"; the next "der" belongs to "der kurze Zeiger". -->
-    <string name="l_ylivaille_p3a" tools:ignore="Typos">Bei zehn nach nennen wir die Stunde, an der der kurze Zeiger schon vorbei ist.</string>
-    <string name="l_ylivaille_p3b">Bei zehn vor nennen wir die nächste Stunde.</string>
+    <string name="l_ylivaille_p3a" tools:ignore="Typos">Bei zehn nach drei ist der kurze Zeiger schon an der 3 vorbei. Bei zehn vor vier nennen wir die nächste Stunde.</string>
+    <string name="l_ylivaille_p3b">Um fünf vor vier sind es noch fünf Minuten bis vier Uhr.</string>
     <string name="l_ylivaille_q">Wie spät ist es?</string>
     <string name="l_ylivaille_c1">Zehn nach vier</string>
     <string name="l_ylivaille_c2">Zehn vor vier</string>

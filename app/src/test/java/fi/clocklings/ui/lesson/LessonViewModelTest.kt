@@ -1,9 +1,11 @@
 package fi.clocklings.ui.lesson
 
+import fi.clocklings.R
 import fi.clocklings.audio.Sound
 import fi.clocklings.domain.AppLanguage
 import fi.clocklings.domain.Hand
 import fi.clocklings.domain.Mark
+import fi.clocklings.domain.Text
 import fi.clocklings.ui.FakeServices
 import fi.clocklings.ui.MainDispatcherRule
 import fi.clocklings.ui.components.OptionState
@@ -97,6 +99,29 @@ class LessonViewModelTest {
             assertEquals(240, vm.state.value.clock.time)
             assertEquals(6000, vm.state.value.clock.ms)
             assertTrue(vm.state.value.clock.exact)
+        }
+
+    @Test
+    fun nightCaptionClearsDuringBothMovesToAfternoon() =
+        scope.runTest {
+            val vm = vm(listOf("vrk"))
+            val pages = listOf(2800L to R.string.l_vrk_say_sum, 2600L to R.string.l_vrk_say_afternoon)
+            for ((beforeMove, afternoonCaption) in pages) {
+                vm.next()
+                advanceTimeBy(beforeMove - 1)
+                assertEquals(180, vm.state.value.clock.time)
+                assertEquals(Text.Res(R.string.l_vrk_say_night), vm.state.value.caption)
+                advanceTimeBy(2)
+                assertEquals(900, vm.state.value.clock.time)
+                assertNull(vm.state.value.caption)
+                val moveDuration = vm.state.value.clock.ms
+                advanceTimeBy(moveDuration.toLong() - 2)
+                assertNull(vm.state.value.caption)
+                advanceUntilIdle()
+                assertEquals(Text.Res(afternoonCaption), vm.state.value.caption)
+                assertEquals(900, vm.state.value.clock.time)
+                assertEquals(0, vm.state.value.clock.ms)
+            }
         }
 
     @Test

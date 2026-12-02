@@ -118,6 +118,7 @@ private fun ExplorePanel(
 ) {
     val app = LocalAppViewModel.current
     FlatPanel {
+        Text(stringResource(R.string.legend_drag), style = SkType.SmallSoft)
         TimeReadout(time, h24, speechAvailable, app::speak)
         HandLegend()
     }
@@ -128,13 +129,12 @@ private fun ExplorePanel(
 private fun HandLegend() {
     val hour = stringResource(R.string.legend_hour)
     val minute = stringResource(R.string.legend_minute)
-    val drag = stringResource(R.string.legend_drag)
     CompanionTip(
         fallback = {
-            FlatPanel(color = SkColors.Bubble) { LegendRows(hour, minute, drag) }
+            FlatPanel(color = SkColors.Bubble) { LegendRows(hour, minute) }
         },
     ) {
-        LegendRows(hour, minute, drag)
+        LegendRows(hour, minute)
     }
 }
 
@@ -142,11 +142,9 @@ private fun HandLegend() {
 private fun ColumnScope.LegendRows(
     hour: String,
     minute: String,
-    drag: String,
 ) {
     LegendRow(SkColors.Hour, SkDimens.LegendSwatchShort, hour)
     LegendRow(SkColors.Minute, SkDimens.LegendSwatchLong, minute)
-    Text(drag, style = SkType.SmallSoft.copy(color = SkColors.InkSoft))
 }
 
 @Composable

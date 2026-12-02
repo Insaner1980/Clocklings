@@ -59,6 +59,7 @@ internal class WardrobeSections(
             scroll.maxValue,
             (0 until count).map { headings[it] ?: Float.POSITIVE_INFINITY },
             viewportTop,
+            scroll.viewportSize,
         )
 
     fun select(
@@ -130,18 +131,26 @@ internal fun WardrobeSection(
     }
 }
 
-/** Top and end rules keep short final sections and pages without a scroll range unambiguous. */
+/** Use the first heading in the upper half, or the section continuing from above. */
 internal fun wardrobeSectionIndex(
     scroll: Int,
     maxScroll: Int,
     headingTops: List<Float>,
     viewportTop: Float,
-): Int =
-    when {
-        maxScroll <= 0 || scroll == 0 -> 0
-        scroll >= maxScroll -> headingTops.lastIndex.coerceAtLeast(0)
-        else -> headingTops.indexOfLast { it <= viewportTop + 1f }.coerceAtLeast(0)
-    }
+    viewportHeight: Int,
+): Int {
+    val boundarySection =
+        when {
+            maxScroll <= 0 || scroll == 0 -> 0
+            scroll >= maxScroll -> headingTops.lastIndex.coerceAtLeast(0)
+            else -> null
+        }
+    if (boundarySection != null) return boundarySection
+
+    val upperHalf = (viewportTop - 1f)..(viewportTop + viewportHeight / 2f)
+    val visible = headingTops.indexOfFirst { it in upperHalf }
+    return if (visible >= 0) visible else headingTops.indexOfLast { it <= viewportTop }.coerceAtLeast(0)
+}
 
 /** Heading and viewport positions use the same root pixel coordinates. */
 internal fun wardrobeScrollTarget(

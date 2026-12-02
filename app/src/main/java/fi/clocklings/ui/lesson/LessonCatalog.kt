@@ -359,6 +359,7 @@ object LessonCatalog {
                                 under(num(5))
                                 say(time(205))
                                 pause(2400)
+                                say(null)
                                 move(215, 1500, exact = true)
                                 pause(1700)
                                 under(num(7))
@@ -508,8 +509,11 @@ object LessonCatalog {
                                 under(num(3))
                                 say(r(R.string.l_vrk_say_night))
                                 pause(2200)
+                                say(null)
                                 move(900, 3000, exact = true)
                                 pause(3200)
+                                // Settle the hands before naming the time even with slowed system animations.
+                                move(900, 0)
                                 say(r(R.string.l_vrk_say_sum))
                             },
                             period = DAY,
@@ -521,8 +525,10 @@ object LessonCatalog {
                             demo {
                                 say(r(R.string.l_vrk_say_night))
                                 pause(2600)
+                                say(null)
                                 move(900, 2000, exact = true)
                                 pause(2200)
+                                move(900, 0)
                                 say(r(R.string.l_vrk_say_afternoon))
                             },
                             period = DAY,

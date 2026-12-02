@@ -80,6 +80,7 @@ import fi.clocklings.ui.clock.ClockCommand
 import fi.clocklings.ui.companion.NameField
 import fi.clocklings.ui.companion.WardrobeScreen
 import fi.clocklings.ui.components.OptionState
+import fi.clocklings.ui.freeclock.FreeClockScreen
 import fi.clocklings.ui.game.GameFeedback
 import fi.clocklings.ui.game.GameScreen
 import fi.clocklings.ui.game.GameUiState
@@ -112,6 +113,22 @@ class ReviewRegressionTest : ReviewTaskRegressionCases() {
             override val repository = this@ReviewRegressionTest.repository
         }
     override val model = AppViewModel(services)
+
+    @Test
+    @Config(qualifiers = "w411dp-h914dp")
+    fun exploreShowsTheDragInstructionWithoutScrolling() {
+        compose.setContent {
+            Viewport(pixelHeight()) { FreeClockScreen(h24 = true, help = true, speechAvailable = false, onBack = {}) }
+        }
+        val instruction = compose.onNodeWithText(localizedContext(language.value).getString(R.string.legend_drag))
+        for (cell in listOf(411 to 1f, 320 to 1f, 411 to 2f, 320 to 2f)) {
+            compose.runOnIdle { viewport.value = cell }
+            instruction.assertIsDisplayed()
+            val node = instruction.fetchSemanticsNode()
+            val bottom = node.positionInRoot.y + node.size.height
+            assertTrue("Drag instruction clipped at $cell", bottom <= scrollBottom() - SkDimens.ScrollFade.value)
+        }
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h914dp")

@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,6 +88,7 @@ import fi.clocklings.ui.theme.Nunito
 import fi.clocklings.ui.theme.SkColors
 import fi.clocklings.ui.theme.SkDimens
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 import fi.clocklings.ui.clock.ClockSpec as S
 
 /**
@@ -165,7 +167,15 @@ fun ClockFace(
     if (clockSize == null) {
         dial()
     } else {
-        val part = if (is24) timeLanguage(LocalAppLanguage.current).dayPart(time) else null
+        val part =
+            if (is24) {
+                val language = timeLanguage(LocalAppLanguage.current)
+                remember(state, language, interactive) {
+                    derivedStateOf { language.dayPart(if (interactive) state.value else state.raw.roundToInt()) }
+                }.value
+            } else {
+                null
+            }
         ClockBox(clockSize, dayPart = part, showZonePills = help && is24, content = dial)
     }
 }
