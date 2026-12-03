@@ -353,9 +353,12 @@ def build(kind):
     with bpy.data.libraries.load(str(ROOT/'art/models'/f'{kind}.blend'),link=False) as (source,target):
         source_name={'cat':'kitten','dog':'puppy'}.get(kind,kind)
         target.scenes=[saved_scene_name(source.scenes, 'Clocklings '+source_name)]
-    SCENE=target.scenes[0]; SCENE.name=name
+    SCENE = target.scenes[0]
+    SCENE.name = name
     try:
-        KIND=kind; SPECS={}; MATS={}
+        KIND = kind
+        SPECS = {}
+        MATS = {}
         prepare_accessory_scene(kind)
         save_accessory_scene(SCENE, ROOT/'art/models'/f'{kind}_accessories.blend')
     except BaseException:
