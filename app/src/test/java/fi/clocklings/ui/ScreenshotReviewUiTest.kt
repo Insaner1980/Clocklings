@@ -241,12 +241,7 @@ class ScreenshotReviewUiTest {
             compose.runOnIdle {
                 assertEquals("An old committed selection must not enqueue a new pager selection", 2, store.writes)
             }
-            // The thumbnail marks the saved choice while the pager previews the pending one.
-            compose.onNodeWithTag("choose_companion_CAT").assertIsSelected()
-            compose
-                .onNode(hasText("Dog") and hasAnyAncestor(hasTestTag("companion_pager")))
-                .performScrollTo()
-                .assertIsDisplayed()
+            assertSavedCatAndPendingDog()
             compose.runOnIdle {
                 pending.tryReceive().getOrThrow().complete(Unit)
             }
@@ -261,6 +256,15 @@ class ScreenshotReviewUiTest {
             model.viewModelScope.cancel()
             pending.cancel()
         }
+    }
+
+    private fun assertSavedCatAndPendingDog() {
+        // The thumbnail marks the saved choice while the pager previews the pending one.
+        compose.onNodeWithTag("choose_companion_CAT").assertIsSelected()
+        compose
+            .onNode(hasText("Dog") and hasAnyAncestor(hasTestTag("companion_pager")))
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test

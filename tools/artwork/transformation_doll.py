@@ -388,7 +388,7 @@ def fleece(name, color):
 def cloth_folds(obj, ridges):
     """Sculpt rounded gathers into the cloth, including the outer silhouette."""
     normals = [vert.normal.copy() for vert in obj.data.vertices]
-    for vert, normal in zip(obj.data.vertices, normals):
+    for vert, normal in zip(obj.data.vertices, normals, strict=True):
         x, y = 627 + vert.co.x * 200, 1130 - vert.co.z * 200
         displacement = 0
         for cx, cy, slope, half_width, spread, height in ridges:
@@ -658,7 +658,7 @@ def dragon_suit():
     belly=patch("Sewn cream belly quilt",[(555,669),(585,629),(623,611),(660,613),(688,631),(710,669),(728,721),(739,785),(735,841),(718,887),(682,911),(635,922),(582,916),(541,900),(516,871),(509,835),(514,784),(530,718)],suit,cream,6,17)
     # Two recessed, gently curved seams divide one padded panel into three lobes.
     normals_y = [vert.normal.y for vert in belly.data.vertices]
-    for vert, normal_y in zip(belly.data.vertices, normals_y):
+    for vert, normal_y in zip(belly.data.vertices, normals_y, strict=True):
         x, y = 627 + vert.co.x * 200, 1130 - vert.co.z * 200
         u = (x - 625) / 100
         upper, lower = 708 + 12*u - 5*u*u, 807 + 13*u - 9*u*u

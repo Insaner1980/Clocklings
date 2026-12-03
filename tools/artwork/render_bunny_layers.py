@@ -356,13 +356,13 @@ def render_layers(scene):
         _render_layers(scene, stage)
 
 
-def _render_layers(scene, stage):
+def _render_layers(scene, stage) -> None:
     geometry = [o for o in scene.objects if o.get("layer")]
     materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():
         for material in materials["Bunny arms"]:
             ramp = next(n for n in material.node_tree.nodes if n.type == "VALTORGB")
-            ramp.color_ramp.elements[0].color = tuple(linear(int(hex_color[i:i + 2],16)/255*0.5+0.5) for i in (0,2,4)) + (1,)
+            ramp.color_ramp.elements[0].color = (*[linear(int(hex_color[i:i + 2],16)/255*0.5+0.5) for i in (0,2,4)], 1)
             ramp.color_ramp.elements[1].color = rgba(hex_color)
         for material in materials["Bunny fur"]:
             shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -370,7 +370,7 @@ def _render_layers(scene, stage):
         for name, white_mix, factor in (("Bunny pale fur", 0.5, 1), ("Bunny foot fur", 0.22, 1), ("Bunny creases", 0, 0.68)):
             for material in materials[name]:
                 shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-                shader.inputs["Base Color"].default_value = tuple(linear((int(hex_color[i:i + 2], 16) / 255 * (1 - white_mix) + white_mix) * factor) for i in (0, 2, 4)) + (1,)
+                shader.inputs["Base Color"].default_value = (*[linear((int(hex_color[i:i + 2], 16) / 255 * (1 - white_mix) + white_mix) * factor) for i in (0, 2, 4)], 1)
         atlas = np.zeros((1028, 992, 4), dtype=np.float32)
         for group, (rect, origin) in REGIONS.items():
             for obj in geometry:

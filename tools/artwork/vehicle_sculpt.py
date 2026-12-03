@@ -264,7 +264,7 @@ def pierced_hub(x,y,hx,hy,d,color,slope):
     faces=list(triangles)+[tuple(back[j] for j in reversed(tri)) for tri in triangles]
     boundary={}
     for tri in triangles:
-        for i,j in zip(tri,tri[1:]+tri[:1]):
+        for i,j in zip(tri,tri[1:]+tri[:1], strict=True):
             pair=tuple(sorted((i,j)))
             boundary[pair]=boundary.get(pair,0)+1
     faces += [(i,j,back[j],back[i]) for (i,j),count in boundary.items() if count==1 and back[i]!=i]

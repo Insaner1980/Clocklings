@@ -232,7 +232,7 @@ def render_layers(scene):
         _render_layers(scene, stage)
 
 
-def _render_layers(scene, stage):
+def _render_layers(scene, stage) -> None:
     geometry = [o for o in scene.objects if o.get("layer")]
     materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():
@@ -241,7 +241,7 @@ def _render_layers(scene, stage):
             shader.inputs["Base Color"].default_value = rgba(hex_color)
         for material in materials["Dog markings"]:
             marking = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            marking.inputs["Base Color"].default_value = rgba("7A4428") if color == "original" else tuple(linear(int(hex_color[i:i + 2], 16) / 255 * 0.66) for i in (0, 2, 4)) + (1,)
+            marking.inputs["Base Color"].default_value = rgba("7A4428") if color == "original" else (*[linear(int(hex_color[i:i + 2], 16) / 255 * 0.66) for i in (0, 2, 4)], 1)
         atlas = np.zeros((880, 1112, 4), dtype=np.float32)
         for group, (rect, origin) in REGIONS.items():
             for obj in geometry:

@@ -5,7 +5,7 @@ Run render_transformation_layers.py first. Then run this script with Pillow and 
 import argparse
 from dataclasses import dataclass
 from tempfile import TemporaryDirectory
-from artwork_outputs import publication_lock, publish_together
+from artwork_outputs import ATLAS_STAGE_PREFIX, publication_lock, publish_together
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from companion_palette import paint_eyes, paints
@@ -121,7 +121,7 @@ def layout(sprites):
 
 def pack(directory):
     MASTERS.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=MASTERS.parent) as folder:
+    with TemporaryDirectory(dir=MASTERS.parent, prefix=ATLAS_STAGE_PREFIX) as folder:
         stage = Path(folder)
         masters = stage / "masters"
         android = stage / "android"

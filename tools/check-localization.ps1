@@ -53,7 +53,7 @@ function Get-FormatSignature([System.Xml.XmlElement]$Node) {
     return (@($tokens | Sort-Object) -join ',')
 }
 
-function Read-TextResources([string]$Directory, [System.Collections.Generic.List[string]]$Problems, $Fallback = @{}) {
+function Read-TextResource([string]$Directory, [System.Collections.Generic.List[string]]$Problems, $Fallback = @{}) {
     $result = @{}
     if (-not (Test-Path -LiteralPath $Directory -PathType Container)) { return $result }
     foreach ($file in Get-ChildItem -LiteralPath $Directory -Filter '*.xml' -File | Sort-Object Name) {
@@ -119,7 +119,7 @@ function Read-TextResources([string]$Directory, [System.Collections.Generic.List
 
 function Test-ResourceParity([string]$Root) {
     $problems = [System.Collections.Generic.List[string]]::new()
-    $base = Read-TextResources (Join-Path $Root 'values') $problems
+    $base = Read-TextResource -Directory (Join-Path $Root 'values') -Problems $problems
     if ($base.Count -eq 0) { throw "No base text resources in $Root/values" }
     # Brand and the app-specific public RSA key are not translated UI copy.
     # Keep this explicit: new strings still require translations by default.
@@ -130,7 +130,7 @@ function Test-ResourceParity([string]$Root) {
         }
     }
     foreach ($language in @('fi', 'sv', 'de', 'fr', 'es', 'pt-rBR')) {
-        $translated = Read-TextResources (Join-Path $Root "values-$language") $problems $base
+        $translated = Read-TextResource -Directory (Join-Path $Root "values-$language") -Problems $problems -Fallback $base
         foreach ($identity in $base.Keys | Sort-Object) {
             $source = $base[$identity]
             $key = $source.Name

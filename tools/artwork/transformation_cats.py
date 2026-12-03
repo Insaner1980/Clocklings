@@ -462,7 +462,7 @@ def seated_yarn_kitten(fur):
     yarn_limbs(fur,tail,far_thigh)
 
 
-def wool_strand(name, path, radius, wool, closed=False):
+def wool_strand(name, path, radius, wool, *, closed=False):
     """One continuous strand with three softly twisted plies along its surface."""
     vertices, faces = [], []
     segments = 30

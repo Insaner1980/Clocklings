@@ -8,17 +8,26 @@ import argparse
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from PIL import Image, features
 
+if __package__:
+    from .artwork_outputs import ATLAS_STAGE_PREFIX
+else:
+    from artwork_outputs import ATLAS_STAGE_PREFIX
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def publish(source: Path, output: Path, check: bool) -> list[dict]:
-    sources = sorted(source.rglob("*rendered*.png"))
+    sources = []
+    for directory, subdirs, filenames in os.walk(source):
+        subdirs[:] = [name for name in subdirs if not name.startswith(ATLAS_STAGE_PREFIX)]
+        sources.extend(Path(directory) / name for name in filenames if Path(name).match("*rendered*.png"))
+    sources.sort()
     if not sources:
         raise ValueError(f"No Rendered PNG masters in {source}")
     if len({path.stem.casefold() for path in sources}) != len(sources):

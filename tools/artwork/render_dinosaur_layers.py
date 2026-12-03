@@ -351,7 +351,7 @@ def render_layers(scene):
         _render_layers(scene, stage)
 
 
-def _render_layers(scene, stage):
+def _render_layers(scene, stage) -> None:
     geometry = [o for o in scene.objects if o.get("layer")]
     materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():
@@ -361,7 +361,7 @@ def _render_layers(scene, stage):
         for name, factor in (("Dinosaur markings", 0.7),):
             for material in materials[name]:
                 shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-                shader.inputs["Base Color"].default_value = tuple(linear(int(hex_color[i:i + 2], 16) / 255 * factor) for i in (0, 2, 4)) + (1,)
+                shader.inputs["Base Color"].default_value = (*[linear(int(hex_color[i:i + 2], 16) / 255 * factor) for i in (0, 2, 4)], 1)
         atlas = np.zeros((832, 1284, 4), dtype=np.float32)
         for group, (rect, origin) in REGIONS.items():
             for obj in geometry:

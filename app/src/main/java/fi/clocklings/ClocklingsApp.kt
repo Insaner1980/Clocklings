@@ -267,17 +267,20 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Lesson> { key ->
-                                                if (nav.redirectRestricted(key, access)) return@entry
-                                                LessonRoute(
-                                                    key = key,
-                                                    speechAvailable = speech,
-                                                    onLeave = { nav.ifCurrent(key) { nav.pop() } },
-                                                    onStartGame = { level ->
-                                                        nav.ifCurrent(key) {
-                                                            nav.replace(Screen.Game(level, round = System.nanoTime()))
-                                                        }
-                                                    },
-                                                )
+                                                nav.AccessibleScreen(key, access) {
+                                                    LessonRoute(
+                                                        key = key,
+                                                        speechAvailable = speech,
+                                                        onLeave = { nav.ifCurrent(key) { nav.pop() } },
+                                                        onStartGame = { level ->
+                                                            nav.ifCurrent(key) {
+                                                                nav.replace(
+                                                                    Screen.Game(level, round = System.nanoTime()),
+                                                                )
+                                                            }
+                                                        },
+                                                    )
+                                                }
                                             }
                                             entry<Screen.Levels> {
                                                 LevelsScreen(
@@ -293,16 +296,17 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Game> { key ->
-                                                if (nav.redirectRestricted(key, access)) return@entry
-                                                GameRoute(
-                                                    key,
-                                                    s.h24,
-                                                    s.help,
-                                                    onBack = { back(key) },
-                                                    onFinish = { result ->
-                                                        nav.ifCurrent(key) { nav.replace(result) }
-                                                    },
-                                                )
+                                                nav.AccessibleScreen(key, access) {
+                                                    GameRoute(
+                                                        key,
+                                                        s.h24,
+                                                        s.help,
+                                                        onBack = { back(key) },
+                                                        onFinish = { result ->
+                                                            nav.ifCurrent(key) { nav.replace(result) }
+                                                        },
+                                                    )
+                                                }
                                             }
                                             entry<Screen.Result> { key ->
                                                 ResultScreen(
@@ -336,8 +340,9 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Challenge> {
-                                                if (nav.redirectRestricted(Screen.Challenge, access)) return@entry
-                                                ChallengeRoute(s.h24, s.help, { back(Screen.Challenge) })
+                                                nav.AccessibleScreen(Screen.Challenge, access) {
+                                                    ChallengeRoute(s.h24, s.help, { back(Screen.Challenge) })
+                                                }
                                             }
                                         },
                                 )
@@ -364,13 +369,16 @@ fun ClocklingsApp(
 }
 
 @Composable
-private fun Navigator.redirectRestricted(
+private fun Navigator.AccessibleScreen(
     screen: Screen,
     access: AccessPolicy,
-): Boolean {
-    if (screen.accessibleDestination(access) == screen) return false
-    LaunchedEffect(screen, access) { ifCurrent(screen) { replace(screen) } }
-    return true
+    content: @Composable () -> Unit,
+) {
+    if (screen.accessibleDestination(access) == screen) {
+        content()
+    } else {
+        LaunchedEffect(screen, access) { ifCurrent(screen) { replace(screen) } }
+    }
 }
 
 private fun Screen.usageMetric(): String? =

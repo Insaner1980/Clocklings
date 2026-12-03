@@ -8,6 +8,9 @@ from shutil import copy2, rmtree
 from tempfile import TemporaryDirectory, mkdtemp
 
 
+ATLAS_STAGE_PREFIX = ".atlas-stage-"
+
+
 @contextmanager
 def publication_lock():
     # SQLite releases the writer lock even if the publishing process exits unexpectedly.
@@ -24,7 +27,7 @@ def publication_lock():
 @contextmanager
 def staged_atlases(output):
     output.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output) as directory:
+    with TemporaryDirectory(dir=output, prefix=ATLAS_STAGE_PREFIX) as directory:
         stage = Path(directory)
         yield stage
         with publication_lock():

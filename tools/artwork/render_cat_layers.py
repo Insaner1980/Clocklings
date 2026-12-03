@@ -263,7 +263,7 @@ def render_layers(scene):
         _render_layers(scene, stage)
 
 
-def _render_layers(scene, stage):
+def _render_layers(scene, stage) -> None:
     geometry = [o for o in scene.objects if o.get("layer")]
     materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():
@@ -272,7 +272,7 @@ def _render_layers(scene, stage):
             shader.inputs["Base Color"].default_value = rgba(hex_color)
         for material in materials["Cat stripes"]:
             stripe = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            stripe.inputs["Base Color"].default_value = tuple(v * 0.40 for v in rgba(hex_color)[:3]) + (1,)
+            stripe.inputs["Base Color"].default_value = (*[v * 0.40 for v in rgba(hex_color)[:3]], 1)
         atlas = np.zeros((776, 1232, 4), dtype=np.float32)
         for group, (rect, origin) in REGIONS.items():
             for obj in geometry:

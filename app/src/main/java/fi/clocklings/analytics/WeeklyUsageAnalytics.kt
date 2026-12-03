@@ -140,11 +140,7 @@ internal class WeeklyUsageAnalytics(
             try {
                 val marker = revocationMarker
                 if (!enabled && marker != null) {
-                    try {
-                        withContext(ioDispatcher) { marker.createNewFile() }
-                    } catch (_: IOException) {
-                        // Clearing DataStore also records opt-out when the marker cannot be created.
-                    }
+                    recordRevocation(marker, ioDispatcher)
                 }
                 store.edit { if (enabled) it[CONSENT] = true else it.clear() }
                 if (enabled && marker != null) {
@@ -314,5 +310,16 @@ internal class WeeklyUsageAnalytics(
                 else -> false
             }
         }
+    }
+}
+
+private suspend fun recordRevocation(
+    marker: java.io.File,
+    ioDispatcher: CoroutineDispatcher,
+) {
+    try {
+        withContext(ioDispatcher) { marker.createNewFile() }
+    } catch (_: IOException) {
+        // Clearing DataStore also records opt-out when the marker cannot be created.
     }
 }

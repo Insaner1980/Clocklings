@@ -382,7 +382,7 @@ def render_layers(scene):
             obj.visible_camera = visible
 
 
-def _render_layers(scene, stage):
+def _render_layers(scene, stage) -> None:
     geometry = [o for o in scene.objects if o.get("layer")]
     materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():

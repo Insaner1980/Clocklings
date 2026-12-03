@@ -96,25 +96,10 @@ class ProgressRepository(
         store.edit { prefs -> prefs.write(transform(prefs.toSettings())) }
     }
 
-    private fun MutablePreferences.write(settings: Settings) {
-        this[SOUND] = settings.sound
-        this[HELP] = settings.help
-        this[H24] = settings.h24
-        writePersonalization(settings.personalization)
-    }
-
     /** "Aloita alusta": edistyminen nollataan, asetukset säilyvät. */
     suspend fun resetProgress() {
         store.edit { it.write(Progress()) }
     }
-
-    private fun Preferences.toSettings() =
-        Settings(
-            sound = typedValue(SOUND) ?: true,
-            help = typedValue(HELP) ?: true,
-            h24 = typedValue(H24) ?: false,
-            personalization = readPersonalization(),
-        )
 
     private fun Preferences.toProgress(): Progress {
         val base =
@@ -213,9 +198,6 @@ class ProgressRepository(
         val BEST = intPreferencesKey("challenge_best")
         val DONE = stringSetPreferencesKey("lessons_done")
         val INTRO = stringSetPreferencesKey("intro_shown")
-        val SOUND = booleanPreferencesKey("sound")
-        val HELP = booleanPreferencesKey("help")
-        val H24 = booleanPreferencesKey("h24")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
 
         val REPLACED_ITEMS =
@@ -254,6 +236,25 @@ class ProgressRepository(
 
         fun legacyAccessoryKey(kind: CompanionKind) = booleanPreferencesKey("companion_${kind.name}_accessory")
     }
+}
+
+private val SOUND = booleanPreferencesKey("sound")
+private val HELP = booleanPreferencesKey("help")
+private val H24 = booleanPreferencesKey("h24")
+
+private fun Preferences.toSettings() =
+    Settings(
+        sound = typedValue(SOUND) ?: true,
+        help = typedValue(HELP) ?: true,
+        h24 = typedValue(H24) ?: false,
+        personalization = readPersonalization(),
+    )
+
+private fun MutablePreferences.write(settings: Settings) {
+    this[SOUND] = settings.sound
+    this[HELP] = settings.help
+    this[H24] = settings.h24
+    writePersonalization(settings.personalization)
 }
 
 /** Preferences keys use name equality even when an older value has a different type. */

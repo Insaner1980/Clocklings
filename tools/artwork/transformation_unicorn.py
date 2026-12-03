@@ -171,7 +171,7 @@ def sea():
     layer=body.data.color_attributes.new(name="Sea pigments",type="FLOAT_COLOR",domain="POINT")
     vals=[]
     normals_y = [vert.normal.y for vert in body.data.vertices]
-    for vert, normal_y in zip(body.data.vertices, normals_y):
+    for vert, normal_y in zip(body.data.vertices, normals_y, strict=True):
         y=600-vert.co.z*100
         x=300+vert.co.x*100
         color=blend(blend(coat,pale,softstep(313,387,y)),mint,softstep(359,440,y))
