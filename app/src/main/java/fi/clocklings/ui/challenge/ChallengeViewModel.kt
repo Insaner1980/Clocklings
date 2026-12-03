@@ -160,8 +160,8 @@ class ChallengeViewModel(
     private suspend fun end(startedOn: Int) {
         pending?.cancel()
         endSound?.cancel()
-        _state.update { it.copy(busy = true, savePending = true) }
         val s = _state.value
+        _state.update { it.copy(phase = ChallengePhase.END, busy = true, savePending = true) }
         // A retried save ends the same run again: time ran out already, so only the fanfare repeats.
         val timeRanOut = s.phase == ChallengePhase.RUN
         if (timeRanOut) services.usage.count("challenge.timeout")

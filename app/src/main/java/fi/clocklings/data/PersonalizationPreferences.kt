@@ -54,4 +54,4 @@ internal fun MutablePreferences.writePersonalization(value: Personalization) {
 private inline fun <reified T : Enum<T>> Preferences.enumValue(
     key: String,
     fallback: T,
-): T = enumValues<T>().firstOrNull { it.name == this[stringPreferencesKey(key)] } ?: fallback
+): T = enumValues<T>().firstOrNull { it.name == typedValue(stringPreferencesKey(key)) } ?: fallback

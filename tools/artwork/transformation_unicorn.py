@@ -170,11 +170,12 @@ def sea():
     bpy.ops.object.modifier_apply(modifier=modifier.name)
     layer=body.data.color_attributes.new(name="Sea pigments",type="FLOAT_COLOR",domain="POINT")
     vals=[]
-    for vert in body.data.vertices:
+    normals_y = [vert.normal.y for vert in body.data.vertices]
+    for vert, normal_y in zip(body.data.vertices, normals_y, strict=True):
         y=600-vert.co.z*100
         x=300+vert.co.x*100
         color=blend(blend(coat,pale,softstep(313,387,y)),mint,softstep(359,440,y))
-        toward_camera=max(0,-vert.normal.y)
+        toward_camera=max(0,-normal_y)
         relief=0.0
         highlight=0.0
         for cx,cy,w in [(378,371,19),(363,399,22),(377,431,20),(351,454,22),
@@ -249,7 +250,7 @@ def carousel():
                 fs.append((start + near, start + far, len(vs) - 1))
             else:
                 fs.append((start + near, start + far, start + sides + far, start + sides + near))
-    base=mesh("Turned three-colour carousel plinth",vs,fs,GOLD)
+    base=mesh("Turned three-colour carousel plinth",vs,[face[::-1] for face in fs],GOLD)
     base.data.materials.append(mat("13B8B4"))
     base.data.materials.append(mat("FFDEB6"))
     for i,p in enumerate(base.data.polygons):

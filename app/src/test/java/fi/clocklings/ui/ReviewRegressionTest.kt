@@ -431,9 +431,12 @@ class ReviewRegressionTest : ReviewTaskRegressionCases() {
                 )
             }
         }
-        val replay = compose.onNodeWithText("Play again").fetchSemanticsNode().boundsInRoot
-        val next = compose.onNodeWithText("Next level").fetchSemanticsNode().boundsInRoot
-        assertTrue("Next level is below Play again", next.top >= replay.bottom)
+        val replay = compose.onNodeWithText("Play again").fetchSemanticsNode()
+        val next = compose.onNodeWithText("Next level").fetchSemanticsNode()
+        assertTrue(
+            "Next level is below Play again",
+            next.positionInRoot.y >= replay.positionInRoot.y + replay.size.height,
+        )
     }
 
     @Test
@@ -846,13 +849,14 @@ abstract class ReviewTaskRegressionCases {
         val failures = mutableListOf<String>()
         for (page in pages) {
             compose.runOnIdle { state.value = page }
-            val viewportBottom = scrollBottom()
-            val scrollEnd = viewportBottom - SkDimens.ScrollFade.value
+            val scroll = scrollBounds()
+            val scrollEnd = scroll.bottom - SkDimens.ScrollFade.value
             for (id in listOf(R.string.listen, R.string.lesson_replay)) {
                 val button = compose.onNodeWithContentDescription(context.getString(id)).fetchSemanticsNode()
                 val bottom = button.positionInRoot.y + button.size.height
-                val inActions = button.positionInRoot.y >= viewportBottom && bottom <= 824f
-                if (!inActions && bottom > scrollEnd + 1f) {
+                val top = button.positionInRoot.y
+                val inActions = top >= scroll.bottom && bottom <= (if (viewport.value.first == 320) 718f else 824f)
+                if (!inActions && (top < scroll.top - 1f || bottom > scrollEnd + 1f)) {
                     val description = context.getString(id)
                     failures += "${page.lesson.id} page ${page.page + 1}: $description by ${bottom - scrollEnd} dp"
                 }

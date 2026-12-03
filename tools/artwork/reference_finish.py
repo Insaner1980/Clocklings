@@ -5,9 +5,29 @@ import re
 from contextlib import contextmanager
 
 
+def base_name(name):
+    return re.sub(r"\.\d{3,}$", "", name)
+
+
+def saved_scene_name(names, name):
+    matches = [candidate for candidate in names if base_name(candidate).casefold() == name.casefold()]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one saved scene named {name}, found {matches}")
+    return matches[0]
+
+
+def render_still(scene):
+    if "FINISHED" not in bpy.ops.render.render(write_still=True, scene=scene.name):
+        raise RuntimeError(f"Render cancelled: {scene.render.filepath}")
+
+
 def scene_materials(objects):
-    return {re.sub(r"\.\d{3,}$", "", slot.material.name): slot.material
-            for obj in objects for slot in obj.material_slots if slot.material}
+    materials = {}
+    for obj in objects:
+        for slot in obj.material_slots:
+            if slot.material:
+                materials.setdefault(base_name(slot.material.name), set()).add(slot.material)
+    return materials
 
 
 @contextmanager
@@ -160,10 +180,12 @@ def studio(scene):
 
 def polish_robot(scene):
     """Keep the approved mechanical rig while softening its hands and face finish."""
+    objects = {base_name(obj.name): obj for obj in scene.objects}
+    materials = scene_materials(scene.objects)
     for side in ("L", "R"):
-        if scene.objects.get("Thumb " + side):
-            fuse(["Mitten " + side, "Thumb " + side], "Mitten " + side, voxel=0.016)
-        scene.objects["Eye " + side].scale = (0.166, 0.023, 0.257)
+        if "Thumb " + side in objects:
+            fuse([objects["Mitten " + side].name, objects["Thumb " + side].name], "Mitten " + side, voxel=0.016)
+        objects["Eye " + side].scale = (0.166, 0.023, 0.257)
     for name, values in {
         "Face - luminous mint": {
             "Base Color": (0.10, 0.80, 0.44, 1),
@@ -173,9 +195,10 @@ def polish_robot(scene):
         "Screen - midnight blue": {"Roughness": 0.32, "Specular IOR Level": 0.22},
         "Key - honey gold": {"Metallic": 0.32, "Roughness": 0.25},
     }.items():
-        shader = next(n for n in bpy.data.materials[name].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        for key, value in values.items():
-            shader.inputs[key].default_value = value
+        for material in materials[name]:
+            shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            for key, value in values.items():
+                shader.inputs[key].default_value = value
     studio(scene)
     scene.view_settings.exposure = -0.35
     scene.view_settings.view_transform = "Standard"

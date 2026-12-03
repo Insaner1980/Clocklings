@@ -56,6 +56,7 @@ if __name__ == "__main__":
     from transformation_dogs import DOGS
 
     designs = {**BUNNIES, **CATS, **DOGS}
-    for item in sys.argv[sys.argv.index("--") + 1:] or designs:
+    selected = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    for item in selected or designs:
         designs[item]()
         save_render(item)

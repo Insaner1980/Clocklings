@@ -126,6 +126,12 @@ class StorageReadRecoveryTest {
                 runCurrent()
                 assertEquals(3, app.progress.value!!.totalStars)
                 assertEquals(false, app.settings.value!!.sound)
+                val attempts = store.readAttempts
+                advanceTimeBy(1_000)
+                runCurrent()
+                assertTrue(store.readAttempts > attempts)
+                assertEquals(3, app.progress.value!!.totalStars)
+                assertEquals(false, app.settings.value!!.sound)
                 store.readable.value = true
                 repository.updateProgress { it.withLevelResult(1, 2) }
                 advanceTimeBy(2_000)

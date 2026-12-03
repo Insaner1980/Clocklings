@@ -245,9 +245,11 @@ def carrot_shell(outline):
     xmin=min(v.x for v in border);xmax=max(v.x for v in border)
     vs=[];fs=[];stations=124;segments=76
     near_edge=[];back_edge=[]
-    for i in range(stations+1):
-        t=(i+.001)/(stations+.002)
-        x=xmin+(xmax-xmin)*t
+    xs = [xmin + (xmax-xmin)*(i+.001)/(stations+.002) for i in range(stations+1)]
+    left, right = 653-225, 653+225
+    xs = sorted({*xs, left, right})
+    stations = len(xs)-1
+    for x in xs:
         hits=[a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x) for a,b in zip(border,border[1:]+border[:1])
               if min(a.x,b.x)<=x<max(a.x,b.x)]
         top,bottom=min(hits),max(hits);cy=(top+bottom)/2;h=(bottom-top)/2
@@ -261,16 +263,18 @@ def carrot_shell(outline):
         for j in range(segments+1):
             angle=cut+(TAU-cut-rear)*j/segments
             vs.append(point(*section(angle)))
-        if opening:
-            near_edge.append(section(cut));back_edge.append(section(TAU-rear))
+        if left <= x <= right:
+            near_edge.append(section(cut))
+        if left < x < right:
+            back_edge.append(section(TAU-rear))
     for i in range(stations):
         for j in range(segments):
             a=i*(segments+1)+j
             fs.append((a,a+1,a+segments+2,a+segments+1))
         # Both edge vertices coincide around the closed portions of the carrot.
         a=i*(segments+1)
-        x=vs[a].x*UNIT+626
-        if abs(x-653)>225:fs.append((a+segments,a,a+segments+1,a+2*segments+1))
+        if xs[i + 1] <= left or xs[i] >= right:
+            fs.append((a + segments, a, a + segments + 1, a + 2 * segments + 1))
     fs.extend((tuple(reversed(range(segments+1))),tuple(range(stations*(segments+1),(stations+1)*(segments+1)))))
     shell=mesh("Single carved carrot body with open cockpit",vs,fs,"F08A32",True)
     if shell.data.polygons[segments//4].normal.y>0:shell.data.flip_normals()

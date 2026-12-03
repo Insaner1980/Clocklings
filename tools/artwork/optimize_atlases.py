@@ -8,16 +8,26 @@ import argparse
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from PIL import Image, features
 
+if __package__:
+    from .artwork_outputs import ATLAS_STAGE_PREFIX
+else:
+    from artwork_outputs import ATLAS_STAGE_PREFIX
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def publish(source: Path, output: Path, check: bool) -> list[dict]:
-    sources = sorted(source.rglob("*rendered*.png"))
+    sources = []
+    for directory, subdirs, filenames in os.walk(source):
+        subdirs[:] = [name for name in subdirs if not name.startswith(ATLAS_STAGE_PREFIX)]
+        sources.extend(Path(directory) / name for name in filenames if Path(name).match("*rendered*.png"))
+    sources.sort()
     if not sources:
         raise ValueError(f"No Rendered PNG masters in {source}")
     if len({path.stem.casefold() for path in sources}) != len(sources):
@@ -27,6 +37,10 @@ def publish(source: Path, output: Path, check: bool) -> list[dict]:
     results = []
     for path in sources:
         destination = output / f"{path.stem}.webp"
+        with path.open("rb") as master:
+            header = master.read(26)
+        if header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR" or header[24:26] != bytes((8, 6)):
+            raise ValueError(f"Expected 8-bit RGBA PNG: {path}")
         with Image.open(path) as original:
             if original.mode != "RGBA":
                 raise ValueError(f"Expected 8-bit RGBA: {path}")
@@ -51,7 +65,13 @@ def publish(source: Path, output: Path, check: bool) -> list[dict]:
                 if decoded.size != original.size or decoded.convert("RGBA").tobytes() != pixels:
                     raise ValueError(f"RGBA pixels changed: {path.name}")
             if not check:
-                destination.write_bytes(encoded)
+                with NamedTemporaryFile(dir=output, delete=False) as temp:
+                    pending = Path(temp.name)
+                try:
+                    pending.write_bytes(encoded)
+                    pending.replace(destination)
+                finally:
+                    pending.unlink(missing_ok=True)
             results.append(
                 {
                     "name": path.stem,

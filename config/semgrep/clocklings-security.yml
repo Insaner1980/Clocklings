@@ -7,4 +7,4 @@ rules:
     paths:
       include:
         - app/src/main/AndroidManifest.xml
-    pattern-regex: 'usesCleartextTraffic\s*=\s*"true"'
+    pattern-regex: 'usesCleartextTraffic\s*=\s*(["''])true\1'

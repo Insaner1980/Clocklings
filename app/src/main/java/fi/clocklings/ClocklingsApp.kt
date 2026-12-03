@@ -267,16 +267,20 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Lesson> { key ->
-                                                LessonRoute(
-                                                    key = key,
-                                                    speechAvailable = speech,
-                                                    onLeave = { nav.ifCurrent(key) { nav.pop() } },
-                                                    onStartGame = { level ->
-                                                        nav.ifCurrent(key) {
-                                                            nav.replace(Screen.Game(level, round = System.nanoTime()))
-                                                        }
-                                                    },
-                                                )
+                                                nav.AccessibleScreen(key, access) {
+                                                    LessonRoute(
+                                                        key = key,
+                                                        speechAvailable = speech,
+                                                        onLeave = { nav.ifCurrent(key) { nav.pop() } },
+                                                        onStartGame = { level ->
+                                                            nav.ifCurrent(key) {
+                                                                nav.replace(
+                                                                    Screen.Game(level, round = System.nanoTime()),
+                                                                )
+                                                            }
+                                                        },
+                                                    )
+                                                }
                                             }
                                             entry<Screen.Levels> {
                                                 LevelsScreen(
@@ -292,19 +296,17 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Game> { key ->
-                                                if (!access.level(key.level)) {
-                                                    LaunchedEffect(key) { nav.ifCurrent(key) { nav.replace(key) } }
-                                                    return@entry
+                                                nav.AccessibleScreen(key, access) {
+                                                    GameRoute(
+                                                        key,
+                                                        s.h24,
+                                                        s.help,
+                                                        onBack = { back(key) },
+                                                        onFinish = { result ->
+                                                            nav.ifCurrent(key) { nav.replace(result) }
+                                                        },
+                                                    )
                                                 }
-                                                GameRoute(
-                                                    key,
-                                                    s.h24,
-                                                    s.help,
-                                                    onBack = { back(key) },
-                                                    onFinish = { result ->
-                                                        nav.ifCurrent(key) { nav.replace(result) }
-                                                    },
-                                                )
                                             }
                                             entry<Screen.Result> { key ->
                                                 ResultScreen(
@@ -338,7 +340,9 @@ fun ClocklingsApp(
                                                 )
                                             }
                                             entry<Screen.Challenge> {
-                                                ChallengeRoute(s.h24, s.help, { back(Screen.Challenge) })
+                                                nav.AccessibleScreen(Screen.Challenge, access) {
+                                                    ChallengeRoute(s.h24, s.help, { back(Screen.Challenge) })
+                                                }
                                             }
                                         },
                                 )
@@ -361,6 +365,19 @@ fun ClocklingsApp(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Navigator.AccessibleScreen(
+    screen: Screen,
+    access: AccessPolicy,
+    content: @Composable () -> Unit,
+) {
+    if (screen.accessibleDestination(access) == screen) {
+        content()
+    } else {
+        LaunchedEffect(screen, access) { ifCurrent(screen) { replace(screen) } }
     }
 }
 

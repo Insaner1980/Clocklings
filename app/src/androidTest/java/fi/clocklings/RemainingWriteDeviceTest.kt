@@ -209,19 +209,8 @@ class RemainingWriteDeviceTest : StorageDeviceTest() {
                     ).fetchSemanticsNodes()
                     .map { it.config[SemanticsProperties.Text].first().text }
             click(labels.first())
-            // The score is available as displayed text; the clock description reveals the answer after any pick.
-            val words =
-                compose
-                    .onNode(hasContentDescription("Clock face:", true))
-                    .fetchSemanticsNode()
-                    .config[SemanticsProperties.ContentDescription]
-                    .first {
-                        it.startsWith(
-                            "Clock face:",
-                        )
-                    }.removePrefix("Clock face: ")
-            // A wrong answer advances to another random question. Keep choosing until one score is committed.
-            if (labels.first().lowercase() == words) break
+            val scored = hasText("1 correct") or hasContentDescription("1 correct")
+            if (compose.onAllNodes(scored).fetchSemanticsNodes().isNotEmpty()) break
             Thread.sleep(1_500)
             compose.mainClock.advanceTimeBy(500)
         }

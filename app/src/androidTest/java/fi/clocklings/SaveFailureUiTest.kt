@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -161,7 +162,7 @@ class SaveFailureUiTest {
         compose
             .onNodeWithText(error)
             .performScrollTo()
-            .assertIsDisplayed()
+            .assertFullyVisible()
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertTrue("Error text has a layout", layouts.isNotEmpty())
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
@@ -184,7 +185,7 @@ class SaveFailureUiTest {
         compose
             .onNodeWithText(label)
             .scrollToIfScrollable()
-            .assertIsDisplayed()
+            .assertFullyVisible()
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(retryLayouts) }
             .performClick()
         assertTrue("Retry text has a layout", retryLayouts.isNotEmpty())
@@ -212,6 +213,14 @@ class SaveFailureUiTest {
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertTrue("Previous action text has a layout", layouts.isNotEmpty())
         assertReadableText(layouts, label)
+    }
+
+    private fun SemanticsNodeInteraction.assertFullyVisible(): SemanticsNodeInteraction {
+        assertIsDisplayed()
+        val node = fetchSemanticsNode()
+        assertTrue("Text is clipped vertically", node.boundsInRoot.height + 1 >= node.size.height)
+        assertTrue("Text is clipped horizontally", node.boundsInRoot.width + 1 >= node.size.width)
+        return this
     }
 
     private fun assertReadableText(

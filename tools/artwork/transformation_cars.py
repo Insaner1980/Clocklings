@@ -1,6 +1,6 @@
 """Rebuild the five editable vehicles from their measured camera-space construction profiles.
 
-blender -b --factory-startup -P tools/artwork/transformation_cars.py -- fire van monster recycling rocket
+blender -b --factory-startup --python-exit-code 1 -P tools/artwork/transformation_cars.py -- fire van monster recycling rocket
 """
 import sys
 from pathlib import Path

@@ -371,15 +371,16 @@ def skate_knee_pad(leg, name, x, y, depth, tilt, width, height):
     vertices = []
     segments = 72
     bpy.context.view_layer.update()
+    local = leg.matrix_world.inverted()
     for offset in (-6,-4.5,4.5,6):
         origin = center + down*(offset/100)
         for i in range(segments):
             angle = math.tau*i/segments
             normal = across*math.cos(angle) + Vector((0,math.sin(angle),0))
-            hit,point,_,_ = leg.ray_cast(origin+normal*1.4,-normal)
+            hit,point,_,_ = leg.ray_cast(local @ (origin+normal*1.4), local.to_3x3() @ -normal)
             if not hit:
                 raise ValueError(f"Unfitted knee strap on {name}")
-            vertices.append(point + normal*(.014 if abs(offset)==6 else .028))
+            vertices.append(leg.matrix_world @ point + normal*(.014 if abs(offset)==6 else .028))
     faces = [(j*segments+i,j*segments+(i+1)%segments,(j+1)*segments+(i+1)%segments,
               (j+1)*segments+i) for j in range(3) for i in range(segments)]
     band = mesh(name+" fitted elastic",vertices,faces,"D65354")

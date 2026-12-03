@@ -32,6 +32,27 @@ class RenderedPreviewTest {
         }
 
     @Test
+    fun existingSettingsWithoutAPreviewMarkerKeepTheirCompanionAndProgress() =
+        runBlocking {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val preferences = context.getSharedPreferences("existing_preview", Context.MODE_PRIVATE)
+            val repository = ProgressRepository(InMemoryPreferencesStore())
+            repository.updateSettings {
+                it.copy(
+                    personalization = it.personalization.copy(companion = CompanionKind.CAT),
+                )
+            }
+            initializeRenderedPreview(repository, preferences)
+            assertEquals(
+                CompanionKind.CAT,
+                repository.settings
+                    .first()
+                    .personalization.companion,
+            )
+            assertEquals(0, repository.progress.first().totalStars)
+        }
+
+    @Test
     fun laterLaunchPreservesTheUsersChanges() =
         runBlocking {
             val context = ApplicationProvider.getApplicationContext<Context>()

@@ -52,6 +52,21 @@ class SpeechTest {
     }
 
     @Test
+    fun rejectedVoiceFallsBackToAnotherInstalledOfflineVoice() {
+        withSpeech { speech, engine ->
+            engine.voices = setOf(voice("first", "en-US"), voice("second", "en-GB"))
+            engine.beforeSetVoice = {
+                engine.voiceResult =
+                    if (engine.selectedLanguages.isEmpty()) TextToSpeech.ERROR else TextToSpeech.SUCCESS
+            }
+            engine.selectedLanguages.clear()
+            speech.refresh()
+            assertEquals(listOf("en", "en"), engine.selectedLanguages)
+            assertTrue(speech.available.value)
+        }
+    }
+
+    @Test
     fun queuedSpeechIsDiscardedByStopLanguageRefreshAndShutdown() =
         runTest {
             val cancellations: List<(Speech) -> Unit> =

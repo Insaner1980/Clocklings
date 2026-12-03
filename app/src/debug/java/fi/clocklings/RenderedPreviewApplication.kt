@@ -5,7 +5,9 @@ import android.util.Log
 import androidx.core.content.edit
 import fi.clocklings.data.ProgressRepository
 import fi.clocklings.domain.CompanionKind
-import fi.clocklings.domain.Lessons
+import fi.clocklings.domain.Personalization
+import fi.clocklings.domain.Progress
+import fi.clocklings.domain.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,16 +38,10 @@ internal suspend fun initializeRenderedPreview(
     preferences: SharedPreferences,
 ) {
     if (preferences.getBoolean("initialized", false)) return
-    repository.updateProgress { progress ->
-        if (progress.stars.any { it != 0 }) {
-            progress
-        } else {
-            progress.copy(
-                stars = List(Lessons.levelLessons.size) { PREVIEW_STARS_PER_LEVEL },
-            )
-        }
-    }
-    repository.updateSettings { it.copy(personalization = it.personalization.copy(companion = CompanionKind.ROBOT)) }
+    repository.initializeIfEmpty(
+        Progress(stars = List(Progress.LEVEL_COUNT) { PREVIEW_STARS_PER_LEVEL }),
+        Settings(personalization = Personalization(companion = CompanionKind.ROBOT)),
+    )
     preferences.edit { putBoolean("initialized", true) }
 }
 

@@ -12,6 +12,7 @@ import bmesh
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from reference_finish import render_still
 from export_wardrobe import read_layer_pixels
 from reference_finish import toy_eye, studio
 
@@ -594,7 +595,7 @@ def _render_layers(scene):
         show_layers(scene,{group})
         path=SCRATCH/(group+".png")
         scene.render.filepath=str(path)
-        bpy.ops.render.render(write_still=True)
+        render_still(scene)
         rendered=bpy.data.images.load(str(path),check_existing=False)
         pixels=read_layer_pixels(rendered, 600, 1020)
         bpy.data.images.remove(rendered)
@@ -643,7 +644,7 @@ if __name__=="__main__":
             preview.add("dress_overalls")
         show_layers(scene,preview)
         scene.render.filepath=str(SCRATCH/("overalls-preview.png" if "--overalls" in sys.argv else "preview.png"))
-        bpy.ops.render.render(write_still=True)
+        render_still(scene)
     else:
         render_layers(scene)
 

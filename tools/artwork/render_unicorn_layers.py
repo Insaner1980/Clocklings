@@ -13,6 +13,7 @@ import bmesh
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from reference_finish import render_still, saved_scene_name
 from export_wardrobe import read_layer_pixels
 from reference_finish import scene_materials, configure, toy_eye, studio
 
@@ -364,11 +365,30 @@ def build():
 
 
 def render_layers(scene):
+    from artwork_outputs import staged_atlases
+    from reference_finish import render_visibility
+    geometry = [obj for obj in scene.objects if obj.get("layer")]
+    colors = [next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+              for material in scene_materials(geometry)["Unicorn coat"]]
+    original = [(socket, tuple(socket.default_value)) for socket in colors]
+    camera_visibility = [(obj, obj.visible_camera) for obj in geometry]
+    try:
+        with render_visibility(scene), staged_atlases(OUTPUT) as stage:
+            _render_layers(scene, stage)
+    finally:
+        for socket, color in original:
+            socket.default_value = color
+        for obj, visible in camera_visibility:
+            obj.visible_camera = visible
+
+
+def _render_layers(scene, stage) -> None:
     geometry = [o for o in scene.objects if o.get("layer")]
     materials = scene_materials(geometry)
     for color, hex_color in COLORS.items():
-        shader = next(n for n in materials["Unicorn coat"].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        shader.inputs["Base Color"].default_value = rgba(hex_color)
+        for material in materials["Unicorn coat"]:
+            shader = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            shader.inputs["Base Color"].default_value = rgba(hex_color)
         atlas = np.zeros((866, 845, 4), dtype=np.float32)
         for group, (rect, origin) in REGIONS.items():
             for obj in geometry:
@@ -376,7 +396,7 @@ def render_layers(scene):
                 obj.hide_render = obj["layer"] != group
             path = SCRATCH / f"{color}_{group}.png"
             scene.render.filepath = str(path)
-            bpy.ops.render.render(write_still=True, scene=scene.name)
+            render_still(scene)
             rendered = bpy.data.images.load(str(path), check_existing=False)
             pixels = read_layer_pixels(rendered, 720, 900)
             bpy.data.images.remove(rendered)
@@ -391,7 +411,7 @@ def render_layers(scene):
         image = bpy.data.images.new(f"Unicorn {color}",width=845,height=866,alpha=True)
         image.colorspace_settings.name = "sRGB"
         image.pixels.foreach_set(atlas[::-1].reshape(-1))
-        image.filepath_raw = str(OUTPUT / f"unicorn_rendered_{color}.png")
+        image.filepath_raw = str(stage / f"unicorn_rendered_{color}.png")
         image.file_format = "PNG"
         image.save()
         bpy.data.images.remove(image)
@@ -404,7 +424,7 @@ if __name__ == "__main__":
         if bpy.app.background:
             # Turn the scene-only library into a normal editable startup file.
             bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
-            scene = bpy.data.scenes["Clocklings unicorn"]
+            scene = bpy.data.scenes[saved_scene_name(bpy.data.scenes.keys(), "Clocklings unicorn")]
             bpy.context.window.scene = scene
             for other in list(bpy.data.scenes):
                 if other != scene and not other.objects:
@@ -413,13 +433,13 @@ if __name__ == "__main__":
             bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE))
     else:
         bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
-        scene = bpy.data.scenes["Clocklings unicorn"]
+        scene = bpy.data.scenes[saved_scene_name(bpy.data.scenes.keys(), "Clocklings unicorn")]
         bpy.context.window.scene = scene
         configure(scene)
     print(f"SCENE_READY {scene.name}: {len(scene.objects)} objects, {len(bpy.data.scenes)} scene(s)", flush=True)
     if "--preview" in sys.argv:
         scene.render.filepath = str(SCRATCH / "preview.png")
-        bpy.ops.render.render(write_still=True)
+        render_still(scene)
     else:
         render_layers(scene)
 

@@ -129,7 +129,7 @@ def ruby():
     fs=[(1,9,8,0),(1,2,9),(2,3,10,9),(3,4,11,10),(9,10,11,8),(0,8,12,7),
         (8,11,6),(8,6,12),(11,4,5,13),(11,13,6),(12,6,7),(6,13,5)]
     fs += [(14,(i+1)%8,i) for i in range(8)]
-    gem=mesh("Giant brilliant-cut red ruby",[world(300+(x-225)*.72,365+(y-250)*.80,-82+(d+60)*.55) for x,y,d in pix],fs,mat("CE1544",.22,.16))
+    gem=mesh("Giant brilliant-cut red ruby",[world(300+(x-225)*.72,365+(y-250)*.80,-82+(d+60)*.55) for x,y,d in pix],[face[::-1] for face in fs],mat("CE1544",.22,.16))
     palette=["DA1743","FD8EA4","F35F83","9E0D32","FF94A7","971331","BC1242","F43962","A50837","DA1746","940E37","EF315D"]
     for col in palette:
         pigment=mat(col,.22,.14).copy();shader=next(n for n in pigment.node_tree.nodes if n.type=="BSDF_PRINCIPLED")

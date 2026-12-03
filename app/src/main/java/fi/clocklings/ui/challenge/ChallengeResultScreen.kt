@@ -216,9 +216,9 @@ private fun RecordCelebrationEffect(
     var celebratedRun by rememberSaveable { mutableIntStateOf(-1) }
     LaunchedEffect(state.phase, state.newRecord, state.runId) {
         if (state.phase == ChallengePhase.END && state.newRecord && celebratedRun != state.runId) {
-            celebratedRun = state.runId
             withFrameNanos { }
             confetti?.burst(currentAnchor(), RECORD_CONFETTI)
+            celebratedRun = state.runId
         }
     }
 }
