@@ -112,13 +112,49 @@ class OnboardingAdultTest {
     }
 
     @Test
-    fun fullAccessArrivalContinues() {
+    fun purchaseCompletedHereContinues() {
+        var started = 0
+        val state = mutableStateOf(PurchaseUiState(localizedPrice = "6,99 €", canPurchase = true))
+        compose.setContent {
+            ClocklingsTheme { OfferStep(state.value, { started++ }, {}, gateNextInt = { from, _ -> from }) }
+        }
+        compose.onNodeWithText(UNLOCK).performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("36")
+        compose.onNode(hasSetTextAction()).performImeAction()
+        compose.runOnIdle { state.value = state.value.copy(fullAccess = true, status = PurchaseStatus.OWNED) }
+        compose.waitForIdle()
+        assertEquals(1, started)
+    }
+
+    @Test
+    fun ownershipRestoredOnTheOfferWaitsForContinue() {
         var started = 0
         val state = mutableStateOf(PurchaseUiState(localizedPrice = "6,99 €", canPurchase = true))
         compose.setContent { ClocklingsTheme { OfferStep(state.value, { started++ }, {}) } }
         compose.runOnIdle { state.value = state.value.copy(fullAccess = true, status = PurchaseStatus.OWNED) }
         compose.waitForIdle()
+        assertEquals(0, started)
+        compose.onNodeWithText("Full version unlocked.").assertExists()
+        compose.onNodeWithText("Continue").performClick()
         assertEquals(1, started)
+    }
+
+    @Test
+    fun gateStaysOpenWhileBillingIsBusy() {
+        var bought = 0
+        val state = mutableStateOf(PurchaseUiState(localizedPrice = "6,99 €", canPurchase = true))
+        compose.setContent {
+            ClocklingsTheme { OfferStep(state.value, {}, { bought++ }, gateNextInt = { from, _ -> from }) }
+        }
+        compose.onNodeWithText(UNLOCK).performClick()
+        compose.runOnIdle { state.value = state.value.copy(canPurchase = false, busy = true) }
+        compose.onNode(hasSetTextAction()).performTextInput("36")
+        compose.onNode(hasSetTextAction()).performImeAction()
+        assertEquals(0, bought)
+        compose.onNodeWithText("For adults:", substring = true).assertExists()
+        compose.runOnIdle { state.value = state.value.copy(canPurchase = true, busy = false) }
+        compose.onNode(hasSetTextAction()).performImeAction()
+        assertEquals(1, bought)
     }
 
     @Test

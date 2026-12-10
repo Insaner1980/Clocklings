@@ -33,6 +33,7 @@ import fi.clocklings.domain.AppLanguage
 import fi.clocklings.domain.ClockAppearance
 import fi.clocklings.domain.ClockTheme
 import fi.clocklings.domain.CompanionKind
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Personalization
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
@@ -72,6 +73,8 @@ class LanguageSettingsTest {
                     companion = CompanionKind.CAT,
                     clock = ClockAppearance(theme = ClockTheme.FOREST),
                 ),
+            // LocaleTestEnvironment.prepare saves DONE so the flows open on Home; compare against the same.
+            onboarding = OnboardingStage.DONE,
         )
     private val state =
         object : ExternalResource() {

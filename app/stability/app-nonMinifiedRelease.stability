@@ -2588,13 +2588,14 @@ public fun fi.clocklings.ui.onboarding.rememberLinePlayer(soundOn: kotlin.Boolea
     - speechAvailable: STABLE (primitive type)
 
 @Composable
-internal fun fi.clocklings.ui.parent.AdultGate(onContinue: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, nextInt: kotlin.Function2<kotlin.Int, kotlin.Int, kotlin.Int>): kotlin.Unit
+internal fun fi.clocklings.ui.parent.AdultGate(onContinue: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, nextInt: kotlin.Function2<kotlin.Int, kotlin.Int, kotlin.Int>, enabled: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onContinue: STABLE (function type)
     - onCancel: STABLE (function type)
     - nextInt: STABLE (function type)
+    - enabled: STABLE (primitive type)
 
 @Composable
 private fun fi.clocklings.ui.parent.GateAnswerField(answer: kotlin.String, label: kotlin.String, failed: kotlin.Boolean, onSubmit: kotlin.Function0<kotlin.Unit>, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit

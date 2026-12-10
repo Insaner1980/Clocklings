@@ -7,7 +7,9 @@ import fi.clocklings.AppServices
 import fi.clocklings.Screen
 import fi.clocklings.data.InMemoryPreferencesStore
 import fi.clocklings.data.ProgressRepository
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.TaskType
+import fi.clocklings.initialScreen
 import fi.clocklings.ui.game.GameViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -37,6 +39,16 @@ class StorageReadRecoveryTest {
     private val services =
         object : AppServices by FakeServices(fullAccess = true) {
             override val repository = this@StorageReadRecoveryTest.repository
+        }
+
+    @Test
+    fun unreadableStoreOpensHomeAndTheOnboardingWaitsForARealRead() =
+        runTest(main.dispatcher) {
+            store.readable.value = false
+            val fallback = repository.settings.first()
+            assertEquals(Screen.Home, initialScreen(fallback, repository.progress.first()))
+            store.readable.value = true
+            assertEquals(OnboardingStage.NOT_STARTED, repository.settings.first().onboarding)
         }
 
     @Test

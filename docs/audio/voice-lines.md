@@ -381,7 +381,7 @@ Kuuntele jokainen tiedosto. Kiinnitä erityistä huomiota näihin:
 - **fr**: "l’horloge", "aiguille" ja sanojen luonteva sidonta.
 - **es**: kastilialainen ääntämys. Esimerkiksi sanan "Empezar" z lausutaan θ-äänteenä eikä s-äänteenä.
 - **pt-BR**: brasilialainen ääntämys sanoissa "relógio", "ponteiro" ja "corujinha", ei portugalilainen.
-- **Opastuksen erä**: kuuntele uudet tiedostot rinnakkain vanhojen kanssa (esimerkiksi `voice_greeting_day` ja `voice_onboard_start`). Äänen, tempon ja äänekkyyden pitää kuulostaa samalta puhujalta. Tarkista erityisesti "seikkailuun" ja "päälleni" (fi), "Abenteuer" (de), "aventure" (fr) ja "aventura" (pt-BR).
+- **Opastuksen erä**: kuuntele uudet tiedostot rinnakkain vanhojen kanssa (esimerkiksi `voice_greeting_day` ja `voice_onboard_start`). Muilla kielillä äänen, tempon ja äänekkyyden pitää kuulostaa samalta puhujalta. Suomenkielinen opastus on eri puhuja, joten siinä vertaa vain tempoa ja äänekkyyttä. Tarkista erityisesti "seikkailuun" ja "päälleni" (fi), "Abenteuer" (de), "aventure" (fr) ja "aventura" (pt-BR).
 - **Kaikki kielet**: alussa ei ylimääräistä hengitystä tai taukoa, loppu ei katkea, ja äänekkyys on sama kuin muissa tiedostoissa.
 
 Natiivipuhujan tarkistus on suositeltava ainakin ruotsille, ranskalle, espanjalle ja portugalille.

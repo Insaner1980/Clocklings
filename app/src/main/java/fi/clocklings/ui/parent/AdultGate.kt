@@ -37,11 +37,13 @@ internal fun AdultGate(
     onContinue: () -> Unit,
     onCancel: () -> Unit,
     nextInt: (Int, Int) -> Int = Random.Default::nextInt,
+    enabled: Boolean = true,
 ) {
     var question by remember { mutableStateOf(newGateQuestion(nextInt)) }
     var answer by remember { mutableStateOf("") }
     var failed by remember { mutableStateOf(false) }
     val submit = submit@{
+        if (!enabled) return@submit
         val value = answer.toIntOrNull() ?: return@submit
         if (value == question.product) {
             onContinue()
@@ -73,7 +75,7 @@ internal fun AdultGate(
             submit,
             Modifier.fillMaxWidth(),
             kind = ButtonKind.PRIMARY,
-            enabled = answer.isNotEmpty(),
+            enabled = enabled && answer.isNotEmpty(),
         )
         SkButton(stringResource(R.string.parent_cancel), onCancel, Modifier.fillMaxWidth())
     }

@@ -7,8 +7,8 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import fi.clocklings.domain.CompanionKind
@@ -54,7 +54,7 @@ class ProgressRepository(
                         if (error !is IOException) return@retryWhen false
                         Log.w(TAG, "Tallennusta ei voitu lukea", error)
                         // Keep startup usable and retain the last known values after a later read failure.
-                        if (!hasRead) emit(emptyPreferences())
+                        if (!hasRead) emit(UNREAD_FALLBACK)
                         delay(retryDelay)
                         retryDelay = (retryDelay * 2).coerceAtMost(MAX_READ_RETRY_MS)
                         true
@@ -243,6 +243,9 @@ private val SOUND = booleanPreferencesKey("sound")
 private val HELP = booleanPreferencesKey("help")
 private val H24 = booleanPreferencesKey("h24")
 private val ONBOARDING = stringPreferencesKey("onboarding_stage")
+
+// An unread store may hold an existing install: open Home as before, and leave the onboarding to a real read.
+private val UNREAD_FALLBACK: Preferences = preferencesOf(ONBOARDING to OnboardingStage.DONE.name)
 
 private fun Preferences.toSettings() =
     Settings(

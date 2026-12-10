@@ -40,7 +40,7 @@ import kotlin.random.Random
 
 /**
  * A4: the free and full versions. Start free is the primary action. Unlocking goes through the
- * adult check and then straight to the Play purchase; a completed purchase continues by itself.
+ * adult check and then straight to the Play purchase; a purchase started here continues by itself.
  */
 @Composable
 internal fun OfferStep(
@@ -50,15 +50,14 @@ internal fun OfferStep(
     onRetry: () -> Unit = {},
     gateNextInt: (Int, Int) -> Int = Random.Default::nextInt,
 ) {
-    // A purchase that completes on this screen moves on; one already owned waits for Continue.
-    val ownedOnArrival = rememberSaveable { purchase.fullAccess }
-    val continueAfterPurchase by rememberUpdatedState(onStartFree)
-    LaunchedEffect(purchase.fullAccess) {
-        if (purchase.fullAccess && !ownedOnArrival) continueAfterPurchase()
-    }
     var gate by rememberSaveable { mutableStateOf(false) }
     // A failure from the startup store check is not news to an adult who has not tried to buy yet.
     var attempted by rememberSaveable { mutableStateOf(false) }
+    // A purchase started here moves on; ownership that Play restores waits for Continue.
+    val continueAfterPurchase by rememberUpdatedState(onStartFree)
+    LaunchedEffect(purchase.fullAccess) {
+        if (purchase.fullAccess && attempted) continueAfterPurchase()
+    }
     AdultStepScaffold(
         stepNumber = 4,
         title = stringResource(R.string.onboarding_offer_title),
@@ -75,6 +74,8 @@ internal fun OfferStep(
                     },
                     onCancel = { gate = false },
                     nextInt = gateNextInt,
+                    // While Play is busy a purchase cannot launch; the gate waits instead of closing.
+                    enabled = purchase.canPurchase && !purchase.busy,
                 )
             }
 

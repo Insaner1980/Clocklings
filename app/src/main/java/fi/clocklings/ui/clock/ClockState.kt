@@ -84,14 +84,16 @@ class ClockState internal constructor(
         t: Int,
         ms: Int,
         exact: Boolean,
+        settleInPlace: Boolean = false,
     ) {
         animation?.cancel()
         val from = raw
         val delta = ClockTime.circularDelta(from, t.toFloat(), period)
         if (reduceMotion || abs(delta) < ANIMATION_EPSILON) {
             raw = t.toFloat()
-            // Without motion the move is complete at once; an equal target was never a move.
-            if (reduceMotion) onSettle?.invoke()
+            // Without motion the move is complete at once. An equal command target was never a move,
+            // but a drag released exactly on a mark still ended one.
+            if (reduceMotion || settleInPlace) onSettle?.invoke()
             return
         }
         val duration = ClockTime.animationMillis(delta, ms, exact)
@@ -133,7 +135,7 @@ class ClockState internal constructor(
         value = ClockTime.snap(raw, step, period)
         // Report the new time first: without motion the move settles inside animateTo.
         onChange?.invoke(value)
-        animateTo(value, SNAP_MS, exact = false)
+        animateTo(value, SNAP_MS, exact = false, settleInPlace = true)
     }
 
     /** Saavutettavuustoiminto ja näppäimistö: siirtää ajan yhden askeleen. */

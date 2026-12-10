@@ -45,6 +45,34 @@ class DragTickTest {
         }
 
     @Test
+    fun releaseExactlyOnAMarkSettlesWithMotion() =
+        runTest {
+            var settled = 0
+            val state =
+                ClockState(0, 720, backgroundScope).apply {
+                    reduceMotion = false
+                    onSettle = { settled++ }
+                }
+            state.startDrag(Hand.MINUTE, 90f)
+            state.endDrag()
+            assertEquals(15, state.value)
+            assertEquals(1, settled)
+        }
+
+    @Test
+    fun equalCommandWithMotionIsNotAMove() =
+        runTest {
+            var settled = 0
+            val state =
+                ClockState(0, 720, backgroundScope).apply {
+                    reduceMotion = false
+                    onSettle = { settled++ }
+                }
+            state.apply(ClockCommand(0, ms = 300))
+            assertEquals(0, settled)
+        }
+
+    @Test
     fun settleSeesTheNewTimeWithoutAnimation() =
         runTest {
             var changed = -1

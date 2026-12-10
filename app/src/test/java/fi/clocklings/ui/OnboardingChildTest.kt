@@ -2,6 +2,8 @@ package fi.clocklings.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import fi.clocklings.domain.AccessPolicy
 import fi.clocklings.domain.CompanionKind
 import fi.clocklings.domain.OnboardingStep
@@ -110,6 +113,21 @@ class OnboardingChildTest {
     }
 
     @Test
+    fun nameFieldFollowsALateCompanionChange() {
+        val kind = mutableStateOf(CompanionKind.HUMAN)
+        val progress =
+            Progress()
+                .withName(CompanionKind.HUMAN, "Aava")
+                .withName(CompanionKind.CAT, "Miuku")
+        show { NameStep(kind.value, progress, ready = true, say = { said += it }) {} }
+        compose.onNodeWithText("Aava").assertExists()
+        kind.value = CompanionKind.CAT
+        compose.waitForIdle()
+        compose.onNodeWithText("Miuku").assertExists()
+        compose.onAllNodesWithText("Aava").assertCountEquals(0)
+    }
+
+    @Test
     fun tryContinueAppearsOnlyAfterMove() {
         var nexts = 0
         show {
@@ -129,6 +147,28 @@ class OnboardingChildTest {
         compose.onNodeWithText("Let’s go on!").performClick()
         assertEquals(1, nexts)
         assertTrue("time spoken after the move", services.spoken.isNotEmpty())
+    }
+
+    @Test
+    fun tryPressWithoutMoveKeepsContinueHidden() {
+        show {
+            TryStep(
+                h24 = false,
+                soundOn = true,
+                speechAvailable = true,
+                ready = true,
+                say = { said += it },
+            ) {}
+        }
+        // Press the minute hand at 12 and let go without moving it.
+        compose
+            .onNode(hasContentDescription("Clock face:", substring = true))
+            .performTouchInput {
+                down(Offset(centerX, height * 0.15f))
+                up()
+            }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onAllNodesWithText("Let’s go on!").assertCountEquals(0)
     }
 
     @Test

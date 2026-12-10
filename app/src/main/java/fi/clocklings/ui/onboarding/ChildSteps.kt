@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -301,7 +302,8 @@ internal fun NameStep(
 ) {
     val app = LocalAppViewModel.current
     SayOnce(OnboardingLine.NAME, ready, say)
-    val editor = rememberNameEditor(progress.nameFor(kind))
+    // A companion that arrives after the first frame gets its own field, never the previous name.
+    val editor = key(kind) { rememberNameEditor(progress.nameFor(kind)) }
     var saving by remember { mutableStateOf(false) }
     ChildStepScaffold(
         line = stringResource(OnboardingLine.NAME.text),
@@ -362,8 +364,9 @@ internal fun TryStep(
             step = TRY_STEP,
             interactive = true,
             onChange = {
+                // A press and release on a hand reports the same time; only a real change opens Continue.
+                if (it != time) moved = true
                 time = it
-                moved = true
             },
             onSettle = { if (soundOn && speechAvailable) app.speak(spokenTime(res, time, h24)) },
         )
