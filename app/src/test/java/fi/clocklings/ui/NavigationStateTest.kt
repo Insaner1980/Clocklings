@@ -9,6 +9,11 @@ import fi.clocklings.Navigator
 import fi.clocklings.Screen
 import fi.clocklings.ScreenSavedState
 import fi.clocklings.domain.AccessPolicy
+import fi.clocklings.domain.OnboardingStage
+import fi.clocklings.domain.OnboardingStep
+import fi.clocklings.domain.Progress
+import fi.clocklings.domain.Settings
+import fi.clocklings.initialScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
@@ -38,6 +43,7 @@ class NavigationStateTest {
                 Screen.Ask,
                 Screen.Wardrobe,
                 Screen.Personalize,
+                Screen.Onboarding(OnboardingStep.TRY),
             )
         val restoration = StateRestorationTester(compose)
         lateinit var stack: MutableList<NavKey>
@@ -96,5 +102,28 @@ class NavigationStateTest {
         assertEquals(3, stack.size)
         nav.pop()
         assertEquals(listOf(Screen.Home, Screen.Levels), stack)
+    }
+
+    @Test
+    fun resetToLeavesOnlyTheTarget() {
+        val stack =
+            mutableListOf<NavKey>(
+                Screen.Onboarding(OnboardingStep.PROMISE),
+                Screen.Onboarding(OnboardingStep.HOW),
+                Screen.Onboarding(OnboardingStep.OFFER),
+            )
+        val nav = Navigator(stack) { AccessPolicy(fullAccess = false) }
+        nav.resetTo(Screen.Onboarding(OnboardingStep.HANDOFF))
+        assertEquals(listOf<NavKey>(Screen.Onboarding(OnboardingStep.HANDOFF)), stack)
+    }
+
+    @Test
+    fun initialScreenFollowsTheOnboardingStage() {
+        assertEquals(Screen.Onboarding(OnboardingStep.PROMISE), initialScreen(Settings(), Progress()))
+        assertEquals(
+            Screen.Onboarding(OnboardingStep.CHOOSE),
+            initialScreen(Settings(onboarding = OnboardingStage.ADULT_DONE), Progress()),
+        )
+        assertEquals(Screen.Home, initialScreen(Settings(onboarding = OnboardingStage.DONE), Progress()))
     }
 }

@@ -131,6 +131,16 @@ object SkIcons {
         )
     val Listen = inkIcon("M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8M19 4a11 11 0 0 1 0 16")
     val Replay = inkIcon("M4 10a8 8 0 1 1 1 8M4 4v6h6")
+
+    /** A crossed-out megaphone: no advertising. */
+    val NoAds = inkIcon("M4 10h3l8-4v12l-8-4H4zM7 14l1 5h3l-1-4M3 3l18 18")
+
+    /** A person outline crossed out: no account. */
+    val NoAccount = inkIcon("M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8ZM4 21c0-4 3.5-7 8-7s8 3 8 7M3 3l18 18")
+
+    /** A phone outline with a check: data stays on this device. */
+    val Device = inkIcon("M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM9 12l2 2 4-4M11 19h2")
+
     val Outfit = inkIcon("M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z")
     val Guides =
         SvgIcon(
@@ -174,6 +184,23 @@ object SkIcons {
             listOf(
                 IconLayer("M8 11h8a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z", SkColors.Lock),
                 IconLayer("M8 11V8a4 4 0 0 1 8 0v3", stroke = SkColors.Lock, strokeWidth = 2.6f),
+            ),
+        )
+
+    /** A wrapped gift box with a ribbon. */
+    val Gift =
+        SvgIcon(
+            40f,
+            listOf(
+                IconLayer("M6 17h28v18H6z", SkColors.Primary, SkColors.Ink, INK_STROKE),
+                IconLayer("M4 11h32v7H4z", SkColors.PrimarySoft, SkColors.Ink, INK_STROKE),
+                IconLayer("M17 11h6v24h-6z", SkColors.Gold, SkColors.Ink, INK_STROKE),
+                IconLayer(
+                    "M20 11c-3-6-10-6-10-2s7 2 10 2c3 0 10 2 10-2s-7-4-10 2z",
+                    SkColors.Gold,
+                    SkColors.Ink,
+                    INK_STROKE,
+                ),
             ),
         )
 

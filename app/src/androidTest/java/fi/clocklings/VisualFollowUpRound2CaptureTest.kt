@@ -53,6 +53,7 @@ import fi.clocklings.domain.Hints
 import fi.clocklings.domain.Lesson
 import fi.clocklings.domain.Lessons
 import fi.clocklings.domain.Levels
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Outfit
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
@@ -1385,4 +1386,11 @@ internal class GalleryPreferences : DataStore<Preferences> {
 
     override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
         mutex.withLock { transform(preferences.value).also { preferences.value = it } }
+
+    init {
+        // Gallery screens open on Home; the first-run onboarding has its own tests.
+        runBlocking {
+            ProgressRepository(this@GalleryPreferences).updateSettings { it.copy(onboarding = OnboardingStage.DONE) }
+        }
+    }
 }

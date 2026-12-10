@@ -32,6 +32,11 @@ import fi.clocklings.audio.Sound
 import fi.clocklings.audio.greetingVoice
 import fi.clocklings.domain.AccessPolicy
 import fi.clocklings.domain.Lessons
+import fi.clocklings.domain.OnboardingStage
+import fi.clocklings.domain.OnboardingStep
+import fi.clocklings.domain.Progress
+import fi.clocklings.domain.Settings
+import fi.clocklings.domain.startStep
 import fi.clocklings.ui.AppViewModel
 import fi.clocklings.ui.LocalAppViewModel
 import fi.clocklings.ui.LocalClockTime
@@ -58,6 +63,10 @@ import fi.clocklings.ui.levels.LevelsScreen
 import fi.clocklings.ui.locale.AppLocaleProvider
 import fi.clocklings.ui.locale.LocalAppLanguage
 import fi.clocklings.ui.navigationTransition
+import fi.clocklings.ui.onboarding.OnboardingLine
+import fi.clocklings.ui.onboarding.OnboardingNav
+import fi.clocklings.ui.onboarding.OnboardingRoute
+import fi.clocklings.ui.onboarding.rememberLinePlayer
 import fi.clocklings.ui.parent.ParentScreen
 import fi.clocklings.ui.rememberReduceMotion
 import fi.clocklings.ui.settings.LanguageScreen
@@ -124,7 +133,9 @@ fun ClocklingsApp(
                         // Settings, ownership and the home content are ready here; wait for the overlay too.
                         ReportDrawnWhen { introDone }
                         SideEffect(onStartupReady)
-                        val backStack = rememberNavBackStack(ScreenSavedState, Screen.Home)
+                        val backStack =
+                            rememberNavBackStack(ScreenSavedState, initialScreen(savedSettings, savedProgress))
+                        SettleSkippedOnboarding(savedSettings.onboarding, savedProgress)
                         val usage = container.usage
                         // Stop the old screen's speech before the next ViewModel can start its narration.
                         val nav =
@@ -155,6 +166,39 @@ fun ClocklingsApp(
                                 app.play(Sound.POP)
                                 app.startLevel(level)?.let { nav.startLevel(level, it, replaceTop) }
                             }
+                        }
+                        // The Learn tile tip right after the onboarding; shown once, never restored on a later launch.
+                        var learnHint by rememberSaveable { mutableStateOf(false) }
+                        val say = rememberLinePlayer(s.sound, speech)
+                        LaunchedEffect(learnHint) { if (learnHint) say(OnboardingLine.START) }
+                        val onboardingNav = { from: Screen.Onboarding ->
+                            // Navigation goes ahead even if saving the stage fails: at worst the onboarding repeats.
+                            OnboardingNav(
+                                push = { step ->
+                                    nav.ifCurrent(from) {
+                                        app.play(Sound.POP)
+                                        nav.push(Screen.Onboarding(step))
+                                    }
+                                },
+                                toHandoff = {
+                                    nav.ifCurrent(
+                                        from,
+                                    ) { nav.resetTo(Screen.Onboarding(OnboardingStep.HANDOFF)) }
+                                },
+                                toChild = {
+                                    nav.ifCurrent(from) {
+                                        app.advanceOnboarding(OnboardingStage.ADULT_DONE)
+                                        nav.resetTo(Screen.Onboarding(OnboardingStep.CHOOSE))
+                                    }
+                                },
+                                finish = {
+                                    nav.ifCurrent(from) {
+                                        app.advanceOnboarding(OnboardingStage.DONE)
+                                        learnHint = true
+                                        nav.resetTo(Screen.Home)
+                                    }
+                                },
+                            )
                         }
                         val reducedMotion = rememberReduceMotion()
                         SharedTransitionLayout {
@@ -210,7 +254,7 @@ fun ClocklingsApp(
                                                             }
                                                         },
                                                     )
-                                                })
+                                                }, learnHint = learnHint, onLearnHintDismiss = { learnHint = false })
                                             }
                                             entry<Screen.Settings> {
                                                 SettingsScreen(
@@ -339,6 +383,20 @@ fun ClocklingsApp(
                                                     canContinue = access.level(key.level + 1),
                                                 )
                                             }
+                                            entry<Screen.Onboarding> { key ->
+                                                OnboardingRoute(
+                                                    key.step,
+                                                    purchase,
+                                                    s,
+                                                    p,
+                                                    access,
+                                                    speech,
+                                                    ready = introDone,
+                                                    onBuy = { activity?.let(container.purchases::buy) },
+                                                    onRetry = container.purchases::refresh,
+                                                    nav = onboardingNav(key),
+                                                )
+                                            }
                                             entry<Screen.Challenge> {
                                                 nav.AccessibleScreen(Screen.Challenge, access) {
                                                     ChallengeRoute(s.h24, s.help, { back(Screen.Challenge) })
@@ -381,6 +439,26 @@ private fun Navigator.AccessibleScreen(
     }
 }
 
+/** An install with progress from before the onboarding skips it for good, also after Start over. */
+@Composable
+internal fun SettleSkippedOnboarding(
+    stage: OnboardingStage,
+    progress: Progress,
+) {
+    val app = LocalAppViewModel.current
+    // Re-checked when the saved data changes, so a store that is read only later still gets the skip.
+    val skipped = stage != OnboardingStage.DONE && startStep(stage, progress) == null
+    LaunchedEffect(skipped) {
+        if (skipped) app.advanceOnboarding(OnboardingStage.DONE)
+    }
+}
+
+/** A fresh launch starts in the onboarding until it is done; a restored back stack still wins. */
+internal fun initialScreen(
+    settings: Settings,
+    progress: Progress,
+): Screen = startStep(settings.onboarding, progress)?.let(Screen::Onboarding) ?: Screen.Home
+
 private fun Screen.usageMetric(): String? =
     when (this) {
         Screen.Home -> "screen.home"
@@ -394,5 +472,5 @@ private fun Screen.usageMetric(): String? =
         Screen.Parent -> "screen.parent"
         Screen.Challenge -> "screen.challenge"
         is Screen.Result -> "screen.result"
-        is Screen.Game, is Screen.Lesson, Screen.Language -> null
+        is Screen.Game, is Screen.Lesson, is Screen.Onboarding, Screen.Language -> null
     }

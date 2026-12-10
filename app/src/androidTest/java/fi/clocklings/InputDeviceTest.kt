@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import fi.clocklings.ui.theme.SkColors
@@ -73,7 +74,7 @@ abstract class InputDeviceTest {
             originalProgress = environment.repository.progress.first()
             originalSettings = environment.repository.settings.first()
             environment.repository.updateProgress { initialProgress() }
-            environment.repository.updateSettings { Settings(sound = false) }
+            environment.repository.updateSettings { Settings(sound = false, onboarding = OnboardingStage.DONE) }
         }
         waitFor(hasText("Clocklings"))
         if (requireCutout && InstrumentationRegistry.getArguments().getString("requireCutout") == "true") {

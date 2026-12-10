@@ -123,6 +123,12 @@ object Wardrobe {
         slot: Slot,
     ): List<Item> = items.filter { it.companion == kind && it.slot == slot }
 
+    /** The nearest star reward this [kind] can earn under [access], shown as the onboarding's first goal. */
+    fun firstReward(
+        kind: CompanionKind,
+        access: AccessPolicy,
+    ): Item? = itemsFor(kind).filter { it.star > 0 && access.itemContent(it) }.minByOrNull { it.star }
+
     /** Items a companion has from the start. */
     fun freeItems(kind: CompanionKind): List<Item> = itemsFor(kind).filter { it.star == 0 }
 

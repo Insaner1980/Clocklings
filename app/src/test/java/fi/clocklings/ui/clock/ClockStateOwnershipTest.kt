@@ -44,7 +44,9 @@ class ClockStateOwnershipTest {
         compose.runOnIdle {
             assertEquals(dragged, state.raw, 0.01f)
             assertEquals(1, settled)
+            // The drag rests exactly on a mark: its release completes the move without a snap animation.
             state.endDrag()
+            assertEquals(2, settled)
             state.apply(ClockCommand(1_200, 1_000, exact = true))
         }
         compose.mainClock.advanceTimeBy(400)
@@ -54,7 +56,7 @@ class ClockStateOwnershipTest {
             assertEquals(ClockTime.HALF_DAY, state.period)
             assertEquals(480, state.value)
             assertEquals(480f, state.raw, 0.01f)
-            assertEquals(1, settled)
+            assertEquals(2, settled)
             state.apply(ClockCommand(300))
             assertEquals(300, state.value)
             assertEquals(300f, state.raw, 0.01f)

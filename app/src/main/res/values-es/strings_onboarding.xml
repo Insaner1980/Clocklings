@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_step">Paso %1$d de %2$d</string>
+    <string name="onboarding_free_tag">Gratis</string>
+
+    <string name="onboarding_promise_title">Aprender la hora jugando</string>
+    <string name="onboarding_promise_body">Clocklings enseña a tu peque el reloj de agujas paso a paso, desde las horas en punto hasta los minutos.</string>
+
+    <string name="onboarding_how_title">Aprende, practica, gana estrellas</string>
+    <string name="onboarding_how_learn_title">Lecciones cortas</string>
+    <string name="onboarding_how_learn_body">El botón Escuchar lee en voz alta las instrucciones y las horas, así que apenas hace falta leer.</string>
+    <string name="onboarding_how_practice_title">Práctica</string>
+    <string name="onboarding_how_practice_body">Leer el reloj y después ponerlo en hora. Tras un error llega una pista amable.</string>
+    <string name="onboarding_how_rewards_title">Premios</string>
+    <string name="onboarding_how_rewards_body">Las estrellas desbloquean ropa para el amigo de tu peque. Las estrellas nunca se gastan.</string>
+    <string name="onboarding_how_together_title">Juntos</string>
+    <string name="onboarding_how_together_body">Uno pone una hora y el otro la adivina. Una forma divertida de practicar en compañía.</string>
+
+    <string name="onboarding_trust_title">Un lugar tranquilo y seguro para aprender</string>
+    <string name="onboarding_trust_ads_title">Sin anuncios</string>
+    <string name="onboarding_trust_ads_body">Nunca.</string>
+    <string name="onboarding_trust_accounts_title">Sin cuentas</string>
+    <string name="onboarding_trust_accounts_body">No hace falta registrarse.</string>
+    <string name="onboarding_trust_device_title">Se queda en el dispositivo</string>
+    <string name="onboarding_trust_device_body">El progreso se guarda solo en este dispositivo.</string>
+    <string name="onboarding_trust_purchases_title">Compras bloqueadas</string>
+    <string name="onboarding_trust_purchases_body">Solo un adulto puede acceder a las compras.</string>
+
+    <string name="onboarding_offer_title">Pruébalo gratis, desbloquéalo una vez</string>
+    <string name="onboarding_free_note">no caduca</string>
+    <string name="onboarding_free_item_1">La primera lección y su práctica</string>
+    <string name="onboarding_free_item_2">Explorar y Jugar juntos</string>
+    <string name="onboarding_free_item_3">Todos los estilos de reloj, la muñeca y el gato</string>
+    <string name="onboarding_full_name">Versión completa</string>
+    <string name="onboarding_full_note">pago único</string>
+    <string name="onboarding_full_item_1">Todas las lecciones y niveles de práctica</string>
+    <string name="onboarding_full_item_2">El reto del minuto</string>
+    <string name="onboarding_full_item_3">Los nueve amigos y todo el armario</string>
+    <string name="onboarding_start_free">Empezar gratis</string>
+    <string name="onboarding_unlock">Desbloquear la versión completa, %1$s</string>
+    <string name="onboarding_offer_note">Sin suscripción. También puedes desbloquear la versión completa más adelante en Ajustes, en Para familias.</string>
+
+    <string name="onboarding_handoff_title">¡Todo listo!</string>
+    <string name="onboarding_handoff_title_purchased">¡Versión completa desbloqueada!</string>
+    <string name="onboarding_handoff_body">Ahora dale el dispositivo a tu peque. Su nuevo amigo le saludará y le enseñará cómo funciona el reloj.</string>
+    <string name="onboarding_handoff_done">Listo, mi peque puede seguir</string>
+
+    <string name="onboarding_line_choose">¿Quién se va de aventura contigo?</string>
+    <string name="onboarding_line_name">¿Cómo me llamo?</string>
+    <string name="onboarding_line_spin">¡Gira la aguja con el dedo!</string>
+    <string name="onboarding_line_goal">¡Consigue una estrella y tendré algo nuevo que ponerme!</string>
+    <string name="onboarding_line_goal_clock">¡Vamos a conseguir estrellas!</string>
+    <string name="onboarding_line_start">¡Empezamos aquí!</string>
+    <string name="onboarding_line_later">¡Hasta luego!</string>
+    <string name="onboarding_line_three_stars">¡Consigue tres estrellas y vendré contigo!</string>
+
+    <string name="onboarding_choose_confirm">¡Elegido!</string>
+    <string name="onboarding_name_done">Hecho</string>
+    <string name="onboarding_try_continue">¡Seguimos!</string>
+    <string name="onboarding_goal_start">¡A empezar!</string>
+    <string name="onboarding_listen_again">Volver a escuchar</string>
+    <string name="onboarding_locked">%1$s, bloqueado</string>
+    <string name="onboarding_locked_stars">%1$s, se abre con tres estrellas</string>
+    <plurals name="onboarding_gift">
+        <item quantity="one">Una sorpresa por %1$d estrella</item>
+        <item quantity="many">Una sorpresa por %1$d estrellas</item>
+        <item quantity="other">Una sorpresa por %1$d estrellas</item>
+    </plurals>
+</resources>

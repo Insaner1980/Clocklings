@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.test.platform.app.InstrumentationRegistry
 import fi.clocklings.data.ProgressRepository
+import fi.clocklings.domain.OnboardingStage
+import fi.clocklings.domain.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,6 +34,9 @@ abstract class StorageDeviceTest {
             override val repository = ProgressRepository(store)
         }
 }
+
+/** Storage fixtures start quiet and on Home; the first-run onboarding has its own tests. */
+internal fun Settings.quietOnHome(): Settings = copy(sound = false, onboarding = OnboardingStage.DONE)
 
 internal fun writeGatedPreferences(
     file: File,

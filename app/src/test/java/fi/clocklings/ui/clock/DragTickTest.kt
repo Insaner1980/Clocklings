@@ -29,6 +29,65 @@ class DragTickTest {
         }
 
     @Test
+    fun releaseAndNudgeSettleEvenWithoutAnimation() =
+        runTest {
+            var settled = 0
+            val state =
+                ClockState(0, 720, backgroundScope).apply {
+                    reduceMotion = true
+                    onSettle = { settled++ }
+                }
+            state.startDrag(Hand.MINUTE, 30f)
+            state.dragTo(60f)
+            state.endDrag()
+            state.nudge(1)
+            assertEquals(2, settled)
+        }
+
+    @Test
+    fun releaseExactlyOnAMarkSettlesWithMotion() =
+        runTest {
+            var settled = 0
+            val state =
+                ClockState(0, 720, backgroundScope).apply {
+                    reduceMotion = false
+                    onSettle = { settled++ }
+                }
+            state.startDrag(Hand.MINUTE, 90f)
+            state.endDrag()
+            assertEquals(15, state.value)
+            assertEquals(1, settled)
+        }
+
+    @Test
+    fun equalCommandWithMotionIsNotAMove() =
+        runTest {
+            var settled = 0
+            val state =
+                ClockState(0, 720, backgroundScope).apply {
+                    reduceMotion = false
+                    onSettle = { settled++ }
+                }
+            state.apply(ClockCommand(0, ms = 300))
+            assertEquals(0, settled)
+        }
+
+    @Test
+    fun settleSeesTheNewTimeWithoutAnimation() =
+        runTest {
+            var changed = -1
+            val seenAtSettle = mutableListOf<Int>()
+            val state =
+                ClockState(0, 720, backgroundScope).apply {
+                    reduceMotion = true
+                    onChange = { changed = it }
+                    onSettle = { seenAtSettle += changed }
+                }
+            state.nudge(1)
+            assertEquals(listOf(5), seenAtSettle)
+        }
+
+    @Test
     fun stationarySnappedValueDoesNotTick() {
         assertNull(dragTick(4, 4))
         assertNull(dragTick(60, 60))

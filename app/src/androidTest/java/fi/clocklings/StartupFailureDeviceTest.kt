@@ -83,7 +83,7 @@ class StartupFailureDeviceTest {
         val committed = ProgressRepository(delegate)
         runBlocking {
             committed.updateProgress { it.withLevelResult(0, 3) }
-            committed.updateSettings { it.copy(sound = false) }
+            committed.updateSettings { it.quietOnHome() }
         }
         val original = file.readBytes()
         val model = AppViewModel(services)

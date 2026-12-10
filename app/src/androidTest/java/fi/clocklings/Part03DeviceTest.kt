@@ -29,6 +29,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fi.clocklings.domain.CompanionColor
 import fi.clocklings.domain.CompanionKind
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Outfit
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
@@ -80,7 +81,13 @@ class Part03DeviceTest {
             originalProgress = environment.repository.progress.first()
             originalSettings = environment.repository.settings.first()
             environment.repository.updateProgress { seed }
-            environment.repository.updateSettings { Settings(sound = false, help = false) }
+            environment.repository.updateSettings {
+                Settings(
+                    sound = false,
+                    help = false,
+                    onboarding = OnboardingStage.DONE,
+                )
+            }
         }
 
     @After

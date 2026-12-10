@@ -5,6 +5,15 @@
 //   ./gradlew :app:stabilityDump
 
 @Composable
+private fun fi.clocklings.AccessibleScreen(screen: fi.clocklings.Screen, access: fi.clocklings.domain.AccessPolicy, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - screen: UNKNOWN (interface or non-final class; concrete implementation unknown)
+    - access: STABLE (stability configuration file type)
+    - content: STABLE (composable function type)
+
+@Composable
 public fun fi.clocklings.ClocklingsApp(modifier: androidx.compose.ui.Modifier, container: fi.clocklings.AppServices, app: fi.clocklings.ui.AppViewModel, onStartupReady: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -13,6 +22,14 @@ public fun fi.clocklings.ClocklingsApp(modifier: androidx.compose.ui.Modifier, c
     - container: STABLE (marked @Stable or @Immutable)
     - app: STABLE (marked @Stable or @Immutable)
     - onStartupReady: STABLE (function type)
+
+@Composable
+internal fun fi.clocklings.SettleSkippedOnboarding(stage: fi.clocklings.domain.OnboardingStage, progress: fi.clocklings.domain.Progress): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - stage: STABLE (stability configuration file type)
+    - progress: STABLE (stability configuration file type)
 
 @Composable
 internal fun fi.clocklings.ui.ProvideReduceMotion(content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
@@ -1942,7 +1959,7 @@ private fun fi.clocklings.ui.home.HomeHeader(progress: fi.clocklings.domain.Prog
     - onOpen: STABLE (function type)
 
 @Composable
-public fun fi.clocklings.ui.home.HomeScreen(progress: fi.clocklings.domain.Progress, settings: fi.clocklings.domain.Settings, onOpen: kotlin.Function1<fi.clocklings.ui.home.HomeDestination, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+public fun fi.clocklings.ui.home.HomeScreen(progress: fi.clocklings.domain.Progress, settings: fi.clocklings.domain.Settings, onOpen: kotlin.Function1<fi.clocklings.ui.home.HomeDestination, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, learnHint: kotlin.Boolean, onLearnHintDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -1950,6 +1967,8 @@ public fun fi.clocklings.ui.home.HomeScreen(progress: fi.clocklings.domain.Progr
     - settings: STABLE (stability configuration file type)
     - onOpen: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - learnHint: STABLE (primitive type)
+    - onLearnHintDismiss: STABLE (function type)
 
 @Composable
 internal fun fi.clocklings.ui.home.HomeStage(progress: fi.clocklings.domain.Progress, settings: fi.clocklings.domain.Settings, time: kotlin.Int, compact: kotlin.Boolean, onOpen: kotlin.Function1<fi.clocklings.ui.home.HomeDestination, kotlin.Unit>, trimSky: kotlin.Boolean): kotlin.Unit
@@ -1964,12 +1983,27 @@ internal fun fi.clocklings.ui.home.HomeStage(progress: fi.clocklings.domain.Prog
     - trimSky: STABLE (primitive type)
 
 @Composable
-private fun fi.clocklings.ui.home.Menu(onOpen: kotlin.Function1<fi.clocklings.ui.home.HomeDestination, kotlin.Unit>, compactHeight: kotlin.Boolean): kotlin.Unit
+private fun fi.clocklings.ui.home.LearnHintBubble(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun fi.clocklings.ui.home.LearnHintTimeout(active: kotlin.Boolean, onDone: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - active: STABLE (primitive type)
+    - onDone: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.home.Menu(onOpen: kotlin.Function1<fi.clocklings.ui.home.HomeDestination, kotlin.Unit>, compactHeight: kotlin.Boolean, learnHint: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onOpen: STABLE (function type)
     - compactHeight: STABLE (primitive type)
+    - learnHint: STABLE (primitive type)
 
 @Composable
 private fun fi.clocklings.ui.home.Scenery(ground: kotlin.Function0<androidx.compose.ui.geometry.Offset?>, scene: kotlin.Function0<fi.clocklings.ui.home.StageScene?>): kotlin.Unit
@@ -2273,13 +2307,295 @@ public fun fi.clocklings.ui.observeAccessPolicy(): fi.clocklings.domain.AccessPo
   params:
 
 @Composable
-private fun fi.clocklings.ui.parent.AdultGate(onContinue: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, nextInt: kotlin.Function2<kotlin.Int, kotlin.Int, kotlin.Int>): kotlin.Unit
+internal fun fi.clocklings.ui.onboarding.AdultStepScaffold(stepNumber: kotlin.Int, title: kotlin.String, onSkip: kotlin.Function0<kotlin.Unit>?, actions: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - stepNumber: STABLE (primitive type)
+    - title: STABLE (String is immutable)
+    - onSkip: STABLE (function type)
+    - actions: STABLE (composable function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - content: STABLE (composable function type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.ChildStepScaffold(line: kotlin.String, onListenAgain: kotlin.Function0<kotlin.Unit>, actions: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, section: fi.clocklings.ui.theme.Section, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - line: STABLE (String is immutable)
+    - onListenAgain: STABLE (function type)
+    - actions: STABLE (composable function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - section: STABLE (class with no mutable properties)
+    - content: STABLE (composable function type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.ChooseStep(saved: fi.clocklings.domain.CompanionKind, progress: fi.clocklings.domain.Progress, access: fi.clocklings.domain.AccessPolicy, ready: kotlin.Boolean, say: kotlin.Function1<fi.clocklings.ui.onboarding.OnboardingLine, kotlin.Unit>, onChoose: kotlin.Function1<fi.clocklings.domain.OnboardingStep, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - saved: STABLE (stability configuration file type)
+    - progress: STABLE (stability configuration file type)
+    - access: STABLE (stability configuration file type)
+    - ready: STABLE (primitive type)
+    - say: STABLE (function type)
+    - onChoose: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.ClockOnlyChoice(selected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - selected: STABLE (primitive type)
+    - onClick: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.FreeTier(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun fi.clocklings.ui.onboarding.FriendCard(kind: fi.clocklings.domain.CompanionKind, progress: fi.clocklings.domain.Progress, selected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - kind: STABLE (stability configuration file type)
+    - progress: STABLE (stability configuration file type)
+    - selected: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.FullTier(price: kotlin.String?): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - price: STABLE (class with no mutable properties)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.GoalStep(kind: fi.clocklings.domain.CompanionKind, progress: fi.clocklings.domain.Progress, access: fi.clocklings.domain.AccessPolicy, ready: kotlin.Boolean, say: kotlin.Function1<fi.clocklings.ui.onboarding.OnboardingLine, kotlin.Unit>, onFinish: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - kind: STABLE (stability configuration file type)
+    - progress: STABLE (stability configuration file type)
+    - access: STABLE (stability configuration file type)
+    - ready: STABLE (primitive type)
+    - say: STABLE (function type)
+    - onFinish: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.HandoffMascot(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.HandoffStep(purchased: kotlin.Boolean, onDone: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - purchased: STABLE (primitive type)
+    - onDone: STABLE (function type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.HowStep(onContinue: kotlin.Function0<kotlin.Unit>, onSkip: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onContinue: STABLE (function type)
+    - onSkip: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.InfoCard(icon: fi.clocklings.ui.components.SvgIcon, title: kotlin.Int, body: kotlin.Int, color: androidx.compose.ui.graphics.Color): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - icon: STABLE (marked @Stable or @Immutable)
+    - title: STABLE (primitive type)
+    - body: STABLE (primitive type)
+    - color: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.LockedFriend(kind: fi.clocklings.domain.CompanionKind, progress: fi.clocklings.domain.Progress, starsUnlock: kotlin.Boolean, waving: kotlin.Boolean, waves: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - kind: STABLE (stability configuration file type)
+    - progress: STABLE (stability configuration file type)
+    - starsUnlock: STABLE (primitive type)
+    - waving: STABLE (primitive type)
+    - waves: STABLE (primitive type)
+    - onClick: STABLE (function type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.NameStep(kind: fi.clocklings.domain.CompanionKind, progress: fi.clocklings.domain.Progress, ready: kotlin.Boolean, say: kotlin.Function1<fi.clocklings.ui.onboarding.OnboardingLine, kotlin.Unit>, onNext: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - kind: STABLE (stability configuration file type)
+    - progress: STABLE (stability configuration file type)
+    - ready: STABLE (primitive type)
+    - say: STABLE (function type)
+    - onNext: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.OfferActions(purchase: fi.clocklings.billing.PurchaseUiState, onStartFree: kotlin.Function0<kotlin.Unit>, onUnlock: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - purchase: STABLE (class with no mutable properties)
+    - onStartFree: STABLE (function type)
+    - onUnlock: STABLE (function type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.OfferStep(purchase: fi.clocklings.billing.PurchaseUiState, onStartFree: kotlin.Function0<kotlin.Unit>, onBuy: kotlin.Function0<kotlin.Unit>, onRetry: kotlin.Function0<kotlin.Unit>, gateNextInt: kotlin.Function2<kotlin.Int, kotlin.Int, kotlin.Int>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - purchase: STABLE (class with no mutable properties)
+    - onStartFree: STABLE (function type)
+    - onBuy: STABLE (function type)
+    - onRetry: STABLE (function type)
+    - gateNextInt: STABLE (function type)
+
+@Composable
+public fun fi.clocklings.ui.onboarding.OnboardingRoute(step: fi.clocklings.domain.OnboardingStep, purchase: fi.clocklings.billing.PurchaseUiState, settings: fi.clocklings.domain.Settings, progress: fi.clocklings.domain.Progress, access: fi.clocklings.domain.AccessPolicy, speechAvailable: kotlin.Boolean, ready: kotlin.Boolean, onBuy: kotlin.Function0<kotlin.Unit>, onRetry: kotlin.Function0<kotlin.Unit>, nav: fi.clocklings.ui.onboarding.OnboardingNav): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - step: STABLE (stability configuration file type)
+    - purchase: STABLE (class with no mutable properties)
+    - settings: STABLE (stability configuration file type)
+    - progress: STABLE (stability configuration file type)
+    - access: STABLE (stability configuration file type)
+    - speechAvailable: STABLE (primitive type)
+    - ready: STABLE (primitive type)
+    - onBuy: STABLE (function type)
+    - onRetry: STABLE (function type)
+    - nav: STABLE (class with no mutable properties)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.PathEntry(name: kotlin.String, free: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - name: STABLE (String is immutable)
+    - free: STABLE (primitive type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.PrimaryAction(text: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, enabled: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+    - enabled: STABLE (primitive type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.PromiseStep(onContinue: kotlin.Function0<kotlin.Unit>, onSkip: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onContinue: STABLE (function type)
+    - onSkip: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.PurchaseStatusNote(status: fi.clocklings.billing.PurchaseStatus, attempted: kotlin.Boolean, onRetry: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - status: STABLE (class with no mutable properties)
+    - attempted: STABLE (primitive type)
+    - onRetry: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.SayOnce(line: fi.clocklings.ui.onboarding.OnboardingLine, ready: kotlin.Boolean, say: kotlin.Function1<fi.clocklings.ui.onboarding.OnboardingLine, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - line: STABLE (class with no mutable properties)
+    - ready: STABLE (primitive type)
+    - say: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.SmallFriend(kind: fi.clocklings.domain.CompanionKind, progress: fi.clocklings.domain.Progress, selected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - kind: STABLE (stability configuration file type)
+    - progress: STABLE (stability configuration file type)
+    - selected: STABLE (primitive type)
+    - onClick: STABLE (function type)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.StepDots(stepNumber: kotlin.Int): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - stepNumber: STABLE (primitive type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.StepTitle(title: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - title: STABLE (String is immutable)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.TierHeader(name: kotlin.String, note: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - name: STABLE (String is immutable)
+    - note: STABLE (String is immutable)
+
+@Composable
+private fun fi.clocklings.ui.onboarding.TierItem(text: kotlin.Int): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (primitive type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.TrustStep(onContinue: kotlin.Function0<kotlin.Unit>, onSkip: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onContinue: STABLE (function type)
+    - onSkip: STABLE (function type)
+
+@Composable
+internal fun fi.clocklings.ui.onboarding.TryStep(h24: kotlin.Boolean, soundOn: kotlin.Boolean, speechAvailable: kotlin.Boolean, ready: kotlin.Boolean, say: kotlin.Function1<fi.clocklings.ui.onboarding.OnboardingLine, kotlin.Unit>, onNext: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - h24: STABLE (primitive type)
+    - soundOn: STABLE (primitive type)
+    - speechAvailable: STABLE (primitive type)
+    - ready: STABLE (primitive type)
+    - say: STABLE (function type)
+    - onNext: STABLE (function type)
+
+@Composable
+public fun fi.clocklings.ui.onboarding.rememberLinePlayer(soundOn: kotlin.Boolean, speechAvailable: kotlin.Boolean): kotlin.Function1<fi.clocklings.ui.onboarding.OnboardingLine, kotlin.Unit>
+  skippable: false
+  restartable: false
+  params:
+    - soundOn: STABLE (primitive type)
+    - speechAvailable: STABLE (primitive type)
+
+@Composable
+internal fun fi.clocklings.ui.parent.AdultGate(onContinue: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, nextInt: kotlin.Function2<kotlin.Int, kotlin.Int, kotlin.Int>, enabled: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onContinue: STABLE (function type)
     - onCancel: STABLE (function type)
     - nextInt: STABLE (function type)
+    - enabled: STABLE (primitive type)
 
 @Composable
 private fun fi.clocklings.ui.parent.GateAnswerField(answer: kotlin.String, label: kotlin.String, failed: kotlin.Boolean, onSubmit: kotlin.Function0<kotlin.Unit>, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit

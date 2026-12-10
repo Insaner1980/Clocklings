@@ -3,6 +3,7 @@ package fi.clocklings
 import androidx.compose.runtime.Immutable
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
+import fi.clocklings.domain.OnboardingStep
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -53,6 +54,11 @@ sealed interface Screen : NavKey {
     @Serializable data object Wardrobe : Screen
 
     @Serializable data object Personalize : Screen
+
+    /** One first-run onboarding step; the persisted stage decides where a fresh launch starts. */
+    @Serializable data class Onboarding(
+        val step: OnboardingStep,
+    ) : Screen
 }
 
 /** Paluupinon sarjallistus ilman reflektiota (toimii myös R8:n kanssa). */
@@ -75,6 +81,7 @@ val ScreenSavedState =
                     subclass(Screen.Ask::class, Screen.Ask.serializer())
                     subclass(Screen.Wardrobe::class, Screen.Wardrobe.serializer())
                     subclass(Screen.Personalize::class, Screen.Personalize.serializer())
+                    subclass(Screen.Onboarding::class, Screen.Onboarding.serializer())
                 }
             }
     }

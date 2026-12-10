@@ -7,12 +7,13 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import fi.clocklings.domain.CompanionKind
 import fi.clocklings.domain.Item
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Outfit
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
@@ -53,7 +54,7 @@ class ProgressRepository(
                         if (error !is IOException) return@retryWhen false
                         Log.w(TAG, "Tallennusta ei voitu lukea", error)
                         // Keep startup usable and retain the last known values after a later read failure.
-                        if (!hasRead) emit(emptyPreferences())
+                        if (!hasRead) emit(UNREAD_FALLBACK)
                         delay(retryDelay)
                         retryDelay = (retryDelay * 2).coerceAtMost(MAX_READ_RETRY_MS)
                         true
@@ -241,6 +242,10 @@ class ProgressRepository(
 private val SOUND = booleanPreferencesKey("sound")
 private val HELP = booleanPreferencesKey("help")
 private val H24 = booleanPreferencesKey("h24")
+private val ONBOARDING = stringPreferencesKey("onboarding_stage")
+
+// An unread store may hold an existing install: open Home as before, and leave the onboarding to a real read.
+private val UNREAD_FALLBACK: Preferences = preferencesOf(ONBOARDING to OnboardingStage.DONE.name)
 
 private fun Preferences.toSettings() =
     Settings(
@@ -248,6 +253,8 @@ private fun Preferences.toSettings() =
         help = typedValue(HELP) ?: true,
         h24 = typedValue(H24) ?: false,
         personalization = readPersonalization(),
+        onboarding =
+            OnboardingStage.entries.firstOrNull { it.name == typedValue(ONBOARDING) } ?: OnboardingStage.NOT_STARTED,
     )
 
 private fun MutablePreferences.write(settings: Settings) {
@@ -255,6 +262,7 @@ private fun MutablePreferences.write(settings: Settings) {
     this[HELP] = settings.help
     this[H24] = settings.h24
     writePersonalization(settings.personalization)
+    this[ONBOARDING] = settings.onboarding.name
 }
 
 /** Preferences keys use name equality even when an older value has a different type. */

@@ -7,6 +7,7 @@ import android.os.LocaleList
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import fi.clocklings.domain.AppLanguage
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import kotlinx.coroutines.runBlocking
@@ -29,7 +30,8 @@ internal class LocaleTestEnvironment {
     ): String {
         runBlocking {
             repository.updateProgress { progress }
-            repository.updateSettings { settings }
+            // Device flows open on Home; the first-run onboarding has its own tests.
+            repository.updateSettings { settings.copy(onboarding = OnboardingStage.DONE) }
             repository.setLegacyLanguage(if (Build.VERSION.SDK_INT < 33) "en" else null)
         }
         return setPlatformLanguage("en")

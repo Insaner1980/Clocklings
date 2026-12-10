@@ -27,6 +27,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import fi.clocklings.billing.PurchaseStatus
 import fi.clocklings.billing.PurchaseUiState
 import fi.clocklings.domain.CompanionKind
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import kotlinx.coroutines.flow.first
@@ -66,7 +67,12 @@ class MonetizationDeviceTest {
                         application.container.repository.settings
                             .first()
                     application.container.repository.updateProgress { Progress() }
-                    application.container.repository.updateSettings { Settings(sound = false) }
+                    application.container.repository.updateSettings {
+                        Settings(
+                            sound = false,
+                            onboarding = OnboardingStage.DONE,
+                        )
+                    }
                 }
                 application.testPurchases.state.value = PurchaseUiState(fullAccess = false)
             }
@@ -99,7 +105,9 @@ class MonetizationDeviceTest {
                         override fun evaluate() {
                             runBlocking {
                                 application.container.repository.updateProgress { Progress(stars = List(5) { 3 }) }
-                                application.container.repository.updateSettings { Settings(sound = false, help = true) }
+                                application.container.repository.updateSettings {
+                                    Settings(sound = false, help = true, onboarding = OnboardingStage.DONE)
+                                }
                             }
                             application.testPurchases.state.value = PurchaseUiState(fullAccess = false)
                             throw expectedFailure

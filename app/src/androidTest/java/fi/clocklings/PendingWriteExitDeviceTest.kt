@@ -67,7 +67,7 @@ class PendingWriteExitDeviceTest : StorageDeviceTest() {
         val model = AppViewModel(services)
         try {
             runBlocking {
-                services.repository.updateSettings { it.copy(sound = false) }
+                services.repository.updateSettings { it.quietOnHome() }
                 services.repository.updateProgress { it.withName(CompanionKind.HUMAN, "Saved") }
             }
             val committed = file.readBytes()

@@ -20,6 +20,7 @@ import fi.clocklings.data.ProgressRepository
 import fi.clocklings.domain.ClockTheme
 import fi.clocklings.domain.CompanionColor
 import fi.clocklings.domain.CompanionKind
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Personalization
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
@@ -286,6 +287,7 @@ class RemainingWriteDeviceTest : StorageDeviceTest() {
                 fixture.repository.updateSettings {
                     Settings(
                         sound = false,
+                        onboarding = OnboardingStage.DONE,
                         personalization = Personalization(companion = companion),
                     )
                 }

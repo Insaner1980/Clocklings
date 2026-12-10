@@ -52,7 +52,7 @@ class PendingLessonDeviceTest : StorageDeviceTest() {
         val model = AppViewModel(services)
         try {
             runBlocking {
-                services.repository.updateSettings { it.copy(sound = false) }
+                services.repository.updateSettings { it.quietOnHome() }
                 services.repository.updateProgress {
                     it.copy(
                         lessonsDone =
@@ -97,7 +97,7 @@ class PendingLessonDeviceTest : StorageDeviceTest() {
         val services = servicesFor(store)
         val model = AppViewModel(services)
         try {
-            runBlocking { services.repository.updateSettings { it.copy(sound = false) } }
+            runBlocking { services.repository.updateSettings { it.quietOnHome() } }
             compose.setContent { ClocklingsApp(container = services, app = model) }
             click("Learn")
             click("Two hands")
