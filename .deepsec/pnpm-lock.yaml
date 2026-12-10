@@ -191,7 +191,7 @@ overrides:
   fast-uri: 3.1.9
   hono: 4.13.20
   ip-address: 10.7.6
-  minimatch: 11.0.9
+  minimatch: 11.0.12
   qs: 6.17.1
   undici@7:prod: 7.30.2
   undici@8: 8.13.1
@@ -1052,8 +1052,8 @@ packages:
     resolution: {integrity: sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==}
     engines: {node: '>=6'}
 
-  minimatch@11.0.9:
-    resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
+  minimatch@11.0.12:
+    resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
     engines: {node: 20 || >=22}
 
   ms@2.1.3:
@@ -1717,7 +1717,7 @@ snapshots:
       hosted-git-info: 9.0.3
       ignore: 7.0.8
       jiti: 2.7.0
-      minimatch: 11.0.9
+      minimatch: 11.0.12
       proper-lockfile: 4.1.2
       quickjs-wasi: 3.6.2
       semver: 7.8.5
@@ -2056,7 +2056,7 @@ snapshots:
       '@vercel/sandbox': 1.10.2(patch_hash=b2eadf81a33831783a8bb94b2ac3cf0cade66d3baeb79d310dcd040d161864b5)
       ink: 7.1.1(react@19.3.0)
       jiti: 2.7.0
-      minimatch: 11.0.9
+      minimatch: 11.0.12
       react: 19.3.0
       tar: 8.0.4
     transitivePeerDependencies:
@@ -2437,7 +2437,7 @@ snapshots:
 
   mimic-fn@2.1.0: {}
 
-  minimatch@11.0.9:
+  minimatch@11.0.12:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12
