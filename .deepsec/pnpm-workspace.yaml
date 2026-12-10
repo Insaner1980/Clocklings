@@ -16,7 +16,7 @@ overrides:
   fast-uri: 3.1.9
   hono: 4.13.20
   ip-address: 10.7.6
-  minimatch: 11.0.9
+  minimatch: 11.0.12
   qs: 6.17.1
   undici@7:prod: 7.30.2
   undici@8: 8.13.1
