@@ -159,8 +159,9 @@ class OnboardingAdultTest {
         val step = mutableStateOf(OnboardingStep.HANDOFF)
         var parentBack = 0
         compose.activity.onBackPressedDispatcher.addCallback { parentBack++ }
+        val app = AppViewModel(FakeServices(fullAccess = false))
         compose.setContent {
-            CompositionLocalProvider(LocalAppViewModel provides AppViewModel(FakeServices(fullAccess = false))) {
+            CompositionLocalProvider(LocalAppViewModel provides app) {
                 ClocklingsTheme {
                     OnboardingRoute(
                         step.value,
