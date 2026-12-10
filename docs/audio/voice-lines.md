@@ -218,6 +218,111 @@ Sävy: innostava.
 - es: ¡Se acabó el tiempo!
 - pt-BR: O tempo acabou!
 
+## Opastuksen lauseet (lisäerä, joulukuu 2026)
+
+Ensikäynnistyksen opastuksen lapsen osuus ([suunnitelma](../superpowers/specs/2026-12-10-onboarding-design.md)). 8 lausetta × 7 kieltä = 56 tiedostoa.
+
+- **en, sv, de, fr, es, pt-BR** (48 tiedostoa): OpenAI:n puhemallilla. Käytä **samaa mallia ja samaa valmisääntä** kuin yllä olevissa 14 lauseessa, sekä samoja perus- ja kieliohjeita. Tee koko erä ennen 6.1.2027.
+- **fi** (8 tiedostoa): omistaja äänittää itse. Äänitä hiljaisessa huoneessa WAV-muotoon ja käsittele samalla ffmpeg-ketjulla kuin muut (hiljaisuuden leikkaus, −20 LUFS, OGG mono 24 kHz 48 kbit/s). Suomenkielisen opastuksen ääni on tällöin eri puhuja kuin muiden suomenkielisten lauseiden.
+
+Lauseet ovat kaverin puhetta lapselle, paitsi ensimmäinen, joka on kertojan kysymys. Puhuttelu on kaikissa kielissä sinuttelua.
+
+#### 15. `voice_onboard_choose`
+
+Sävy: leikkisä. Kaverin valintaruutu.
+
+- fi: Kuka lähtee kanssasi seikkailuun?
+- en: Who will come on an adventure with you?
+- sv: Vem följer med dig på äventyr?
+- de: Wer begleitet dich auf deinem Abenteuer?
+- fr: Qui part à l’aventure avec toi ?
+- es: ¿Quién se va de aventura contigo?
+- pt-BR: Quem vai com você nessa aventura?
+
+#### 16. `voice_onboard_name`
+
+Sävy: leikkisä. Nimen antaminen.
+
+- fi: Mikä minun nimeni on?
+- en: What’s my name?
+- sv: Vad heter jag?
+- de: Wie heiße ich?
+- fr: Comment je m’appelle ?
+- es: ¿Cómo me llamo?
+- pt-BR: Qual é o meu nome?
+
+#### 17. `voice_onboard_spin`
+
+Sävy: leikkisä. Kellon kokeilu.
+
+- fi: Pyöritä viisaria sormella!
+- en: Spin the hand with your finger!
+- sv: Snurra visaren med fingret!
+- de: Dreh den Zeiger mit dem Finger!
+- fr: Fais tourner l’aiguille avec ton doigt !
+- es: ¡Gira la aguja con el dedo!
+- pt-BR: Gire o ponteiro com o dedo!
+
+#### 18. `voice_onboard_goal`
+
+Sävy: iloinen. Ensimmäinen tavoite, kun kaverilla on vaatteita.
+
+- fi: Ansaitse tähti, niin saan jotain uutta päälleni!
+- en: Earn a star, and I’ll get something new to wear!
+- sv: Samla en stjärna, så får jag något nytt att ha på mig!
+- de: Sammle einen Stern, dann bekomme ich etwas Neues zum Anziehen!
+- fr: Gagne une étoile, et j’aurai quelque chose de nouveau à porter !
+- es: ¡Consigue una estrella y tendré algo nuevo que ponerme!
+- pt-BR: Ganhe uma estrela, e eu ganho algo novo para vestir!
+
+#### 19. `voice_onboard_goal_clock`
+
+Sävy: innostava. Ensimmäinen tavoite, kun valittuna on pelkkä kello.
+
+- fi: Kerätään yhdessä tähtiä!
+- en: Let’s collect stars together!
+- sv: Nu samlar vi stjärnor tillsammans!
+- de: Lass uns zusammen Sterne sammeln!
+- fr: Collectionnons des étoiles ensemble !
+- es: ¡Vamos a conseguir estrellas!
+- pt-BR: Vamos juntar estrelas!
+
+#### 20. `voice_onboard_start`
+
+Sävy: innostava. Kotinäkymän Opi-kortti.
+
+- fi: Aloitetaan tästä!
+- en: Let’s start here!
+- sv: Vi börjar här!
+- de: Hier fangen wir an!
+- fr: On commence ici !
+- es: ¡Empezamos aquí!
+- pt-BR: Vamos começar aqui!
+
+#### 21. `voice_onboard_later`
+
+Sävy: leikkisä. Lukittu kaveri ilmaisversiossa. Ei saa viitata ostamiseen.
+
+- fi: Tavataan myöhemmin!
+- en: See you later!
+- sv: Vi ses senare!
+- de: Bis später!
+- fr: À plus tard !
+- es: ¡Hasta luego!
+- pt-BR: Até logo!
+
+#### 22. `voice_onboard_three_stars`
+
+Sävy: kannustava. Lukittu kaveri koko versiossa.
+
+- fi: Ansaitse kolme tähteä, niin pääsen mukaan!
+- en: Earn three stars, and I can join you!
+- sv: Samla tre stjärnor, så kan jag följa med!
+- de: Sammle drei Sterne, dann komme ich mit!
+- fr: Gagne trois étoiles, et je viendrai avec toi !
+- es: ¡Consigue tres estrellas y vendré contigo!
+- pt-BR: Ganhe três estrelas, e eu vou com você!
+
 ## Tekeminen
 
 ### Malli ja ääni
@@ -276,6 +381,7 @@ Kuuntele jokainen tiedosto. Kiinnitä erityistä huomiota näihin:
 - **fr**: "l’horloge", "aiguille" ja sanojen luonteva sidonta.
 - **es**: kastilialainen ääntämys. Esimerkiksi sanan "Empezar" z lausutaan θ-äänteenä eikä s-äänteenä.
 - **pt-BR**: brasilialainen ääntämys sanoissa "relógio", "ponteiro" ja "corujinha", ei portugalilainen.
+- **Opastuksen erä**: kuuntele uudet tiedostot rinnakkain vanhojen kanssa (esimerkiksi `voice_greeting_day` ja `voice_onboard_start`). Äänen, tempon ja äänekkyyden pitää kuulostaa samalta puhujalta. Tarkista erityisesti "seikkailuun" ja "päälleni" (fi), "Abenteuer" (de), "aventure" (fr) ja "aventura" (pt-BR).
 - **Kaikki kielet**: alussa ei ylimääräistä hengitystä tai taukoa, loppu ei katkea, ja äänekkyys on sama kuin muissa tiedostoissa.
 
 Natiivipuhujan tarkistus on suositeltava ainakin ruotsille, ranskalle, espanjalle ja portugalille.

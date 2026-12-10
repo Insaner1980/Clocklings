@@ -25,6 +25,7 @@ import fi.clocklings.domain.CompanionKind
 import fi.clocklings.domain.CustomClock
 import fi.clocklings.domain.HandStyle
 import fi.clocklings.domain.NumeralStyle
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import fi.clocklings.domain.colorOptions
@@ -52,7 +53,7 @@ class LocalAppFlowTest {
             override fun before() {
                 runBlocking {
                     repository.updateProgress { Progress(introShown = setOf("0", "1", "2", "3", "4", "h24")) }
-                    repository.updateSettings { Settings(sound = false) }
+                    repository.updateSettings { Settings(sound = false, onboarding = OnboardingStage.DONE) }
                 }
             }
         }

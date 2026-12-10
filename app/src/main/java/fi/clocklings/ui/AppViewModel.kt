@@ -14,10 +14,12 @@ import fi.clocklings.domain.CompanionColor
 import fi.clocklings.domain.CompanionKind
 import fi.clocklings.domain.Item
 import fi.clocklings.domain.Lessons
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Personalization
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import fi.clocklings.domain.Wardrobe
+import fi.clocklings.domain.advancedTo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -81,6 +83,12 @@ class AppViewModel(
     fun toggleHelp() = updateSettings { it.copy(help = !it.help) }
 
     fun setH24(h24: Boolean) = settingsWrite { services.repository.updateSettings { it.copy(h24 = h24) } }
+
+    /** Moves the onboarding forward; a stage that is already further along is kept. */
+    fun advanceOnboarding(
+        stage: OnboardingStage,
+        onResult: (Boolean) -> Unit = {},
+    ) = updateSettings(onResult) { it.copy(onboarding = it.onboarding.advancedTo(stage)) }
 
     fun personalize(
         onResult: (Boolean) -> Unit = {},

@@ -21,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import fi.clocklings.domain.AccessPolicy
 import fi.clocklings.domain.CompanionKind
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import kotlinx.coroutines.flow.first
@@ -57,7 +58,7 @@ class PersonalizationFlowTest {
             app.container.repository.updateProgress {
                 Progress(stars = listOf(AccessPolicy.COMPANION_STARS, 0, 0, 0, 0))
             }
-            app.container.repository.updateSettings { Settings(sound = false) }
+            app.container.repository.updateSettings { Settings(sound = false, onboarding = OnboardingStage.DONE) }
         }
 
     @After

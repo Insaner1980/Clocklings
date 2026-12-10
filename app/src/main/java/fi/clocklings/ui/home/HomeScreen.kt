@@ -1,5 +1,8 @@
 package fi.clocklings.ui.home
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,9 +24,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -46,12 +52,14 @@ import fi.clocklings.ui.components.MenuTile
 import fi.clocklings.ui.components.RoundIconButton
 import fi.clocklings.ui.components.ScreenScaffold
 import fi.clocklings.ui.components.SkIcons
+import fi.clocklings.ui.components.SpeechBubble
 import fi.clocklings.ui.components.StarTotalPill
 import fi.clocklings.ui.components.adaptiveGridColumns
 import fi.clocklings.ui.components.hasSideBySideRoom
 import fi.clocklings.ui.theme.Section
 import fi.clocklings.ui.theme.SkColors
 import fi.clocklings.ui.theme.SkDimens
+import fi.clocklings.ui.theme.SkShapes
 import fi.clocklings.ui.theme.SkType
 import kotlinx.coroutines.delay
 
@@ -67,10 +75,18 @@ fun HomeScreen(
     settings: Settings,
     onOpen: (HomeDestination) -> Unit,
     modifier: Modifier = Modifier,
+    learnHint: Boolean = false,
+    onLearnHintDismiss: () -> Unit = {},
 ) {
+    LearnHintTimeout(learnHint, onLearnHintDismiss)
     val now = rememberHomeTime(LocalClockTime.current)
     val time = if (settings.h24) now else now % ClockTime.HALF_DAY
-    ScreenScaffold(modifier, section = Section.HOME, scroll = false, wideContent = true) {
+    ScreenScaffold(
+        modifier.dismissOnAnyTouch(learnHint, onLearnHintDismiss),
+        section = Section.HOME,
+        scroll = false,
+        wideContent = true,
+    ) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val viewport = maxHeight
             val tallStage = viewport >= SkDimens.TallHomeStageViewport
@@ -81,7 +97,7 @@ fun HomeScreen(
                     compact = compact,
                     header = { HomeHeader(progress, onOpen) },
                     stage = { HomeStage(progress, settings, time, compact, onOpen, trimSky = tallStage) },
-                    footer = { Menu(onOpen, compactHeight = !tallStage) },
+                    footer = { Menu(onOpen, compactHeight = !tallStage, learnHint = learnHint) },
                 )
             }
         }
@@ -206,6 +222,7 @@ private fun HomeHeader(
 private fun Menu(
     onOpen: (HomeDestination) -> Unit,
     compactHeight: Boolean,
+    learnHint: Boolean,
 ) {
     val titles = listOf(R.string.menu_koulu, R.string.menu_vapaa, R.string.menu_pelaa, R.string.menu_kysy)
     val descriptions =
@@ -216,6 +233,7 @@ private fun Menu(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = adaptiveGridColumns(maxWidth, LocalDensity.current.fontScale)
         Column(verticalArrangement = Arrangement.spacedBy(SkDimens.GapM)) {
+            if (learnHint) LearnHintBubble()
             titles.indices.chunked(columns).forEach { row ->
                 Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(SkDimens.GapM)) {
                     row.forEach { i ->
@@ -225,7 +243,16 @@ private fun Menu(
                             icons[i],
                             fills[i],
                             { onOpen(destinations[i]) },
-                            Modifier.weight(1f).fillMaxHeight(),
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .then(
+                                    if (learnHint && destinations[i] == HomeDestination.KOULU) {
+                                        Modifier.border(SkDimens.SelectionBorder, SkColors.Primary, SkShapes.Tile)
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
                             compactHeight = compactHeight,
                         )
                     }
@@ -235,4 +262,46 @@ private fun Menu(
     }
 }
 
+/** The first-visit tip above the Learn tile, with its tail pointing down at it. */
+@Composable
+private fun LearnHintBubble() {
+    SpeechBubble(
+        stringResource(R.string.onboarding_line_start),
+        fill = false,
+        style = SkType.Body.copy(color = SkColors.Surface),
+        color = SkColors.Ink,
+    )
+}
+
+/** The tip goes away by itself after a short while. */
+@Composable
+private fun LearnHintTimeout(
+    active: Boolean,
+    onDone: () -> Unit,
+) {
+    val done by rememberUpdatedState(onDone)
+    LaunchedEffect(active) {
+        if (!active) return@LaunchedEffect
+        delay(LEARN_HINT_MS)
+        done()
+    }
+}
+
+/** Any touch on Home ends the tip; the touch itself still reaches its target. */
+private fun Modifier.dismissOnAnyTouch(
+    active: Boolean,
+    onDone: () -> Unit,
+): Modifier =
+    if (!active) {
+        this
+    } else {
+        pointerInput(onDone) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                onDone()
+            }
+        }
+    }
+
+private const val LEARN_HINT_MS = 6_000L
 private const val NOW_TICK_MS = 10_000L

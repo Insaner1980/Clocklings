@@ -75,7 +75,7 @@ class StartupReadDeviceTest : StorageDeviceTest() {
         try {
             runBlocking {
                 services.repository.updateProgress { it.withLevelResult(0, 3) }
-                services.repository.updateSettings { it.copy(sound = false) }
+                services.repository.updateSettings { it.quietOnHome() }
             }
             compose.setContent { ClocklingsApp(container = services, app = model) }
             compose.onNode(loading).assertIsDisplayed()

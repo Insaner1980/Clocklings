@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import fi.clocklings.domain.CompanionKind
 import fi.clocklings.domain.Item
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Outfit
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
@@ -241,6 +242,7 @@ class ProgressRepository(
 private val SOUND = booleanPreferencesKey("sound")
 private val HELP = booleanPreferencesKey("help")
 private val H24 = booleanPreferencesKey("h24")
+private val ONBOARDING = stringPreferencesKey("onboarding_stage")
 
 private fun Preferences.toSettings() =
     Settings(
@@ -248,6 +250,8 @@ private fun Preferences.toSettings() =
         help = typedValue(HELP) ?: true,
         h24 = typedValue(H24) ?: false,
         personalization = readPersonalization(),
+        onboarding =
+            OnboardingStage.entries.firstOrNull { it.name == typedValue(ONBOARDING) } ?: OnboardingStage.NOT_STARTED,
     )
 
 private fun MutablePreferences.write(settings: Settings) {
@@ -255,6 +259,7 @@ private fun MutablePreferences.write(settings: Settings) {
     this[HELP] = settings.help
     this[H24] = settings.h24
     writePersonalization(settings.personalization)
+    this[ONBOARDING] = settings.onboarding.name
 }
 
 /** Preferences keys use name equality even when an older value has a different type. */

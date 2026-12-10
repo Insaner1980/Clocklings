@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import fi.clocklings.domain.CompanionKind
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Personalization
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
@@ -53,7 +54,11 @@ abstract class RenderedWardrobeDeviceTest(
             previousSettings = repository.settings.first()
             repository.updateProgress { Progress(stars = List(5) { 3 }) }
             repository.updateSettings {
-                Settings(sound = false, personalization = Personalization(companion = companion))
+                Settings(
+                    sound = false,
+                    personalization = Personalization(companion = companion),
+                    onboarding = OnboardingStage.DONE,
+                )
             }
         }
 

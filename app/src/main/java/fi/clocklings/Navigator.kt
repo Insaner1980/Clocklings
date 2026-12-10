@@ -70,6 +70,13 @@ class Navigator(
             }
         }
 
+    /** Clears the stack so that only [screen] remains; back cannot return past it. */
+    fun resetTo(screen: Screen) =
+        navigate {
+            stack.clear()
+            stack.add(screen.accessibleDestination(access()))
+        }
+
     /** Tason aloitus: ensin oppitunnit, jos niitä on, muuten suoraan peliin. */
     fun startLevel(
         level: Int,

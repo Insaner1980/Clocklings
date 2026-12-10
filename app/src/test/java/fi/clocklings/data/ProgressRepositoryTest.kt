@@ -10,6 +10,7 @@ import fi.clocklings.domain.CompanionKind.DOG
 import fi.clocklings.domain.CompanionKind.HUMAN
 import fi.clocklings.domain.CompanionKind.ROBOT
 import fi.clocklings.domain.CompanionStyle
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Outfit
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
@@ -89,6 +90,28 @@ class ProgressRepositoryTest {
             repository.resetProgress()
             assertEquals(Progress(), repository.progress.first())
             assertEquals(false, repository.settings.first().sound)
+        }
+
+    @Test
+    fun `onboarding stage round trips`() =
+        scope.runTest {
+            repository.updateSettings { it.copy(onboarding = OnboardingStage.ADULT_DONE) }
+            assertEquals(OnboardingStage.ADULT_DONE, repository.settings.first().onboarding)
+        }
+
+    @Test
+    fun `unknown onboarding stage falls back to not started`() =
+        scope.runTest {
+            store.edit { it[stringPreferencesKey("onboarding_stage")] = "BOGUS" }
+            assertEquals(OnboardingStage.NOT_STARTED, repository.settings.first().onboarding)
+        }
+
+    @Test
+    fun `reset progress keeps the onboarding stage`() =
+        scope.runTest {
+            repository.updateSettings { it.copy(onboarding = OnboardingStage.DONE) }
+            repository.resetProgress()
+            assertEquals(OnboardingStage.DONE, repository.settings.first().onboarding)
         }
 
     @Test

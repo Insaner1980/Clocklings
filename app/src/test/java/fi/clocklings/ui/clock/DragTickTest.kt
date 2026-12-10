@@ -29,6 +29,37 @@ class DragTickTest {
         }
 
     @Test
+    fun releaseAndNudgeSettleEvenWithoutAnimation() =
+        runTest {
+            var settled = 0
+            val state =
+                ClockState(0, 720, backgroundScope).apply {
+                    reduceMotion = true
+                    onSettle = { settled++ }
+                }
+            state.startDrag(Hand.MINUTE, 30f)
+            state.dragTo(60f)
+            state.endDrag()
+            state.nudge(1)
+            assertEquals(2, settled)
+        }
+
+    @Test
+    fun settleSeesTheNewTimeWithoutAnimation() =
+        runTest {
+            var changed = -1
+            val seenAtSettle = mutableListOf<Int>()
+            val state =
+                ClockState(0, 720, backgroundScope).apply {
+                    reduceMotion = true
+                    onChange = { changed = it }
+                    onSettle = { seenAtSettle += changed }
+                }
+            state.nudge(1)
+            assertEquals(listOf(5), seenAtSettle)
+        }
+
+    @Test
     fun stationarySnappedValueDoesNotTick() {
         assertNull(dragTick(4, 4))
         assertNull(dragTick(60, 60))

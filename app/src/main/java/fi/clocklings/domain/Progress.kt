@@ -58,4 +58,5 @@ data class Settings(
     val help: Boolean = true,
     val h24: Boolean = false,
     val personalization: Personalization = Personalization(),
+    val onboarding: OnboardingStage = OnboardingStage.NOT_STARTED,
 )

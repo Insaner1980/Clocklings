@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_skip">Hoppa över</string>
+    <string name="onboarding_continue">Fortsätt</string>
+    <string name="onboarding_step">Steg %1$d av %2$d</string>
+    <string name="onboarding_free_tag">Gratis</string>
+
+    <string name="onboarding_promise_title">Lär känna klockan genom lek</string>
+    <string name="onboarding_promise_body">Clocklings lär ditt barn den analoga klockan i små steg, från hela timmar till minuter.</string>
+
+    <string name="onboarding_how_title">Lär dig, öva, samla stjärnor</string>
+    <string name="onboarding_how_learn_title">Korta lektioner</string>
+    <string name="onboarding_how_learn_body">Lyssna-knappen läser upp instruktioner och klockslag, så barnet behöver knappt läsa.</string>
+    <string name="onboarding_how_practice_title">Övning</string>
+    <string name="onboarding_how_practice_body">Läs av klockan och ställ sedan in den själv. Ett misstag ger en vänlig ledtråd.</string>
+    <string name="onboarding_how_rewards_title">Belöningar</string>
+    <string name="onboarding_how_rewards_body">Stjärnor låser upp kläder åt barnets kompis. Stjärnorna förbrukas aldrig.</string>
+    <string name="onboarding_how_together_title">Tillsammans</string>
+    <string name="onboarding_how_together_body">En ställer in en tid, den andra gissar. Ett roligt sätt att öva tillsammans.</string>
+
+    <string name="onboarding_trust_title">En lugn och trygg plats att lära sig</string>
+    <string name="onboarding_trust_ads_title">Ingen reklam</string>
+    <string name="onboarding_trust_ads_body">Aldrig någonsin.</string>
+    <string name="onboarding_trust_accounts_title">Inga konton</string>
+    <string name="onboarding_trust_accounts_body">Ingen registrering behövs.</string>
+    <string name="onboarding_trust_device_title">Stannar på enheten</string>
+    <string name="onboarding_trust_device_body">Framstegen sparas bara på den här enheten.</string>
+    <string name="onboarding_trust_purchases_title">Låsta köp</string>
+    <string name="onboarding_trust_purchases_body">Bara en vuxen kommer åt köpen.</string>
+
+    <string name="onboarding_offer_title">Prova gratis, lås upp en gång</string>
+    <string name="onboarding_free_note">upphör aldrig</string>
+    <string name="onboarding_free_item_1">Första lektionen och övningen</string>
+    <string name="onboarding_free_item_2">Utforska och Spela tillsammans</string>
+    <string name="onboarding_free_item_3">Alla klockstilar, dockan och katten</string>
+    <string name="onboarding_full_name">Fullversion</string>
+    <string name="onboarding_full_note">engångsköp</string>
+    <string name="onboarding_full_item_1">Alla lektioner och övningsnivåer</string>
+    <string name="onboarding_full_item_2">Minututmaningen</string>
+    <string name="onboarding_full_item_3">Alla nio kompisar och hela garderoben</string>
+    <string name="onboarding_start_free">Börja gratis</string>
+    <string name="onboarding_unlock">Lås upp fullversionen, %1$s</string>
+    <string name="onboarding_offer_note">Ingen prenumeration. Du kan också låsa upp fullversionen senare under För föräldrar i Inställningar.</string>
+
+    <string name="onboarding_handoff_title">Allt klart!</string>
+    <string name="onboarding_handoff_title_purchased">Fullversionen är upplåst!</string>
+    <string name="onboarding_handoff_body">Ge nu enheten till ditt barn. Barnets nya kompis hälsar och visar hur klockan fungerar.</string>
+    <string name="onboarding_handoff_done">Klart, barnet kan fortsätta</string>
+
+    <string name="onboarding_line_choose">Vem följer med dig på äventyr?</string>
+    <string name="onboarding_line_name">Vad heter jag?</string>
+    <string name="onboarding_line_spin">Snurra visaren med fingret!</string>
+    <string name="onboarding_line_goal">Samla en stjärna, så får jag något nytt att ha på mig!</string>
+    <string name="onboarding_line_goal_clock">Nu samlar vi stjärnor tillsammans!</string>
+    <string name="onboarding_line_start">Vi börjar här!</string>
+    <string name="onboarding_line_later">Vi ses senare!</string>
+    <string name="onboarding_line_three_stars">Samla tre stjärnor, så kan jag följa med!</string>
+
+    <string name="onboarding_choose_confirm">Den här!</string>
+    <string name="onboarding_name_done">Klar</string>
+    <string name="onboarding_try_continue">Vi fortsätter!</string>
+    <string name="onboarding_goal_start">Nu börjar vi!</string>
+    <string name="onboarding_listen_again">Lyssna igen</string>
+    <string name="onboarding_locked">%1$s, låst</string>
+    <string name="onboarding_locked_stars">%1$s, öppnas med tre stjärnor</string>
+    <plurals name="onboarding_gift">
+        <item quantity="one">En överraskning för %1$d stjärna</item>
+        <item quantity="other">En överraskning för %1$d stjärnor</item>
+    </plurals>
+</resources>

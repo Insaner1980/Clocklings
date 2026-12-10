@@ -57,7 +57,7 @@ class ClockState internal constructor(
     var onChange: ((Int) -> Unit)? = null
     internal var onDragStep: ((DragTick) -> Unit)? = null
 
-    /** Kutsutaan, kun animoitu siirto on kulkenut loppuun (ei, jos uusi käsky keskeyttää sen). */
+    /** Called when a move has come to rest, also without motion (not if a new command cuts it short). */
     var onSettle: (() -> Unit)? = null
 
     private var animation: Job? = null
@@ -90,6 +90,8 @@ class ClockState internal constructor(
         val delta = ClockTime.circularDelta(from, t.toFloat(), period)
         if (reduceMotion || abs(delta) < ANIMATION_EPSILON) {
             raw = t.toFloat()
+            // Without motion the move is complete at once; an equal target was never a move.
+            if (reduceMotion) onSettle?.invoke()
             return
         }
         val duration = ClockTime.animationMillis(delta, ms, exact)
@@ -129,15 +131,16 @@ class ClockState internal constructor(
         if (dragging == null) return
         dragging = null
         value = ClockTime.snap(raw, step, period)
-        animateTo(value, SNAP_MS, exact = false)
+        // Report the new time first: without motion the move settles inside animateTo.
         onChange?.invoke(value)
+        animateTo(value, SNAP_MS, exact = false)
     }
 
     /** Saavutettavuustoiminto ja näppäimistö: siirtää ajan yhden askeleen. */
     internal fun nudge(direction: Int) {
         value = ClockTime.mod(value + direction * step, period)
-        animateTo(value, NUDGE_MS, exact = false)
         onChange?.invoke(value)
+        animateTo(value, NUDGE_MS, exact = false)
     }
 
     private companion object {

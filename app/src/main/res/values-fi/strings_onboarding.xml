@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_skip">Ohita</string>
+    <string name="onboarding_continue">Jatka</string>
+    <string name="onboarding_step">Vaihe %1$d/%2$d</string>
+    <string name="onboarding_free_tag">Ilmainen</string>
+
+    <string name="onboarding_promise_title">Kello tutuksi leikkien</string>
+    <string name="onboarding_promise_body">Clocklings opettaa lapsellesi viisarikellon pienin askelin, tasatunneista minuutteihin.</string>
+
+    <string name="onboarding_how_title">Opi, harjoittele, ansaitse tähtiä</string>
+    <string name="onboarding_how_learn_title">Lyhyet oppitunnit</string>
+    <string name="onboarding_how_learn_body">Kuuntele-painike lukee ohjeet ja kellonajat ääneen, joten lukutaitoa tarvitaan vain vähän.</string>
+    <string name="onboarding_how_practice_title">Harjoittelu</string>
+    <string name="onboarding_how_practice_body">Lue kello ja aseta se sitten itse. Virheestä tulee lempeä vihje.</string>
+    <string name="onboarding_how_rewards_title">Palkinnot</string>
+    <string name="onboarding_how_rewards_body">Tähdet avaavat lapsen kaverille asuja. Tähtiä ei koskaan kuluteta.</string>
+    <string name="onboarding_how_together_title">Yhdessä</string>
+    <string name="onboarding_how_together_body">Toinen asettaa ajan, toinen arvaa. Hauska tapa harjoitella yhdessä.</string>
+
+    <string name="onboarding_trust_title">Rauhallinen ja turvallinen paikka oppia</string>
+    <string name="onboarding_trust_ads_title">Ei mainoksia</string>
+    <string name="onboarding_trust_ads_body">Ei koskaan.</string>
+    <string name="onboarding_trust_accounts_title">Ei tilejä</string>
+    <string name="onboarding_trust_accounts_body">Ei rekisteröitymistä.</string>
+    <string name="onboarding_trust_device_title">Tiedot laitteella</string>
+    <string name="onboarding_trust_device_body">Edistyminen tallentuu vain tähän laitteeseen.</string>
+    <string name="onboarding_trust_purchases_title">Ostot lukossa</string>
+    <string name="onboarding_trust_purchases_body">Vain aikuinen pääsee ostoihin.</string>
+
+    <string name="onboarding_offer_title">Kokeile ilmaiseksi, avaa kerran</string>
+    <string name="onboarding_free_note">ei vanhene</string>
+    <string name="onboarding_free_item_1">Ensimmäinen oppitunti ja harjoitus</string>
+    <string name="onboarding_free_item_2">Tutki ja Pelaa yhdessä</string>
+    <string name="onboarding_free_item_3">Kaikki kellotyylit, nukke ja kissa</string>
+    <string name="onboarding_full_name">Täysversio</string>
+    <string name="onboarding_full_note">kertaostos</string>
+    <string name="onboarding_full_item_1">Kaikki oppitunnit ja harjoitustasot</string>
+    <string name="onboarding_full_item_2">Minuuttihaaste</string>
+    <string name="onboarding_full_item_3">Kaikki yhdeksän kaveria ja koko vaatekaappi</string>
+    <string name="onboarding_start_free">Aloita ilmaiseksi</string>
+    <string name="onboarding_unlock">Avaa täysversio, %1$s</string>
+    <string name="onboarding_offer_note">Ei tilausta. Voit avata täysversion myöhemmin myös asetusten Vanhemmille-sivulta.</string>
+
+    <string name="onboarding_handoff_title">Kaikki valmista!</string>
+    <string name="onboarding_handoff_title_purchased">Täysversio on avattu!</string>
+    <string name="onboarding_handoff_body">Anna laite nyt lapselle. Hänen uusi kaverinsa tervehtii ja näyttää, miten kello toimii.</string>
+    <string name="onboarding_handoff_done">Valmis, lapsi saa jatkaa</string>
+
+    <string name="onboarding_line_choose">Kuka lähtee kanssasi seikkailuun?</string>
+    <string name="onboarding_line_name">Mikä minun nimeni on?</string>
+    <string name="onboarding_line_spin">Pyöritä viisaria sormella!</string>
+    <string name="onboarding_line_goal">Ansaitse tähti, niin saan jotain uutta päälleni!</string>
+    <string name="onboarding_line_goal_clock">Kerätään yhdessä tähtiä!</string>
+    <string name="onboarding_line_start">Aloitetaan tästä!</string>
+    <string name="onboarding_line_later">Tavataan myöhemmin!</string>
+    <string name="onboarding_line_three_stars">Ansaitse kolme tähteä, niin pääsen mukaan!</string>
+
+    <string name="onboarding_choose_confirm">Tämä!</string>
+    <string name="onboarding_name_done">Valmis</string>
+    <string name="onboarding_try_continue">Jatketaan!</string>
+    <string name="onboarding_goal_start">Aloitetaan!</string>
+    <string name="onboarding_listen_again">Kuuntele uudelleen</string>
+    <string name="onboarding_locked">%1$s, lukittu</string>
+    <string name="onboarding_locked_stars">%1$s, aukeaa kolmella tähdellä</string>
+    <plurals name="onboarding_gift">
+        <item quantity="one">Yllätys %1$d tähdellä</item>
+        <item quantity="other">Yllätys %1$d tähdellä</item>
+    </plurals>
+</resources>
