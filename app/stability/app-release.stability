@@ -24,7 +24,7 @@ public fun fi.clocklings.ClocklingsApp(modifier: androidx.compose.ui.Modifier, c
     - onStartupReady: STABLE (function type)
 
 @Composable
-private fun fi.clocklings.SettleSkippedOnboarding(stage: fi.clocklings.domain.OnboardingStage, progress: fi.clocklings.domain.Progress): kotlin.Unit
+internal fun fi.clocklings.SettleSkippedOnboarding(stage: fi.clocklings.domain.OnboardingStage, progress: fi.clocklings.domain.Progress): kotlin.Unit
   skippable: true
   restartable: true
   params:

@@ -441,15 +441,15 @@ private fun Navigator.AccessibleScreen(
 
 /** An install with progress from before the onboarding skips it for good, also after Start over. */
 @Composable
-private fun SettleSkippedOnboarding(
+internal fun SettleSkippedOnboarding(
     stage: OnboardingStage,
     progress: Progress,
 ) {
     val app = LocalAppViewModel.current
-    LaunchedEffect(Unit) {
-        if (stage != OnboardingStage.DONE && startStep(stage, progress) == null) {
-            app.advanceOnboarding(OnboardingStage.DONE)
-        }
+    // Re-checked when the saved data changes, so a store that is read only later still gets the skip.
+    val skipped = stage != OnboardingStage.DONE && startStep(stage, progress) == null
+    LaunchedEffect(skipped) {
+        if (skipped) app.advanceOnboarding(OnboardingStage.DONE)
     }
 }
 

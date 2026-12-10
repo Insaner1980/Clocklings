@@ -17,8 +17,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import fi.clocklings.SettleSkippedOnboarding
 import fi.clocklings.domain.AccessPolicy
 import fi.clocklings.domain.CompanionKind
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.OnboardingStep
 import fi.clocklings.domain.Progress
 import fi.clocklings.ui.onboarding.ChooseStep
@@ -110,6 +112,20 @@ class OnboardingChildTest {
         compose.onNodeWithText("Skip").performClick()
         assertEquals(1, nexts)
         assertEquals("", runBlocking { services.repository.progress.first() }.nameFor(CompanionKind.CAT))
+    }
+
+    @Test
+    fun skipIsSavedWhenTheSavedDataArrivesAfterAFallback() {
+        // An unread store first reports DONE; the real data of an older install arrives later.
+        val stage = mutableStateOf(OnboardingStage.DONE)
+        val progress = mutableStateOf(Progress())
+        show { SettleSkippedOnboarding(stage.value, progress.value) }
+        compose.runOnIdle {
+            stage.value = OnboardingStage.NOT_STARTED
+            progress.value = Progress().withLevelResult(0, 3)
+        }
+        compose.waitForIdle()
+        assertEquals(OnboardingStage.DONE, runBlocking { services.repository.settings.first() }.onboarding)
     }
 
     @Test
