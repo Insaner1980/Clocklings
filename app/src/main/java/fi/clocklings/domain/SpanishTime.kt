@@ -100,29 +100,12 @@ object SpanishTime : TimeLanguage {
     override fun dayPart(total: Int): DayPart {
         val time = ClockTime.reading(total, true)
         return when {
-            time.hour == 0 && time.minute == 0 -> {
-                DayPart("medianoche", "de la noche", time.isSun)
-            }
-
-            time.hour == ClockTime.HOURS_PER_HALF_DAY && time.minute == 0 -> {
-                DayPart("mediodía", "del mediodía", time.isSun)
-            }
-
-            time.hour < MORNING_FROM -> {
-                DayPart("madrugada", "de la madrugada", time.isSun)
-            }
-
-            time.hour < ClockTime.HOURS_PER_HALF_DAY -> {
-                DayPart("mañana", "de la mañana", time.isSun)
-            }
-
-            time.hour < NIGHT_FROM -> {
-                DayPart("tarde", "de la tarde", time.isSun)
-            }
-
-            else -> {
-                DayPart("noche", "de la noche", time.isSun)
-            }
+            time.isMidnight -> DayPart("medianoche", "de la noche", time.isSun)
+            time.isNoon -> DayPart("mediodía", "del mediodía", time.isSun)
+            time.hour < MORNING_FROM -> DayPart("madrugada", "de la madrugada", time.isSun)
+            time.hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("mañana", "de la mañana", time.isSun)
+            time.hour < NIGHT_FROM -> DayPart("tarde", "de la tarde", time.isSun)
+            else -> DayPart("noche", "de la noche", time.isSun)
         }
     }
 

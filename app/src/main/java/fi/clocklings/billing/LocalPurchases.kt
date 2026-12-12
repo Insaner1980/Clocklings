@@ -117,10 +117,8 @@ class LocalPurchases(
                     return@launch
                 }
                 for (wait in RETRY_DELAYS) {
-                    if (wait > 0) {
-                        if (!foreground) return@launch
-                        delay(wait)
-                    }
+                    if (wait > 0 && !foreground) return@launch
+                    delay(wait)
                     val status = lock.withLock { refreshStore(restoring, expectedToken, cancelled, checkoutFailed) }
                     if (status !in RETRY_STATUSES) break
                 }

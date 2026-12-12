@@ -20,7 +20,6 @@ import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import fi.clocklings.domain.Wardrobe
 import fi.clocklings.domain.advancedTo
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -105,25 +104,20 @@ class AppViewModel(
     private fun updateSettings(
         onResult: (Boolean) -> Unit = {},
         transform: (Settings) -> Settings,
-    ) {
-        viewModelScope.launch {
-            try {
-                services.repository.updateSettings(transform)
-                onResult(true)
-            } catch (_: IOException) {
-                mutableSettingsAction.update { it.copy(failed = true) }
-                onResult(false)
-            }
-        }
-    }
+    ) = save(onResult) { services.repository.updateSettings(transform) }
 
     fun updateProgress(
         onResult: (Boolean) -> Unit = {},
         transform: (Progress) -> Progress,
+    ) = save(onResult) { services.repository.updateProgress(transform) }
+
+    private fun save(
+        onResult: (Boolean) -> Unit,
+        action: suspend () -> Unit,
     ) {
         viewModelScope.launch {
             try {
-                services.repository.updateProgress(transform)
+                action()
                 onResult(true)
             } catch (_: IOException) {
                 mutableSettingsAction.update { it.copy(failed = true) }
@@ -150,8 +144,6 @@ class AppViewModel(
             try {
                 action()
                 mutableSettingsAction.value = SettingsAction()
-            } catch (error: CancellationException) {
-                throw error
             } catch (_: IOException) {
                 mutableSettingsAction.value = SettingsAction(failed = true)
             }

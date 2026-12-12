@@ -1,13 +1,20 @@
 package fi.clocklings.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -17,6 +24,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import fi.clocklings.SettleSkippedOnboarding
 import fi.clocklings.domain.AccessPolicy
 import fi.clocklings.domain.CompanionKind
@@ -37,6 +46,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @OptIn(ExperimentalTestApi::class)
@@ -92,6 +102,31 @@ class OnboardingChildTest {
         choose(AccessPolicy(fullAccess = false))
         compose.onNode(hasContentDescription("Dog, locked")).performScrollTo().performClick()
         assertEquals(OnboardingLine.LATER, said.last())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h718dp")
+    fun unlockedFriendAndClockRemainSelectable() {
+        val viewport = mutableStateOf(411 to 1f)
+        val progress = Progress(stars = listOf(3, 0, 0, 0, 0))
+        show {
+            val (width, scale) = viewport.value
+            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+                key(width, scale) {
+                    Box(Modifier.requiredWidth(width.dp)) {
+                        ChooseStep(CompanionKind.HUMAN, progress, AccessPolicy(true), ready = false, say = {}) {}
+                    }
+                }
+            }
+        }
+        for (size in listOf(411 to 1f, 320 to 1f, 411 to 2f, 320 to 2f)) {
+            compose.runOnIdle { viewport.value = size }
+            for (name in listOf("Dog", "Just the clock")) {
+                val choice = compose.onNode(hasContentDescription(name))
+                choice.performScrollTo().assertIsDisplayed().performClick()
+                choice.assertIsSelected()
+            }
+        }
     }
 
     @Test

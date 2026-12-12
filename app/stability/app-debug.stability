@@ -2343,14 +2343,6 @@ internal fun fi.clocklings.ui.onboarding.ChooseStep(saved: fi.clocklings.domain.
     - onChoose: STABLE (function type)
 
 @Composable
-private fun fi.clocklings.ui.onboarding.ClockOnlyChoice(selected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - selected: STABLE (primitive type)
-    - onClick: STABLE (function type)
-
-@Composable
 private fun fi.clocklings.ui.onboarding.FreeTier(): kotlin.Unit
   skippable: true
   restartable: true

@@ -35,12 +35,10 @@ object FinnishTime : TimeLanguage {
 
     /** Kellonaika sanoina 12 tunnin kellossa, esim. "viittä vaille puoli neljä". */
     override fun timeWords(total: Int): String {
-        val t = ClockTime.mod(total, ClockTime.HALF_DAY)
-        val h = t / ClockTime.MINUTES_PER_HOUR
-        val m = t % ClockTime.MINUTES_PER_HOUR
-        val hn = if (h == 0) ClockTime.HOURS_PER_HALF_DAY else h
-        val hour = NUM[hn]
-        val next = NUM[hn % ClockTime.HOURS_PER_HALF_DAY + 1]
+        val time = ClockTime.reading(total, false)
+        val m = time.minute
+        val hour = NUM[time.hour]
+        val next = NUM[time.nextHour]
         return when {
             m == 0 -> "tasan $hour"
 
@@ -62,33 +60,18 @@ object FinnishTime : TimeLanguage {
     override fun digital(
         total: Int,
         h24: Boolean,
-    ): String {
-        val t = ClockTime.mod(total, ClockTime.DAY)
-        val m = t % ClockTime.MINUTES_PER_HOUR
-        val h =
-            if (h24) {
-                t / ClockTime.MINUTES_PER_HOUR
-            } else {
-                (
-                    t / ClockTime.MINUTES_PER_HOUR %
-                        ClockTime.HOURS_PER_HALF_DAY
-                ).let { if (it == 0) ClockTime.HOURS_PER_HALF_DAY else it }
-            }
-        return "$h.${m.toString().padStart(2, '0')}"
-    }
+    ): String = ClockTime.reading(total, h24).formatDigital('.', padHour = false)
 
     override fun dayPart(total: Int): DayPart {
-        val t = ClockTime.mod(total, ClockTime.DAY)
-        val h = t / ClockTime.MINUTES_PER_HOUR
-        val sun = h in SUNRISE_HOUR..LAST_SUN_HOUR
+        val time = ClockTime.reading(total, true)
         return when {
-            t == 0 -> DayPart("keskiyö", "keskiyöllä", sun)
-            t == ClockTime.HALF_DAY -> DayPart("keskipäivä", "keskipäivällä", sun)
-            h < MORNING_FROM || h >= NIGHT_FROM -> DayPart("yö", "yöllä", sun)
-            h < LATE_MORNING_FROM -> DayPart("aamu", "aamulla", sun)
-            h < ClockTime.HOURS_PER_HALF_DAY -> DayPart("aamupäivä", "aamupäivällä", sun)
-            h < EVENING_FROM -> DayPart("iltapäivä", "iltapäivällä", sun)
-            else -> DayPart("ilta", "illalla", sun)
+            time.isMidnight -> DayPart("keskiyö", "keskiyöllä", time.isSun)
+            time.isNoon -> DayPart("keskipäivä", "keskipäivällä", time.isSun)
+            time.hour < MORNING_FROM || time.hour >= NIGHT_FROM -> DayPart("yö", "yöllä", time.isSun)
+            time.hour < LATE_MORNING_FROM -> DayPart("aamu", "aamulla", time.isSun)
+            time.hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("aamupäivä", "aamupäivällä", time.isSun)
+            time.hour < EVENING_FROM -> DayPart("iltapäivä", "iltapäivällä", time.isSun)
+            else -> DayPart("ilta", "illalla", time.isSun)
         }
     }
 
@@ -103,25 +86,10 @@ object FinnishTime : TimeLanguage {
         total: Int,
         h24: Boolean,
     ): String {
-        val t = ClockTime.mod(total, ClockTime.DAY)
-        val hour = t / ClockTime.MINUTES_PER_HOUR
-        val m = t % ClockTime.MINUTES_PER_HOUR
-        if (!h24 && m == 0) return timeWords(t)
-        val h =
-            if (h24) {
-                hour
-            } else {
-                (hour % ClockTime.HOURS_PER_HALF_DAY).let {
-                    if (it == 0) ClockTime.HOURS_PER_HALF_DAY else it
-                }
-            }
-        val minutes =
-            when {
-                m == 0 -> "nolla nolla"
-                m < DECIMAL_BASE -> "nolla ${numWord(m)}"
-                else -> numWord(m)
-            }
-        return "${numWord(h)} $minutes"
+        val time = ClockTime.reading(total, h24)
+        if (!h24 && time.minute == 0) return timeWords(total)
+        val minutes = if (time.minute < DECIMAL_BASE) "nolla ${numWord(time.minute)}" else numWord(time.minute)
+        return "${numWord(time.hour)} $minutes"
     }
 }
 
@@ -129,8 +97,6 @@ fun String.capitalizeFirst(): String = replaceFirstChar { it.uppercaseChar() }
 
 private const val HOUR_RELATIVE_LIMIT = 20
 private const val NEXT_HOUR_FROM = 40
-private const val SUNRISE_HOUR = 6
-private const val LAST_SUN_HOUR = 17
 private const val MORNING_FROM = 5
 private const val NIGHT_FROM = 22
 private const val LATE_MORNING_FROM = 10

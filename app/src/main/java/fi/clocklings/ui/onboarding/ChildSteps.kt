@@ -149,7 +149,7 @@ internal fun ChooseStep(
                     }
                 }
             }
-            ClockOnlyChoice(CompanionKind.NONE == selected) { selected = CompanionKind.NONE }
+            SmallFriend(CompanionKind.NONE, progress, CompanionKind.NONE == selected) { selected = CompanionKind.NONE }
         }
     }
 }
@@ -202,7 +202,15 @@ private fun SmallFriend(
             .semantics { contentDescription = name },
         contentAlignment = Alignment.Center,
     ) {
-        CompanionView(kind, progress.outfitFor(kind), Modifier.padding(SkDimens.GapXS).fillMaxWidth().aspectRatio(1f))
+        if (kind == CompanionKind.NONE) {
+            SkIcon(SkIcons.Clock, SkDimens.MenuIcon * 2)
+        } else {
+            CompanionView(
+                kind,
+                progress.outfitFor(kind),
+                Modifier.padding(SkDimens.GapXS).fillMaxWidth().aspectRatio(1f),
+            )
+        }
     }
 }
 
@@ -266,28 +274,6 @@ private fun LockedFriend(
                 ) { SkIcon(SkIcons.Lock, SkDimens.SmallIcon) }
             }
         }
-    }
-}
-
-@Composable
-private fun ClockOnlyChoice(
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val name = stringResource(companionName(CompanionKind.NONE))
-    Box(
-        Modifier
-            .size(SkDimens.CompanionThumbnail)
-            .background(SkColors.Surface, SkShapes.Pill)
-            .border(
-                if (selected) SkDimens.SelectionBorder else SkDimens.BorderThin,
-                selectionColor(selected),
-                SkShapes.Pill,
-            ).selectable(selected, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = name },
-        contentAlignment = Alignment.Center,
-    ) {
-        SkIcon(SkIcons.Clock, SkDimens.MenuIcon * 2)
     }
 }
 

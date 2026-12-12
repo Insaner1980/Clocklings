@@ -29,15 +29,15 @@ class OnboardingCaptureTest : ScreenshotReview6Host() {
                 capture(
                     "${lang.tag}-${step.ordinal}-${step.name.lowercase()}",
                     lang,
-                ) { route(step, fullAccess = false) }
+                ) { Route(step, fullAccess = false) }
             }
-            capture("${lang.tag}-5b-choose-full", lang) { route(OnboardingStep.CHOOSE, fullAccess = true) }
+            capture("${lang.tag}-5b-choose-full", lang) { Route(OnboardingStep.CHOOSE, fullAccess = true) }
             capture("${lang.tag}-9-home-hint", lang) { HomeScreen(Progress(), Settings(), {}, learnHint = true) }
         }
     }
 
     @androidx.compose.runtime.Composable
-    private fun route(
+    private fun Route(
         step: OnboardingStep,
         fullAccess: Boolean,
     ) = OnboardingRoute(

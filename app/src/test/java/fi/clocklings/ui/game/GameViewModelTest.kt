@@ -144,6 +144,7 @@ class GameViewModelTest {
             assertEquals(3, s.options.size)
             assertTrue(s.task.time in s.options)
             assertEquals(s.task.time, s.clock.time)
+            assertEquals(700, s.clock.ms)
             assertFalse(s.interactive)
         }
 
@@ -159,9 +160,13 @@ class GameViewModelTest {
             assertEquals(1, s.celebrate)
             assertEquals(listOf(Sound.QUESTION_READ, Sound.OK), services.sounds)
             advanceTimeBy(1600)
-            assertEquals(1, vm.state.value.taskIndex)
-            assertEquals(TaskType.SET, vm.state.value.task.type)
-            assertTrue(vm.state.value.interactive)
+            val next = vm.state.value
+            assertEquals(1, next.taskIndex)
+            assertEquals(TaskType.SET, next.task.type)
+            assertEquals(1, next.celebrate)
+            assertEquals(500, next.clock.ms)
+            assertTrue(next.options.isEmpty())
+            assertTrue(next.interactive)
             assertEquals(Sound.QUESTION_SET, services.sounds.last())
         }
 
@@ -211,6 +216,8 @@ class GameViewModelTest {
             assertEquals(2, vm.state.value.mistakes)
             vm.next()
             assertEquals(1, vm.state.value.taskIndex)
+            assertEquals(2, vm.state.value.mistakes)
+            assertEquals(0, vm.state.value.taskMistakes)
         }
 
     @Test

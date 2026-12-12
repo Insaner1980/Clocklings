@@ -1,5 +1,6 @@
 package fi.clocklings
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -57,8 +58,14 @@ class RetryActivityRecreationTest {
 
     @Test
     fun failedNameAcrossRealActivityAndLocaleReplacementKeepsCommittedData() {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val originalFlags = automation.serviceInfo.flags
         val previousLocale = environment.setPlatformLanguage("")
         try {
+            automation.serviceInfo =
+                automation.serviceInfo.apply {
+                    flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+                }
             render()
             failName("Draft")
             observe("failed-before-recreate", "Draft")
@@ -98,6 +105,7 @@ class RetryActivityRecreationTest {
             File(checkNotNull(context.getExternalFilesDir(null)), "edge-retry-recreation.txt")
                 .writeText(observations.joinToString("\n"))
         } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
             environment.setPlatformLanguage(previousLocale)
         }
     }
@@ -178,10 +186,14 @@ class RetryActivityRecreationTest {
                 .config
                 .getOrElse(SemanticsProperties.Error) { "" }
         assertEquals("Failed name must expose its own error", expected, errors)
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         var root: AccessibilityNodeInfo? = null
         compose.waitUntil(5_000) {
-            root = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow
-            root?.packageName?.toString() == BuildConfig.APPLICATION_ID
+            root =
+                automation.windows.firstNotNullOfOrNull { window ->
+                    window.root?.takeIf { it.packageName?.toString() == BuildConfig.APPLICATION_ID }
+                }
+            root != null
         }
         val pending = ArrayDeque<AccessibilityNodeInfo>()
         pending.add(checkNotNull(root))

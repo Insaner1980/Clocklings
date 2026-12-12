@@ -36,30 +36,14 @@ object EnglishTime : TimeLanguage {
 
     override fun timeWords(total: Int): String {
         val time = ClockTime.reading(total, false)
-        return when (time.minute) {
-            0 -> {
-                "${number(time.hour)} o'clock"
-            }
-
-            MINUTES_PER_QUARTER_HOUR -> {
-                "quarter past ${number(time.hour)}"
-            }
-
-            ClockTime.MINUTES_PER_HALF_HOUR -> {
-                "half past ${number(time.hour)}"
-            }
-
-            ClockTime.MINUTES_PER_HOUR - MINUTES_PER_QUARTER_HOUR -> {
-                "quarter to ${number(time.nextHour)}"
-            }
-
-            else -> {
-                if (time.minute < ClockTime.MINUTES_PER_HALF_HOUR) {
-                    "${minutePhrase(time.minute)} past ${number(time.hour)}"
-                } else {
-                    "${minutePhrase(ClockTime.MINUTES_PER_HOUR - time.minute)} to ${number(time.nextHour)}"
-                }
-            }
+        val minute = time.minute
+        return when {
+            minute == 0 -> "${number(time.hour)} o'clock"
+            minute == MINUTES_PER_QUARTER_HOUR -> "quarter past ${number(time.hour)}"
+            minute == ClockTime.MINUTES_PER_HALF_HOUR -> "half past ${number(time.hour)}"
+            minute == ClockTime.MINUTES_PER_HOUR - MINUTES_PER_QUARTER_HOUR -> "quarter to ${number(time.nextHour)}"
+            minute < ClockTime.MINUTES_PER_HALF_HOUR -> "${minutePhrase(minute)} past ${number(time.hour)}"
+            else -> "${minutePhrase(ClockTime.MINUTES_PER_HOUR - minute)} to ${number(time.nextHour)}"
         }
     }
 
@@ -69,25 +53,6 @@ object EnglishTime : TimeLanguage {
             minute % ClockTime.MINUTES_PER_NUMBER == 0 -> number(minute)
             else -> "${number(minute)} minutes"
         }
-
-    override fun digital(
-        total: Int,
-        h24: Boolean,
-    ): String {
-        val time = ClockTime.mod(total, ClockTime.DAY)
-        val hour = time / ClockTime.MINUTES_PER_HOUR
-        val minute = (time % ClockTime.MINUTES_PER_HOUR).toString().padStart(2, '0')
-        val displayHour =
-            if (h24) {
-                hour.toString().padStart(2, '0')
-            } else {
-                (hour % ClockTime.HOURS_PER_HALF_DAY)
-                    .let {
-                        if (it == 0) ClockTime.HOURS_PER_HALF_DAY else it
-                    }.toString()
-            }
-        return "$displayHour:$minute"
-    }
 
     override fun numericWords(
         total: Int,
@@ -105,21 +70,19 @@ object EnglishTime : TimeLanguage {
     }
 
     override fun dayPart(total: Int): DayPart {
-        val time = ClockTime.mod(total, ClockTime.DAY)
-        val hour = time / ClockTime.MINUTES_PER_HOUR
-        val sun = hour in SUNRISE_HOUR until EVENING_FROM
+        val time = ClockTime.reading(total, true)
         return when {
-            time == 0 -> DayPart("midnight", "at midnight", sun)
-            time == ClockTime.HALF_DAY -> DayPart("noon", "at noon", sun)
-            hour < MORNING_FROM || hour >= NIGHT_FROM -> DayPart("night", "at night", sun)
-            hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("morning", "in the morning", sun)
-            hour < EVENING_FROM -> DayPart("afternoon", "in the afternoon", sun)
-            else -> DayPart("evening", "in the evening", sun)
+            time.isMidnight -> DayPart("midnight", "at midnight", time.isSun)
+            time.isNoon -> DayPart("noon", "at noon", time.isSun)
+            time.hour < MORNING_FROM || time.hour >= NIGHT_FROM -> DayPart("night", "at night", time.isSun)
+            time.hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("morning", "in the morning", time.isSun)
+            time.hour < EVENING_FROM -> DayPart("afternoon", "in the afternoon", time.isSun)
+            else -> DayPart("evening", "in the evening", time.isSun)
         }
     }
 
     override fun greeting(total: Int): Greeting =
-        when (ClockTime.mod(total, ClockTime.DAY) / ClockTime.MINUTES_PER_HOUR) {
+        when (ClockTime.reading(total, true).hour) {
             in MORNING_FROM until DAY_GREETING_FROM -> Greeting.MORNING
             in DAY_GREETING_FROM until EVENING_FROM -> Greeting.DAY
             in EVENING_FROM until NIGHT_FROM -> Greeting.EVENING
@@ -129,7 +92,6 @@ object EnglishTime : TimeLanguage {
 
 private const val DECIMAL_BASE = 10
 private const val MINUTES_PER_QUARTER_HOUR = 15
-private const val SUNRISE_HOUR = 6
 private const val MORNING_FROM = 5
 private const val DAY_GREETING_FROM = 10
 private const val EVENING_FROM = 18
