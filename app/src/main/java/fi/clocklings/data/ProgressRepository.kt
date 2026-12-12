@@ -126,13 +126,7 @@ class ProgressRepository(
         var outfit = Outfit.Default
         for (slot in CompanionKind.HUMAN.slots) {
             val id = typedValue(outfitKey(CompanionKind.HUMAN, slot)) ?: continue
-            val item = ownItem(CompanionKind.HUMAN, slot, id)
-            outfit =
-                when {
-                    item != null -> outfit.with(slot, item.id)
-                    slot.optional -> outfit.with(slot, null)
-                    else -> outfit
-                }
+            outfit = outfit.with(slot, ownItem(CompanionKind.HUMAN, slot, id)?.id)
         }
         return outfit
     }
@@ -253,8 +247,7 @@ private fun Preferences.toSettings() =
         help = typedValue(HELP) ?: true,
         h24 = typedValue(H24) ?: false,
         personalization = readPersonalization(),
-        onboarding =
-            OnboardingStage.entries.firstOrNull { it.name == typedValue(ONBOARDING) } ?: OnboardingStage.NOT_STARTED,
+        onboarding = enumValue(ONBOARDING.name, OnboardingStage.NOT_STARTED),
     )
 
 private fun MutablePreferences.write(settings: Settings) {

@@ -114,17 +114,14 @@ object Levels {
         }
         val h = t / ClockTime.MINUTES_PER_HOUR
         val m = t % ClockTime.MINUTES_PER_HOUR
-        val hn = (h % ClockTime.HOURS_PER_HALF_DAY).let { if (it == 0) ClockTime.HOURS_PER_HALF_DAY else it }
         val half = if (t >= ClockTime.HALF_DAY) ClockTime.HALF_DAY else 0
         if (p == ClockTime.DAY && random.nextDouble() < MIRROR_CHANCE) add(t + ClockTime.HALF_DAY)
         val near = listOf(t + ClockTime.MINUTES_PER_HOUR, t - ClockTime.MINUTES_PER_HOUR).shuffled(random)
         add(near[0])
         val mirrored = h * ClockTime.MINUTES_PER_HOUR + (ClockTime.MINUTES_PER_HOUR - m) % ClockTime.MINUTES_PER_HOUR
-        val swapped =
-            half +
-                ((m / ClockTime.MINUTES_PER_NUMBER.toDouble()).roundToInt() % ClockTime.HOURS_PER_HALF_DAY) *
-                ClockTime.MINUTES_PER_HOUR +
-                (hn * ClockTime.MINUTES_PER_NUMBER) % ClockTime.MINUTES_PER_HOUR
+        val swappedHour = (m / ClockTime.MINUTES_PER_NUMBER.toDouble()).roundToInt() % ClockTime.HOURS_PER_HALF_DAY
+        val swappedMinute = (h % ClockTime.HOURS_PER_HALF_DAY) * ClockTime.MINUTES_PER_NUMBER
+        val swapped = half + swappedHour * ClockTime.MINUTES_PER_HOUR + swappedMinute
         for (c in listOf(mirrored, swapped, near[1]).shuffled(random)) {
             if (set.size >= OPTION_COUNT) break
             add(c)
@@ -160,15 +157,10 @@ object Levels {
         period: Int,
         current: Int,
         random: Random,
-    ): Int =
-        generateSequence {
-            random.nextInt(
-                period / ClockTime.MINUTES_PER_NUMBER,
-            ) * ClockTime.MINUTES_PER_NUMBER
-        }.first {
-            it !=
-                current
-        }
+    ): Int {
+        val positions = period / ClockTime.MINUTES_PER_NUMBER
+        return generateSequence { random.nextInt(positions) * ClockTime.MINUTES_PER_NUMBER }.first { it != current }
+    }
 
     fun challengeQuestion(
         h24: Boolean,

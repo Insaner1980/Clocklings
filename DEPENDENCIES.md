@@ -268,7 +268,7 @@ Sovelluksen kirjastojen lisäksi Gradle-määritykset sisältävät nämä testi
 
 Analytiikka käyttää Androidin HTTPS-rajapintaa ja välittää viikkolaskurit Cloudflare Workerille. Worker vie kootut luvut PostHogiin. [Androidin HTTPS-toteutus](app/src/main/java/fi/clocklings/analytics/UsageUploadService.kt), [analytiikan kuvaus](docs/implementation/POSTHOG.md), [Workerin määritys](analytics-worker/wrangler.jsonc)
 
-[CI:n tarkat commit-tunnisteet](.github/workflows/android-checks.yml), [DeepSec-paketit](.deepsec/package.json), [DeepSecin versio-ohitukset ja korjaukset](.deepsec/pnpm-workspace.yaml), [pnpm-lukitustiedosto](.deepsec/pnpm-lock.yaml), [kuvatuotanto](docs/implementation/artwork-version.md)
+[CI:n tarkat commit-tunnisteet](.github/workflows/android-checks.yml), [DeepSec-paketit](.deepsec/package.json), [DeepSecin versio-ohitukset ja korjaukset](.deepsec/pnpm-workspace.yaml), [pnpm-lukitustiedosto](.deepsec/pnpm-lock.yaml), [kuvatuotanto](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/implementation/artwork-version.md)
 
 ## Päivitä luettelo riippuvuusmuutoksen jälkeen
 

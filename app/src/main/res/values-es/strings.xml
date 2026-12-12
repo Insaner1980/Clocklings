@@ -104,7 +104,7 @@
     <string name="dress_doll">Elegir un conjunto</string>
     <plurals name="result_stars_description" tools:ignore="MissingQuantity"><item quantity="one">%1$d\u00A0estrella de tres</item><item quantity="other">%1$d\u00A0estrellas de tres</item></plurals>
     <string name="challenge_score" tools:ignore="PluralsCandidate">Aciertos: %1$d</string>
-    <string name="progress_save_error">No se pudo guardar el resultado. Inténtalo de nuevo.</string>
+    <string name="progress_save_error">No se pudo guardar el resultado.</string>
     <string name="challenge_intro">Responde a todas las preguntas que puedas. Si te equivocas, el juego sigue.</string>
     <string name="ask_revealed_text">¿Habéis acertado? Ahora cambiad de turno.</string>
     <string name="challenge_best" tools:ignore="PluralsCandidate">Mejor resultado: %1$d</string>

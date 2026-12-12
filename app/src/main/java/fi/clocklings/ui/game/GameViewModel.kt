@@ -110,7 +110,7 @@ class GameViewModel(
     /** A hint the narrator is about to read once the wrong-answer sound has faded. */
     private var hintVoiceJob: Job? = null
 
-    private val _state = MutableStateFlow(taskState(0, mistakes = 0, celebrate = 0, from = null))
+    private val _state = MutableStateFlow(taskState(0))
     val state: StateFlow<GameUiState> = _state.asStateFlow()
 
     init {
@@ -139,9 +139,7 @@ class GameViewModel(
 
     private fun taskState(
         index: Int,
-        mistakes: Int,
-        celebrate: Int,
-        from: GameUiState?,
+        from: GameUiState? = null,
     ): GameUiState {
         val task = tasks[index]
         val base =
@@ -153,26 +151,17 @@ class GameViewModel(
                 task = task,
                 clock = ClockCommand(task.time, READ_MOVE_MS),
                 step = lv.step,
-                mistakes = mistakes,
+                mistakes = from?.mistakes ?: 0,
                 outcomes = from?.outcomes.orEmpty(),
-                celebrate = celebrate,
+                celebrate = from?.celebrate ?: 0,
             )
         return if (task.type == TaskType.READ) {
             base.copy(options = Levels.optionsFor(task.time, lv, h24, random))
         } else {
             val start = Levels.setTaskStart(task.time)
+            val duration = if (from == null) 0 else SET_MOVE_MS
             base.copy(
-                clock =
-                    ClockCommand(
-                        start,
-                        if (from ==
-                            null
-                        ) {
-                            0
-                        } else {
-                            SET_MOVE_MS
-                        },
-                    ),
+                clock = ClockCommand(start, duration),
                 interactive = true,
                 showDone = true,
             )
@@ -290,7 +279,7 @@ class GameViewModel(
             _state.value = s
             finish(s)
         } else {
-            _state.value = taskState(nextIndex, s.mistakes, s.celebrate, s)
+            _state.value = taskState(nextIndex, s)
             announce(_state.value.task)
         }
     }

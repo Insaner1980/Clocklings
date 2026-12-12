@@ -57,6 +57,7 @@ class ProgressRepositoryTest {
                 it[stringPreferencesKey("sound")] = "yes"
                 it[booleanPreferencesKey("help")] = false
                 it[intPreferencesKey("companion")] = 1
+                it[intPreferencesKey("onboarding_stage")] = 2
             }
             assertEquals(listOf(0, 2, 0, 0, 0), repository.progress.first().stars)
             assertEquals(Settings(help = false), repository.settings.first())

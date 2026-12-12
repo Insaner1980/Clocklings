@@ -49,26 +49,7 @@ object SwedishTime : TimeLanguage {
     override fun digital(
         total: Int,
         h24: Boolean,
-    ): String {
-        val time = ClockTime.mod(total, ClockTime.DAY)
-        val hour = time / ClockTime.MINUTES_PER_HOUR
-        val shown =
-            if (h24) {
-                hour.toString().padStart(2, '0')
-            } else {
-                (hour % ClockTime.HOURS_PER_HALF_DAY)
-                    .let {
-                        if (it ==
-                            0
-                        ) {
-                            ClockTime.HOURS_PER_HALF_DAY
-                        } else {
-                            it
-                        }
-                    }.toString()
-            }
-        return "$shown.${(time % ClockTime.MINUTES_PER_HOUR).toString().padStart(2, '0')}"
-    }
+    ): String = ClockTime.reading(total, h24).formatDigital('.', padHour = h24)
 
     override fun numericWords(
         total: Int,
@@ -86,17 +67,15 @@ object SwedishTime : TimeLanguage {
     }
 
     override fun dayPart(total: Int): DayPart {
-        val time = ClockTime.mod(total, ClockTime.DAY)
-        val hour = time / ClockTime.MINUTES_PER_HOUR
-        val sun = hour in SUNRISE_HOUR..LAST_SUN_HOUR
+        val time = ClockTime.reading(total, true)
         return when {
-            time == 0 -> DayPart("midnatt", "vid midnatt", sun)
-            time == ClockTime.HALF_DAY -> DayPart("middag", "mitt på dagen", sun)
-            hour < MORNING_FROM || hour >= NIGHT_FROM -> DayPart("natt", "på natten", sun)
-            hour < DECIMAL_BASE -> DayPart("morgon", "på morgonen", sun)
-            hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("förmiddag", "på förmiddagen", sun)
-            hour < EVENING_FROM -> DayPart("eftermiddag", "på eftermiddagen", sun)
-            else -> DayPart("kväll", "på kvällen", sun)
+            time.isMidnight -> DayPart("midnatt", "vid midnatt", time.isSun)
+            time.isNoon -> DayPart("middag", "mitt på dagen", time.isSun)
+            time.hour < MORNING_FROM || time.hour >= NIGHT_FROM -> DayPart("natt", "på natten", time.isSun)
+            time.hour < DECIMAL_BASE -> DayPart("morgon", "på morgonen", time.isSun)
+            time.hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("förmiddag", "på förmiddagen", time.isSun)
+            time.hour < EVENING_FROM -> DayPart("eftermiddag", "på eftermiddagen", time.isSun)
+            else -> DayPart("kväll", "på kvällen", time.isSun)
         }
     }
 
@@ -118,8 +97,6 @@ private const val NEXT_HOUR_FROM = 40
 private const val NIGHT_FROM = 22
 private const val HOUR_RELATIVE_LIMIT = 20
 private const val EVENING_FROM = 18
-private const val LAST_SUN_HOUR = 17
 private const val QUARTER_PAST = 15
 private const val DECIMAL_BASE = 10
-private const val SUNRISE_HOUR = 6
 private const val MORNING_FROM = 5

@@ -55,6 +55,9 @@ android {
 
     buildTypes {
         debug {
+            if (providers.gradleProperty("clocklingsIsolatedDeviceTest").orNull == "true") {
+                applicationIdSuffix = ".devicecheck"
+            }
             enableUnitTestCoverage = true
             enableAndroidTestCoverage = true
         }

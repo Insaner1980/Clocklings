@@ -114,6 +114,8 @@ class AuditCompletionDeviceTest : InputDeviceTest() {
             hasSetTextAction(),
             directoryName = "audit-completion-focus",
         ) { focus(hasSetTextAction()) }
+        click(action("Back"))
+        waitFor(action("Choose an outfit"))
     }
 
     @Test

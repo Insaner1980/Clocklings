@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fi.clocklings.data.ProgressRepository
 import fi.clocklings.domain.AppLanguage
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import fi.clocklings.ui.locale.AppLocaleController
@@ -36,7 +37,7 @@ class LocaleReadFailureTest {
         runBlocking {
             val repository = ProgressRepository(ReadFailureStore(IOException("Synthetic read failure")))
             assertEquals(Progress(), repository.progress.first())
-            assertEquals(Settings(), repository.settings.first())
+            assertEquals(Settings(onboarding = OnboardingStage.DONE), repository.settings.first())
             assertNull(repository.legacyLanguage.first())
             val platform =
                 object : AppLocalePlatform {

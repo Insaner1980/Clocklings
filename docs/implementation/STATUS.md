@@ -23,7 +23,7 @@ The main Android project is now in `C:\Dev\Clocklings` and uses the GitHub repos
 
 ## Lesson playback and gallery captures — 23 November 2026
 
-The first page of the five-minute lesson keeps playback in the action row at 411 dp and 100% text, with a 272.0 dp dial. At 320 dp or 200% text in the tested portrait layouts, playback is in the lesson panel. Its location is stable while the demo runs. The Next label fits at 320 dp and 200% text. JVM coverage checks the lesson action labels in all seven languages and all four width and text combinations. [Implementation plan](../superpowers/plans/2026-11-23-lesson-action-row-and-capture-fixes.md)
+The first page of the five-minute lesson keeps playback in the action row at 411 dp and 100% text, with a 272.0 dp dial. At 320 dp or 200% text in the tested portrait layouts, playback is in the lesson panel. Its location is stable while the demo runs. The Next label fits at 320 dp and 200% text. JVM coverage checks the lesson action labels in all seven languages and all four width and text combinations. [Implementation plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-23-lesson-action-row-and-capture-fixes.md)
 
 The before-game gallery fixture shows the selected correct answer in green. The save-failure fixture follows the view model's rollback of answer markings when saving fails. The Minute Challenge fixtures display 59 seconds during play and 55 seconds after a wrong answer. The splash capture checks six edge pixels and records the attempt count. All sampled edges of the light Android splash were `#FFF5FA`. The per-app expanded dark theme test is recorded under L1 below.
 
@@ -31,7 +31,7 @@ The full JVM suite passed 609 tests with zero failures or skips, up from 607. Th
 
 ## Feedback visibility and light appearance — 23 November 2026
 
-The READ practice hint and lesson quiz feedback scroll into view when an answer changes the feedback. In the Minute Challenge, a wrong answer brings the correct option into view. The next question starts at the top of its controls. Compact previous-page buttons use a left chevron. On the first five-minute lesson page, the playback buttons sit in the action row and the 272 dp dial minimum is retained. In the earlier Pixel gallery the visible car and cat widths were 209 px and 190 px in slots of 311 px and 356 px respectively. At equal slot height the car was about 126% as wide as the cat, above the 80% threshold for a scale change. [Feedback plan](../superpowers/plans/2026-11-23-feedback-visibility-and-light-only.md)
+The READ practice hint and lesson quiz feedback scroll into view when an answer changes the feedback. In the Minute Challenge, a wrong answer brings the correct option into view. The next question starts at the top of its controls. Compact previous-page buttons use a left chevron. On the first five-minute lesson page, the playback buttons sit in the action row and the 272 dp dial minimum is retained. In the earlier Pixel gallery the visible car and cat widths were 209 px and 190 px in slots of 311 px and 356 px respectively. At equal slot height the car was about 126% as wide as the cat, above the 80% threshold for a scale change. [Feedback plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-23-feedback-visibility-and-light-only.md)
 
 **Owner decision L1, 23 November 2026.** Clocklings keeps its light appearance under both Android dark theme settings. This includes the app's backgrounds, panels, controls, clock, companions, dialogs and system bar styling. Android's keyboard and notifications are system surfaces. The app requests a light splash background. In the previous Pixel 9 gallery it was `#FFF5FA` in light mode and `#11060C` in expanded dark mode.
 
@@ -47,7 +47,7 @@ The full JVM run passed 607 tests with zero failures or skips, up from 602. The 
 
 ## Pixel 9 gallery layout and capture follow-up — 23 November 2026
 
-Implemented P1–P7 and P9 from the [Pixel 9 follow-up plan](../superpowers/plans/2026-11-23-pixel9-gallery-follow-up.md). Read practice keeps the hint in the question line when space allows and brings the correct answer into view after the reveal or praise. The five-minute lesson explains the full hour in its last paragraph and gives the first demonstration enough room for the minute bubbles. The companion picker scrolls the appropriate lock requirement into view. Result screens fit outfit rewards at the default viewport for all nine companions. Large-text lessons have compact navigation and full questions, the Minute Challenge keeps the timer at more than half the row width at 320 dp, and the affected titles and Explore time words break at word boundaries.
+Implemented P1–P7 and P9 from the [Pixel 9 follow-up plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-23-pixel9-gallery-follow-up.md). Read practice keeps the hint in the question line when space allows and brings the correct answer into view after the reveal or praise. The five-minute lesson explains the full hour in its last paragraph and gives the first demonstration enough room for the minute bubbles. The companion picker scrolls the appropriate lock requirement into view. Result screens fit outfit rewards at the default viewport for all nine companions. Large-text lessons have compact navigation and full questions, the Minute Challenge keeps the timer at more than half the row width at 320 dp, and the affected titles and Explore time words break at word boundaries.
 
 The [Pixel 9 gallery](../../reports/clocklings-pixel9-gallery-follow-up-2026-11-23/index.html) contains 1,632 captures across the four width and text-size combinations, expanded dark theme, reduced motion, and replay. The first option starts above the fade in all nine quizzes at 320 dp and 200% text. Three options extend into the fade. The five-minute demonstration measured 272.0 dp on page one and 279.2 dp on page two at default size, with no movement or resize during either demo. The display, animation and USB wake settings were restored after the captures. See the [device measurements](../../reports/clocklings-pixel9-gallery-follow-up-2026-11-23/REPORT.md).
 
@@ -57,7 +57,7 @@ The full JVM suite passed 602 tests with zero failures or skips, up from 593. De
 
 ## Pixel 9 gallery follow-up — 23 November 2026
 
-Implemented E1–E10 from the [gallery follow-up plan](../superpowers/plans/2026-11-23-emulator-gallery-follow-up.md). Lesson demonstrations keep the dial steady, and the five-minute lesson explains 60 and 0 in all seven languages. Locked companion thumbnails open the requirement without saving that companion. The result layouts and name-field focus were corrected. The tracked capture harness now includes the gallery fixtures, shared system bars, and the same light palette and window theme as the app.
+Implemented E1–E10 from the [gallery follow-up plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-23-emulator-gallery-follow-up.md). Lesson demonstrations keep the dial steady, and the five-minute lesson explains 60 and 0 in all seven languages. Locked companion thumbnails open the requirement without saving that companion. The result layouts and name-field focus were corrected. The tracked capture harness now includes the gallery fixtures, shared system bars, and the same light palette and window theme as the app.
 
 The full JVM suite passed 593 tests with zero failures or skips, compared with 578 at the child-clarity checkpoint. The debug and instrumentation APKs assembled and the seven-language resource parity check passed. The debug APK was installed as an update on the Pixel 9 with Android 17. Device testing used the Pixel throughout.
 
@@ -81,7 +81,7 @@ The dedicated API 36 emulator passed checks at 411.4 dp and 320 dp, each at 100%
 
 ## Child clarity review — 22 November 2026
 
-Implemented C1–C9 from the [child clarity plan](../superpowers/plans/2026-11-22-child-clarity-review.md). The practice clock fits the answers from the start of a reading task. Learning-path practice rows show a distinct Play title, including for locked levels. Lesson quizzes offer a retry after a storage failure and name the destination after a successful save. Setting tasks use Check, and level results put the primary action last. Child-facing copy was updated across the seven languages, with the specified wording changes in Finnish. The day-part crescent is thicker, and the disabled primary label has a 10.22:1 contrast ratio on its lavender fill.
+Implemented C1–C9 from the [child clarity plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-22-child-clarity-review.md). The practice clock fits the answers from the start of a reading task. Learning-path practice rows show a distinct Play title, including for locked levels. Lesson quizzes offer a retry after a storage failure and name the destination after a successful save. Setting tasks use Check, and level results put the primary action last. Child-facing copy was updated across the seven languages, with the specified wording changes in Finnish. The day-part crescent is thicker, and the disabled primary label has a 10.22:1 contrast ratio on its lavender fill.
 
 The full JVM suite passed 578 tests with zero failures, errors or skips, up from the earlier 534-test record below. Debug and instrumentation APK assembly passed. The localization check confirmed resource parity in all seven languages.
 
@@ -104,7 +104,7 @@ On the dedicated API 36 `ClocklingsReview20261030` emulator, the focused checks 
 
 ## Visual follow-up, round 2 — 17 November 2026
 
-Applied the presentation and capture-fixture changes from the [round 2 plan](../superpowers/plans/2026-11-17-visual-follow-up-round-2.md) on `codex/visual-follow-up-2026-11-17`. The 24-hour guide words now appear as blue and yellow pills below the dial. Practice, the Minute Challenge, Home, Play, purchase states and startup locale error use the revised layouts. The existing strings, companion artwork, billing and navigation were reused.
+Applied the presentation and capture-fixture changes from the [round 2 plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-17-visual-follow-up-round-2.md) on `codex/visual-follow-up-2026-11-17`. The 24-hour guide words now appear as blue and yellow pills below the dial. Practice, the Minute Challenge, Home, Play, purchase states and startup locale error use the revised layouts. The existing strings, companion artwork, billing and navigation were reused.
 
 The five production JVM gates passed after correcting two regressions found at gate 4. The final executed suite had 534 tests and zero failures or skips. The fixture-only gate was up to date. Debug and instrumentation APK assembly, seven-language resource parity, and the Compose stability dump and all four variant checks passed.
 
@@ -114,7 +114,7 @@ The doll reward card still reached the bottom fade at default size with two or t
 
 ## Visual follow-up — 17 November 2026
 
-Implemented V1–V11 from the [17 November visual plan](../superpowers/plans/2026-11-17-visual-follow-up.md) in the presentation layer on `codex/visual-follow-up-2026-11-17`. Practice keeps all three choices, with the dial and action outside the answer scroll. Full-size 24-hour clocks show the day part below the dial. Lessons fit the quiz panel and expose a disabled Done action until the answer is correct. Results, Home, companion selection, locked rows and Sound settings use the new layouts. Both day-part strings and the new score plural cover all seven languages.
+Implemented V1–V11 from the [17 November visual plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-17-visual-follow-up.md) in the presentation layer on `codex/visual-follow-up-2026-11-17`. Practice keeps all three choices, with the dial and action outside the answer scroll. Full-size 24-hour clocks show the day part below the dial. Lessons fit the quiz panel and expose a disabled Done action until the answer is correct. Results, Home, companion selection, locked rows and Sound settings use the new layouts. Both day-part strings and the new score plural cover all seven languages.
 
 All five JVM gates passed. The final suite ran 532 tests with zero failures, errors or skips. The 31 focused clock tests, debug and device-test APK builds, resource parity, and stability dump and check for all four variants passed. A separate source review reported no confirmed major findings.
 
@@ -147,7 +147,7 @@ The owner's current instructions override both copied proposals. In particular, 
 | Companions | Confirmed by the owner on 21 October: human, cat, dog, robot, dragon, dinosaur, and no-companion mode. |
 | Clock appearances | Confirmed by the owner on 21 October: classic, rainbow, space, forest, ocean, garden, workshop, and a constrained custom clock. |
 | Exclusions | No curriculum mapping, Teacher Approved work, or partial/MVP publication. |
-| Learning chapters | The eight standard lessons are grouped under the five existing game levels, with a practice row after each chapter. The optional 24-hour lesson is a final chapter without a new game level. Chapter header text is omitted. [Child clarity task C2](../superpowers/plans/2026-11-22-child-clarity-review.md#task-c2-practice-rows-in-the-learning-path-get-their-own-title), authorized on 22 November 2026, gives practice rows the visible title "Play: [level]" (fi "Pelaa: [level]", sv "Spela: [level]") and includes the level in the accessibility description. This supersedes D-1's practice-row title from 30 October 2026. |
+| Learning chapters | The eight standard lessons are grouped under the five existing game levels, with a practice row after each chapter. The optional 24-hour lesson is a final chapter without a new game level. Chapter header text is omitted. [Child clarity task C2](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-22-child-clarity-review.md#task-c2-practice-rows-in-the-learning-path-get-their-own-title), authorized on 22 November 2026, gives practice rows the visible title "Play: [level]" (fi "Pelaa: [level]", sv "Spela: [level]") and includes the level in the accessibility description. This supersedes D-1's practice-row title from 30 October 2026. |
 | Level identity | Learning chapters and practice use the same level names and `SkColors.LevelCards` palette; the 24-hour chapter uses `ChallengeCard`. |
 | Wardrobe stars | Stars are never spent: an item's threshold is compared with the total best-level stars. Locked items show current/required progress and explain the threshold. |
 | Primary actions | Violet `Primary` (`#6741D9`) with white content, following the approved 14 November UI plan. The clock and artwork keep their existing pink/blue colours. |
@@ -157,7 +157,7 @@ Before their dependent implementation, resolve the final activity inventory, pro
 
 ## Modern Android UI — 14 November 2026
 
-Implemented the [approved UI plan](../superpowers/plans/2026-11-14-modern-android-ui.md) locally: flat surfaces, violet pill actions, start-aligned headers, progress segments, learning and level rows, Home's direct Outfits action, answer feedback, adaptive results, Wardrobe section tabs and Settings controls. Existing navigation, storage, languages and the clock/companion artwork remain the foundation.
+Implemented the [approved UI plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-11-14-modern-android-ui.md) locally: flat surfaces, violet pill actions, start-aligned headers, progress segments, learning and level rows, Home's direct Outfits action, answer feedback, adaptive results, Wardrobe section tabs and Settings controls. Existing navigation, storage, languages and the clock/companion artwork remain the foundation.
 
 The full JVM suite passed **522 tests with zero failures/errors/skips**. After a final equivalent Boolean extraction for Detekt, the focused row test passed again, as did debug app/test APK assembly, ktlint, Detekt, Android Lint and all four variant stability checks. Localization resource parity passed in all seven languages. The separate per-work-package build/test gates in the proposal were consolidated into implementation and final validation runs.
 
@@ -226,7 +226,7 @@ Current debug deliverable: `app/build/outputs/apk/debug/app-debug.apk`. Existing
 - The source had no tracked modifications. Its three untracked files were `PROJECT.md` and the two product plans.
 - [source-snapshot.json](source-snapshot.json) records SHA-256 for all 153 tracked/untracked input files, the source branch/status, and `.git/HEAD`, `.git/index`, and `.git/config`.
 - Copied 142 selected working-tree files: application sources, tests, assets/font licenses, Gradle wrapper and pinned dependency configuration, checking configuration/wrappers, and Dependabot configuration. Every copied file was hash-checked before adapting the destination.
-- Both plans were separately copied from their untracked working-tree contents and hash-checked. The [primary plan](../superpowers/plans/2026-10-20-public-clock-learning-app.md) remains intact; the [comparison plan](../play-store-app-plan-claude.md) is historical reference.
+- Both plans were separately copied from their untracked working-tree contents and hash-checked. The [primary plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-10-20-public-clock-learning-app.md) remains intact; the [comparison plan](../play-store-app-plan-claude.md) is historical reference.
 - Did not copy the original `.git`, machine-specific `local.properties`, keys/credentials, caches, builds, reports, `.deepsec` installation, or stale source-specific `PROJECT.md`/`CLAUDE.md`.
 - The destination's pre-existing empty `.sonar` directory was preserved.
 - New package/source/test paths, application and theme names, DataStore name, shrinker/stability names, and local checking project IDs use Clocklings.
@@ -299,7 +299,7 @@ Validation evidence for this change is under `reports/personalization/`. The rel
 
 ## Companion wardrobes and vinyl artwork — 22–23 October 2026
 
-Spec: [companion wardrobes design](../superpowers/specs/2026-10-22-companion-wardrobes-design.md); plan: `docs/superpowers/plans/2026-10-22-companion-wardrobes.md`. This replaces the single on/off accessory of the 21 October selection with a full wardrobe for every companion.
+Spec: [companion wardrobes design](../superpowers/specs/2026-10-22-companion-wardrobes-design.md); plan: [`docs/superpowers/plans/2026-10-22-companion-wardrobes.md`](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-10-22-companion-wardrobes.md). This replaces the single on/off accessory of the 21 October selection with a full wardrobe for every companion.
 
 ### Owner decisions
 
@@ -347,7 +347,7 @@ Spec: [companion wardrobes design](../superpowers/specs/2026-10-22-companion-war
 
 ## Localization and Settings — 25 October 2026
 
-Implemented from the owner's request to execute the [localization/settings plan](../superpowers/plans/2026-10-24-localization-and-settings.md). The recommended Home entry, device-default language option, shared Swedish style and explicit reset dialog are implemented. This section supersedes the older Finnish/Swedish and stale-stability-baseline gaps above.
+Implemented from the owner's request to execute the [localization/settings plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-10-24-localization-and-settings.md). The recommended Home entry, device-default language option, shared Swedish style and explicit reset dialog are implemented. This section supersedes the older Finnish/Swedish and stale-stability-baseline gaps above.
 
 ### Implemented
 
@@ -423,7 +423,7 @@ Settings/navigation tests use the real Activity. Clock layout tests render the a
 
 ## Native-feel UI — 26 October 2026
 
-Implemented the owner-authorized [native-feel plan](../superpowers/plans/2026-10-26-native-feel-ui.md) in the existing `codex/localization-settings` checkout. No commit, push, PR, dependency upgrade, SDK change, signing change, or data migration was made. Existing untracked project notes were preserved.
+Implemented the owner-authorized [native-feel plan](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-10-26-native-feel-ui.md) in the existing `codex/localization-settings` checkout. No commit, push, PR, dependency upgrade, SDK change, signing change, or data migration was made. Existing untracked project notes were preserved.
 
 - Pressable depth surfaces now use spring feedback; information panels are flat. Round icon navigation, section gradients, transparent system bars, and scroll-aware safe insets replace the old page-like framing.
 - Home has a compact wordmark, companion/live-clock stage, time bubble, star counter, palette shortcut, and four activity tiles. The normal 360 × 640 dp layout fits without scrolling; narrow/large-font layouts retain scrolling.
@@ -507,7 +507,7 @@ The owner supplied three recorded sounds (`Clocklings-sounds/`): a success sound
 
 ## Screenshot review implementation — 27 October 2026
 
-- Implemented A1–E3 and the level-name alignment from the owner's screenshot plan, preserving the existing dirty feature checkout. The Finnish [task report](2026-10-27-screenshot-review-report.md) maps every task to its change, evidence and limits. No dependency, toolchain, signing or persistence migration was made.
+- Implemented A1–E3 and the level-name alignment from the owner's screenshot plan, preserving the existing dirty feature checkout. The Finnish [task report](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/implementation/2026-10-27-screenshot-review-report.md) maps every task to its change, evidence and limits. No dependency, toolchain, signing or persistence migration was made.
 - Clock numerals, hand clearance/halos, five-minute lesson timing, pinned lesson navigation, playback icons, path chapters, wardrobe progress/fonts, Home hanger, selected help state and settings copy/contrast were updated in English, Finnish and Swedish. Three screenshot-discovered regressions received failing-then-passing tests: long wardrobe names at normal size, long answer words at 320 dp / 200%, and the new chapter practice action at 320 dp / 200%. Answers use an end-aligned digital chip below the words when space is insufficient; chapter actions use the existing word-safe text component.
 - Final JVM suite: **217/217**, no failures/errors/skips. Debug and instrumentation APKs built; `ktlintCheck` and localization resource checks passed. Changed stability signatures were inspected as stable before updating debug/release baselines. Logs are under `.superpowers/sdd/2026-10-27-screenshot-review-fixes/`.
 - Required instrumentation plus localization/active-state coverage: **49 distinct tests have passing evidence**, using targeted reruns after the first 41/49 run. This is not a single clean combined run. The screenshot/readability matrix passed 3/3 in each of 411 dp / 100%, 320 dp / 100%, 411 dp / 200%, 320 dp / 200%, and 360 × 640 dp / 100%, on the dedicated API 37 AVD with three-button navigation. The final narrow/large-font run includes the answer-layout correction. Live lesson replay and all 60 pointed-hand minute positions were checked separately from static gallery states.
@@ -547,7 +547,7 @@ The owner's `correct.ogg` (1.3 s) restarted before finishing in the fast minute 
 
 ## New companions pilot: bunny and car — 28 October 2026
 
-Spec: [new companions design](../superpowers/specs/2026-10-28-new-companions-design.md); plan: `docs/superpowers/plans/2026-10-28-new-companions.md`. From eight ChatGPT character images the owner chose three to keep the app small: bunny, car and unicorn. The bunny and the car are the pilot; the unicorn waits for the owner's check of the pilot.
+Spec: [new companions design](../superpowers/specs/2026-10-28-new-companions-design.md); plan: [`docs/superpowers/plans/2026-10-28-new-companions.md`](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-10-28-new-companions.md). From eight ChatGPT character images the owner chose three to keep the app small: bunny, car and unicorn. The bunny and the car are the pilot; the unicorn waits for the owner's check of the pilot.
 
 - Each companion now has slots chosen by its anatomy. `Slot` gained `ROOF`, `FRONT`, `WHEELS` and `MODEL` (transformations). The car uses only these four, so it has no head slot. Animals keep head, neck and extra. Transformation is an optional item, not an automatic growth stage.
 - `CompanionKind` gained `BUNNY` and `CAR` (stored by name, so saved data is unaffected). Each has one free item and one item per star 1 to 15 (`CompanionItems.kt`), with names in English, Finnish and Swedish.
