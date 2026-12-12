@@ -7,7 +7,7 @@
 - Launcher name: **Clocklings**. Application ID: `com.finnvek.clocklings`; release signing is unconfigured.
 - `C:\Dev\Sateenkaarikello-Android` is read-only source material. Never change its files, Git state, settings, signing material, or installed application data.
 - App name: **Clocklings**. Google Play title: **Clocklings: Learn to Tell Time**.
-- Read `docs/implementation/STATUS.md` for current decisions and validation evidence, and `docs/superpowers/plans/2026-10-20-public-clock-learning-app.md` for the product proposal.
+- Read `docs/implementation/STATUS.md` for current decisions and validation evidence, and [`docs/superpowers/plans/2026-10-20-public-clock-learning-app.md`](https://github.com/Insaner1980/Clocklings/blob/a49188758f009c2f7a9830d68a792cf2fdc7e03f/docs/superpowers/plans/2026-10-20-public-clock-learning-app.md) for the product proposal.
 - The owner's instructions override the planning documents. Proposed features and quantities are not approved decisions.
 - Release languages: English, Finnish, shared Swedish, German, French, Spain Spanish (`es-ES`) and Brazilian Portuguese (`pt-BR`; device `pt` and `pt-PT` also select Brazilian content). Complete all agreed features and all seven languages before publication. No MVP release, curriculum mapping, or Teacher Approved work.
 - Ask about consequential unresolved product choices before implementing dependent behavior. Decide ordinary technical details independently.
