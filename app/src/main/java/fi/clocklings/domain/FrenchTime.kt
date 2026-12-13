@@ -43,8 +43,8 @@ object FrenchTime : TimeLanguage {
     override fun dayPart(total: Int): DayPart {
         val time = ClockTime.reading(total, true)
         return when {
-            time.hour == 0 && time.minute == 0 -> DayPart("minuit", "à minuit", time.isSun)
-            time.hour == ClockTime.HOURS_PER_HALF_DAY && time.minute == 0 -> DayPart("midi", "à midi", time.isSun)
+            time.isMidnight -> DayPart("minuit", "à minuit", time.isSun)
+            time.isNoon -> DayPart("midi", "à midi", time.isSun)
             time.hour < MORNING_FROM -> DayPart("nuit", "du matin", time.isSun)
             time.hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("matin", "du matin", time.isSun)
             time.hour < EVENING_FROM -> DayPart("après-midi", "de l'après-midi", time.isSun)

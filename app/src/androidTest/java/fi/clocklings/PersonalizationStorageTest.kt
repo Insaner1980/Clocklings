@@ -14,6 +14,7 @@ import fi.clocklings.domain.CompanionStyle
 import fi.clocklings.domain.CustomClock
 import fi.clocklings.domain.HandStyle
 import fi.clocklings.domain.NumeralStyle
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Outfit
 import fi.clocklings.domain.Personalization
 import fi.clocklings.domain.Progress
@@ -52,7 +53,7 @@ class PersonalizationStorageTest {
                         ),
                     )
                 assertEquals(Progress(), repository.progress.first())
-                assertEquals(Settings(), repository.settings.first())
+                assertEquals(Settings(onboarding = OnboardingStage.DONE), repository.settings.first())
                 var failed = false
                 try {
                     repository.updateProgress { it.withLevelResult(0, 3) }

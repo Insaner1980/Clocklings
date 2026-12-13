@@ -106,7 +106,7 @@
     <string name="dress_doll">Outfit wählen</string>
     <plurals name="result_stars_description"><item quantity="one">%1$d\u00A0Stern von drei</item><item quantity="other">%1$d\u00A0Sterne von drei</item></plurals>
     <string name="challenge_score" tools:ignore="PluralsCandidate">%1$d richtig</string>
-    <string name="progress_save_error">Das Ergebnis konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="progress_save_error">Ergebnis nicht gespeichert.</string>
     <string name="challenge_intro">Beantworte so viele Fragen, wie du schaffst. Nach einer falschen Antwort geht das Spiel weiter.</string>
     <string name="ask_revealed_text">Habt ihr richtig geraten? Wechselt jetzt die Rollen.</string>
     <string name="challenge_best" tools:ignore="PluralsCandidate">Bestes Ergebnis: %1$d richtig</string>

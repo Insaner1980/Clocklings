@@ -17,7 +17,9 @@ data class ClockReading(
 ) {
     val nextHour: Int get() = hour % ClockTime.HOURS_PER_HALF_DAY + 1
 
-    /** Teaching sun indicator for a reading made with 24-hour context. */
+    // Day context is only meaningful for readings made in 24-hour mode.
+    val isMidnight: Boolean get() = hour == 0 && minute == 0
+    val isNoon: Boolean get() = hour == ClockTime.HOURS_PER_HALF_DAY && minute == 0
     val isSun: Boolean get() = hour in SUNRISE_HOUR until SUNSET_HOUR
 }
 

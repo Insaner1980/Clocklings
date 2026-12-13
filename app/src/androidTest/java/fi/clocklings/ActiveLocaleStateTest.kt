@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fi.clocklings.domain.AppLanguage
+import fi.clocklings.domain.OnboardingStage
 import fi.clocklings.domain.Progress
 import fi.clocklings.domain.Settings
 import kotlinx.coroutines.flow.first
@@ -35,7 +36,7 @@ class ActiveLocaleStateTest {
     private val locale = LocaleTestEnvironment()
     private val compose = createAndroidComposeRule<MainActivity>()
     private val seed = Progress(introShown = setOf("0", "1", "2", "3", "4", "h24"))
-    private val settings = Settings(sound = false, help = false)
+    private val settings = Settings(sound = false, help = false, onboarding = OnboardingStage.DONE)
     private val state =
         object : ExternalResource() {
             private lateinit var originalProgress: Progress

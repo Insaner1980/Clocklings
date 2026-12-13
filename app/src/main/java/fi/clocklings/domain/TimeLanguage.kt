@@ -9,6 +9,14 @@ data class DayPart(
     val isSun: Boolean,
 )
 
+internal fun ClockReading.formatDigital(
+    separator: Char,
+    padHour: Boolean,
+): String {
+    val displayHour = if (padHour) hour.toString().padStart(2, '0') else hour.toString()
+    return "$displayHour$separator${minute.toString().padStart(2, '0')}"
+}
+
 interface TimeLanguage {
     /** An analog reading with no inferred morning, evening, noon or midnight. */
     fun timeWords(total: Int): String
@@ -16,7 +24,7 @@ interface TimeLanguage {
     fun digital(
         total: Int,
         h24: Boolean = false,
-    ): String = EnglishTime.digital(total, h24)
+    ): String = ClockTime.reading(total, h24).formatDigital(':', padHour = h24)
 
     fun numericWords(
         total: Int,

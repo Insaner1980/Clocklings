@@ -68,16 +68,12 @@ sealed interface Hint {
 
 object Hints {
     fun hourPosition(t: Int): HourPosition {
-        val v = ClockTime.mod(t, ClockTime.HALF_DAY)
-        val h = v / ClockTime.MINUTES_PER_HOUR
-        val m = v % ClockTime.MINUTES_PER_HOUR
-        val hn = if (h == 0) ClockTime.HOURS_PER_HALF_DAY else h
-        val next = hn % ClockTime.HOURS_PER_HALF_DAY + 1
+        val time = ClockTime.reading(t, false)
         return when {
-            m == 0 -> HourPosition.Exact(hn)
-            m <= JUST_PASSED_THROUGH -> HourPosition.JustPassed(hn)
-            m < ALMOST_FROM -> HourPosition.Between(hn, next)
-            else -> HourPosition.Almost(next)
+            time.minute == 0 -> HourPosition.Exact(time.hour)
+            time.minute <= JUST_PASSED_THROUGH -> HourPosition.JustPassed(time.hour)
+            time.minute < ALMOST_FROM -> HourPosition.Between(time.hour, time.nextHour)
+            else -> HourPosition.Almost(time.nextHour)
         }
     }
 
@@ -102,9 +98,7 @@ object Hints {
         return if (tm == gm) {
             Hint.ReadHour(hourPosition(target), nearHalf = tm in 21..39)
         } else {
-            val hourDiffers =
-                ClockTime.mod(target, ClockTime.HALF_DAY) / ClockTime.MINUTES_PER_HOUR !=
-                    ClockTime.mod(guess, ClockTime.HALF_DAY) / ClockTime.MINUTES_PER_HOUR
+            val hourDiffers = ClockTime.reading(target, false).hour != ClockTime.reading(guess, false).hour
             Hint.ReadMinute(minutePosition(tm), alsoHour = hourDiffers)
         }
     }

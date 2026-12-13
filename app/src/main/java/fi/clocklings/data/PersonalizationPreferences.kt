@@ -14,6 +14,7 @@ import fi.clocklings.domain.CustomClock
 import fi.clocklings.domain.HandStyle
 import fi.clocklings.domain.NumeralStyle
 import fi.clocklings.domain.Personalization
+import kotlin.enums.enumEntries
 
 internal fun Preferences.readPersonalization(): Personalization =
     Personalization(
@@ -22,8 +23,7 @@ internal fun Preferences.readPersonalization(): Personalization =
             CompanionKind.entries
                 .mapNotNull { kind ->
                     val color = enumValue("companion_${kind.name}_color", CompanionColor.ORIGINAL)
-                    val style = CompanionStyle(color = color)
-                    if (style == CompanionStyle()) null else kind to style
+                    if (color == CompanionColor.ORIGINAL) null else kind to CompanionStyle(color)
                 }.toMap(),
         clock =
             ClockAppearance(
@@ -51,7 +51,10 @@ internal fun MutablePreferences.writePersonalization(value: Personalization) {
     this[stringPreferencesKey("clock_hands")] = value.clock.custom.hands.name
 }
 
-private inline fun <reified T : Enum<T>> Preferences.enumValue(
+internal inline fun <reified T : Enum<T>> Preferences.enumValue(
     key: String,
     fallback: T,
-): T = enumValues<T>().firstOrNull { it.name == typedValue(stringPreferencesKey(key)) } ?: fallback
+): T {
+    val saved = typedValue(stringPreferencesKey(key)) ?: return fallback
+    return enumEntries<T>().firstOrNull { it.name == saved } ?: fallback
+}

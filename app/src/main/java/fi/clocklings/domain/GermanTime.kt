@@ -69,8 +69,8 @@ object GermanTime : TimeLanguage {
     override fun dayPart(total: Int): DayPart {
         val time = ClockTime.reading(total, true)
         return when {
-            time.hour == 0 && time.minute == 0 -> DayPart("Mitternacht", "nachts", time.isSun)
-            time.hour == ClockTime.HOURS_PER_HALF_DAY && time.minute == 0 -> DayPart("Mittag", "mittags", time.isSun)
+            time.isMidnight -> DayPart("Mitternacht", "nachts", time.isSun)
+            time.isNoon -> DayPart("Mittag", "mittags", time.isSun)
             time.hour < MORNING_FROM || time.hour >= NIGHT_FROM -> DayPart("Nacht", "nachts", time.isSun)
             time.hour < LATE_MORNING_FROM -> DayPart("Morgen", "morgens", time.isSun)
             time.hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("Vormittag", "vormittags", time.isSun)

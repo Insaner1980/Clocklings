@@ -3,6 +3,7 @@ package fi.clocklings.ui
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -64,16 +65,26 @@ class OnboardingAdultTest {
         assertEquals(1, bought)
     }
 
-    @Test
-    fun cancelledPurchaseStaysOnOffer() {
-        var started = 0
+    private fun startPurchase(
+        onStartFree: () -> Unit = {},
+        onRetry: () -> Unit = {},
+    ): MutableState<PurchaseUiState> {
         val state = mutableStateOf(PurchaseUiState(localizedPrice = "6,99 €", canPurchase = true))
         compose.setContent {
-            ClocklingsTheme { OfferStep(state.value, { started++ }, {}, gateNextInt = { from, _ -> from }) }
+            ClocklingsTheme {
+                OfferStep(state.value, onStartFree, {}, onRetry = onRetry, gateNextInt = { from, _ -> from })
+            }
         }
         compose.onNodeWithText(UNLOCK).performClick()
         compose.onNode(hasSetTextAction()).performTextInput("36")
         compose.onNode(hasSetTextAction()).performImeAction()
+        return state
+    }
+
+    @Test
+    fun cancelledPurchaseStaysOnOffer() {
+        var started = 0
+        val state = startPurchase(onStartFree = { started++ })
         compose.runOnIdle { state.value = state.value.copy(status = PurchaseStatus.CANCELLED) }
         compose.onNodeWithText("Purchase cancelled", substring = true).assertExists()
         compose.waitForIdle()
@@ -96,15 +107,7 @@ class OnboardingAdultTest {
     @Test
     fun failedPurchaseAfterUnlockOffersRetry() {
         var retried = 0
-        val state = mutableStateOf(PurchaseUiState(localizedPrice = "6,99 €", canPurchase = true))
-        compose.setContent {
-            ClocklingsTheme {
-                OfferStep(state.value, {}, {}, onRetry = { retried++ }, gateNextInt = { from, _ -> from })
-            }
-        }
-        compose.onNodeWithText(UNLOCK).performClick()
-        compose.onNode(hasSetTextAction()).performTextInput("36")
-        compose.onNode(hasSetTextAction()).performImeAction()
+        val state = startPurchase(onRetry = { retried++ })
         compose.runOnIdle { state.value = state.value.copy(status = PurchaseStatus.FAILED, canPurchase = false) }
         compose.onNodeWithText("could not be checked", substring = true).assertExists()
         compose.onNodeWithText("Try again").performClick()
@@ -114,13 +117,7 @@ class OnboardingAdultTest {
     @Test
     fun purchaseCompletedHereContinues() {
         var started = 0
-        val state = mutableStateOf(PurchaseUiState(localizedPrice = "6,99 €", canPurchase = true))
-        compose.setContent {
-            ClocklingsTheme { OfferStep(state.value, { started++ }, {}, gateNextInt = { from, _ -> from }) }
-        }
-        compose.onNodeWithText(UNLOCK).performClick()
-        compose.onNode(hasSetTextAction()).performTextInput("36")
-        compose.onNode(hasSetTextAction()).performImeAction()
+        val state = startPurchase(onStartFree = { started++ })
         compose.runOnIdle { state.value = state.value.copy(fullAccess = true, status = PurchaseStatus.OWNED) }
         compose.waitForIdle()
         assertEquals(1, started)

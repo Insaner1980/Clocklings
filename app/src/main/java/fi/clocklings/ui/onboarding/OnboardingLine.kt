@@ -3,7 +3,7 @@ package fi.clocklings.ui.onboarding
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import fi.clocklings.R
 import fi.clocklings.audio.Sound
 import fi.clocklings.ui.LocalAppViewModel
@@ -36,7 +36,7 @@ fun rememberLinePlayer(
     speechAvailable: Boolean,
 ): (OnboardingLine) -> Unit {
     val app = LocalAppViewModel.current
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     return remember(app, resources, soundOn, speechAvailable) {
         { line ->
             val clip = line.voice()

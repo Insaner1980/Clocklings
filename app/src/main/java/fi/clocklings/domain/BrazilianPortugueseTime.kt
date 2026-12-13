@@ -55,29 +55,12 @@ object BrazilianPortugueseTime : TimeLanguage {
     override fun dayPart(total: Int): DayPart {
         val time = ClockTime.reading(total, true)
         return when {
-            time.hour == 0 && time.minute == 0 -> {
-                DayPart("meia-noite", "à meia-noite", time.isSun)
-            }
-
-            time.hour == ClockTime.HOURS_PER_HALF_DAY && time.minute == 0 -> {
-                DayPart("meio-dia", "ao meio-dia", time.isSun)
-            }
-
-            time.hour < SUNRISE_HOUR -> {
-                DayPart("madrugada", "da madrugada", time.isSun)
-            }
-
-            time.hour < ClockTime.HOURS_PER_HALF_DAY -> {
-                DayPart("manhã", "da manhã", time.isSun)
-            }
-
-            time.hour < EVENING_FROM -> {
-                DayPart("tarde", "da tarde", time.isSun)
-            }
-
-            else -> {
-                DayPart("noite", "da noite", time.isSun)
-            }
+            time.isMidnight -> DayPart("meia-noite", "à meia-noite", time.isSun)
+            time.isNoon -> DayPart("meio-dia", "ao meio-dia", time.isSun)
+            time.hour < SUNRISE_HOUR -> DayPart("madrugada", "da madrugada", time.isSun)
+            time.hour < ClockTime.HOURS_PER_HALF_DAY -> DayPart("manhã", "da manhã", time.isSun)
+            time.hour < EVENING_FROM -> DayPart("tarde", "da tarde", time.isSun)
+            else -> DayPart("noite", "da noite", time.isSun)
         }
     }
 }

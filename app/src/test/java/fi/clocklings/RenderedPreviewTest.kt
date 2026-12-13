@@ -15,6 +15,10 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class RenderedPreviewTest {
+    private suspend fun ProgressRepository.selectCat() {
+        updateSettings { it.copy(personalization = it.personalization.copy(companion = CompanionKind.CAT)) }
+    }
+
     @Test
     fun firstLaunchMakesTheRobotAndItsItemsAvailable() =
         runBlocking {
@@ -37,11 +41,7 @@ class RenderedPreviewTest {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val preferences = context.getSharedPreferences("existing_preview", Context.MODE_PRIVATE)
             val repository = ProgressRepository(InMemoryPreferencesStore())
-            repository.updateSettings {
-                it.copy(
-                    personalization = it.personalization.copy(companion = CompanionKind.CAT),
-                )
-            }
+            repository.selectCat()
             initializeRenderedPreview(repository, preferences)
             assertEquals(
                 CompanionKind.CAT,
@@ -60,11 +60,7 @@ class RenderedPreviewTest {
             val repository = ProgressRepository(InMemoryPreferencesStore())
             initializeRenderedPreview(repository, preferences)
             repository.updateProgress { it.copy(stars = listOf(1, 0, 0, 0, 0)) }
-            repository.updateSettings {
-                it.copy(
-                    personalization = it.personalization.copy(companion = CompanionKind.CAT),
-                )
-            }
+            repository.selectCat()
             initializeRenderedPreview(repository, preferences)
             assertEquals(
                 CompanionKind.CAT,

@@ -218,8 +218,9 @@ class SaveFailureUiTest {
     private fun SemanticsNodeInteraction.assertFullyVisible(): SemanticsNodeInteraction {
         assertIsDisplayed()
         val node = fetchSemanticsNode()
-        assertTrue("Text is clipped vertically", node.boundsInRoot.height + 1 >= node.size.height)
-        assertTrue("Text is clipped horizontally", node.boundsInRoot.width + 1 >= node.size.width)
+        val case = "${language.value.tag}/${viewport.value}/${screen.intValue}: ${node.boundsInRoot}, size=${node.size}"
+        assertTrue("$case: text is clipped vertically", node.boundsInRoot.height + 1 >= node.size.height)
+        assertTrue("$case: text is clipped horizontally", node.boundsInRoot.width + 1 >= node.size.width)
         return this
     }
 
